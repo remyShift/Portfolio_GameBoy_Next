@@ -3,10 +3,7 @@ import type { Button, Buttons } from '../buttons';
 
 /** What an element listens to so that fingers and the mouse hold the button under them, each on its own. */
 export function holdWithPointer(buttons: Buttons, buttonUnder: (event: PointerEvent<HTMLElement>) => Button | null) {
-  const hold = (event: PointerEvent<HTMLElement>) => {
-    const button = buttonUnder(event);
-    if (button) buttons.hold(sourceOf(event), button);
-  };
+  const hold = (event: PointerEvent<HTMLElement>) => buttons.hold(sourceOf(event), buttonUnder(event));
   const release = (event: PointerEvent<HTMLElement>) => buttons.release(sourceOf(event));
 
   return {

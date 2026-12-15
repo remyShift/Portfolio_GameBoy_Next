@@ -79,10 +79,7 @@ function useConsoleKeys({ buttons, motionRef, updateVisitor }: ConsoleKeys) {
     const pressedWith = (key: string) => buttonUnder(key, motionRef.current.scrolled);
     return followKeys({
       isUsed: (key) => pressedWith(key) !== null,
-      onPress: (key) => {
-        const button = pressedWith(key);
-        if (button) buttons.hold(key, button);
-      },
+      onPress: (key) => buttons.hold(key, pressedWith(key)),
       onRelease: buttons.release,
     });
   }, [motionRef, buttons]);
