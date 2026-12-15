@@ -1,8 +1,8 @@
 import type { MouseEvent } from 'react';
 import type { Buttons, Direction } from '../buttons';
 import { directionUnder } from '../dpad';
-import { holdWithPointer, WITHOUT_FOCUS_NOR_MENU } from './holdWithPointer';
 import { FOCUS_RING, HELD, SCROLLED_OVER, TOUCH_ZONE } from './styles';
+import { usePointerPress } from './usePointerPress';
 
 interface DPadProps {
   buttons: Buttons;
@@ -21,19 +21,17 @@ const ARMS: [Direction, string][] = [
 
 /** One zone for the thumb, which slides from one direction to another, and one button per direction for the keyboard. */
 export default function DPad({ buttons, isReadyToPlay, labels, style }: DPadProps) {
-  const tap = (event: MouseEvent<HTMLElement>) => {
-    const direction = directionUnder(thumbOn(event));
-    // Why: 0 is a click without a pointer, on one of the buttons below, which answers it.
-    if (event.detail > 0 && direction) buttons.tap(direction);
-  };
+  const pointerPress = usePointerPress({
+    buttons,
+    isReadyToPlay,
+    buttonUnder: (event) => directionUnder(thumbOn(event)),
+  });
 
   return (
     <div
       className={`${TOUCH_ZONE} ${isReadyToPlay ? HELD : SCROLLED_OVER} cursor-pointer`}
       style={style}
-      {...(isReadyToPlay
-        ? holdWithPointer(buttons, (event) => directionUnder(thumbOn(event)))
-        : { onClick: tap, ...WITHOUT_FOCUS_NOR_MENU })}
+      {...pointerPress}
     >
       {ARMS.map(([direction, place]) => (
         <button

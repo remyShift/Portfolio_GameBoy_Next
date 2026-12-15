@@ -8,7 +8,8 @@ interface Room {
   depth: number;
 }
 
-// Around each button, as much as its neighbours leave: at least 44 px each way on a phone 360 px wide, and no overlap.
+// Around each button, as much as its neighbours leave. Where one plays: at least 44 px each way on a phone 360 px wide,
+// and no overlap. The console is smaller and at an angle before that, and so are they.
 const ROOMS: Record<TouchZone, Room> = {
   dpad: { node: 'DPad', width: 1.48, depth: 1.48 },
   a: { node: 'Button_A', width: 0.7, depth: 0.74 },
@@ -44,7 +45,7 @@ export function touchZonesIn(model: Object3D, view: View): TouchZones {
   };
 }
 
-function boxAround(model: Object3D, room: Room, { camera, width, height, elevation }: View): Box {
+function boxAround(model: Object3D, room: Room, { camera, width, height, elevation }: View): Box | null {
   const center = nodeOf(model, room.node).getWorldPosition(new Vector3());
   const corner = new Vector3(room.width / 2, (room.depth / 2) * Math.sin(elevation), 0).applyQuaternion(
     camera.quaternion,
@@ -56,5 +57,6 @@ function boxAround(model: Object3D, room: Room, { camera, width, height, elevati
   const right = Math.round(((topRight.x + 1) / 2) * width);
   const top = Math.round(((1 - topRight.y) / 2) * height);
   const bottom = Math.round(((1 - bottomLeft.y) / 2) * height);
-  return { left, top, width: right - left, height: bottom - top };
+  const isInView = left + right > 0 && left + right < 2 * width && top + bottom > 0 && top + bottom < 2 * height;
+  return isInView ? { left, top, width: right - left, height: bottom - top } : null;
 }

@@ -15,12 +15,11 @@ const GameBoyScene = dynamic(() => import('./scene/GameBoyScene'), { ssr: false 
 
 interface GameBoyStageProps {
   unavailableMessage: string;
-  scrollInvitation: string;
   controlLabels: ControlLabels;
   copy: MountainCopy;
 }
 
-export default function GameBoyStage({ unavailableMessage, scrollInvitation, controlLabels, copy }: GameBoyStageProps) {
+export default function GameBoyStage({ unavailableMessage, controlLabels, copy }: GameBoyStageProps) {
   const [gameBoy] = useState(() => createGameBoy(copy));
   const [isUnavailable, setIsUnavailable] = useState(false);
 
@@ -49,7 +48,7 @@ export default function GameBoyStage({ unavailableMessage, scrollInvitation, con
         </div>
         <GameBoyControls gameBoy={gameBoy} labels={controlLabels} />
         <SpokenScreen gameBoy={gameBoy} />
-        <ScrollInvitation gameBoy={gameBoy} label={scrollInvitation} />
+        <ScrollInvitation gameBoy={gameBoy} />
       </div>
     </div>
   );

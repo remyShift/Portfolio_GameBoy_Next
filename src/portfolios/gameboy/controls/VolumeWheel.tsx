@@ -2,8 +2,8 @@ import { type PointerEvent, useRef } from 'react';
 import { playNavClickBlip, unlockAudioContext } from '@/lib/retroAudio';
 import { useObservable } from '@/scene/useObservable';
 import { LOUDEST_NOTCH, type VolumeWheel as Wheel } from '../volumeWheel';
-import { WITHOUT_FOCUS_NOR_MENU } from './holdWithPointer';
 import { HELD, TOUCH_ZONE } from './styles';
+import { WITHOUT_FOCUS_NOR_MENU } from './usePointerPress';
 
 // A thumb goes from silence to the loudest without leaving the console.
 const PIXELS_PER_NOTCH = 12;

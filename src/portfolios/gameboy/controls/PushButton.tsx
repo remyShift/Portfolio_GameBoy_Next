@@ -1,6 +1,6 @@
 import type { Button, Buttons } from '../buttons';
-import { holdWithPointer, WITHOUT_FOCUS_NOR_MENU } from './holdWithPointer';
 import { FOCUS_RING, HELD, SCROLLED_OVER, TOUCH_ZONE } from './styles';
+import { usePointerPress } from './usePointerPress';
 
 interface PushButtonProps {
   button: Button;
@@ -13,6 +13,8 @@ interface PushButtonProps {
 }
 
 export default function PushButton({ button, buttons, isReadyToPlay, label, style, isOn }: PushButtonProps) {
+  const pointerPress = usePointerPress({ buttons, isReadyToPlay, buttonUnder: () => button });
+
   return (
     <button
       type="button"
@@ -20,10 +22,11 @@ export default function PushButton({ button, buttons, isReadyToPlay, label, styl
       aria-pressed={isOn}
       className={`${TOUCH_ZONE} ${isReadyToPlay ? HELD : SCROLLED_OVER} ${FOCUS_RING} cursor-pointer`}
       style={style}
-      {...(isReadyToPlay ? holdWithPointer(buttons, () => button) : WITHOUT_FOCUS_NOR_MENU)}
-      onClick={({ detail }) => {
-        // Why: 0 is a click without a pointer, from the keyboard or a screen reader. A pointer already held the button.
-        if (detail === 0 || !isReadyToPlay) buttons.tap(button);
+      {...pointerPress}
+      onClick={(event) => {
+        pointerPress.onClick(event);
+        // Why: 0 is a click without a pointer, from the keyboard or a screen reader.
+        if (event.detail === 0) buttons.tap(button);
       }}
     />
   );

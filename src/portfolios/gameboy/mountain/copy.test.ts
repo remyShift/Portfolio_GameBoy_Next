@@ -38,16 +38,18 @@ describe.each(routing.locales)('the copy of the mountain in %s', (locale) => {
       "Drum'n Learn",
       'Enigma',
     ]);
-    expect(JSON.stringify(copy)).not.toMatch(/oli.?s lab/i);
+    expect(copy.entries['e-commerce'].title).toBe(copy.projects['e-commerce']);
   });
 });
 
 describe('the dates of the mountain', () => {
   it('tells when Rémy is available, in the words of each language', () => {
-    expect(COPIES.fr.entries.summit.subtitle).toBe('1er janvier 2027');
-    expect(COPIES.en.entries.summit.subtitle).toBe('January 1, 2027');
-    expect(COPIES.fr.entries.summit.pages.flat().join(' ')).toContain('1er janvier 2027');
-    expect(COPIES.fr.years.summit).toBe('2027');
+    const french = mountainCopyIn('fr', '2031-03-01');
+
+    expect(french.entries.summit.subtitle).toBe('1er mars 2031');
+    expect(french.entries.summit.pages.flat().join(' ')).toContain('1er mars 2031');
+    expect(french.years.summit).toBe('2031');
+    expect(mountainCopyIn('en', '2031-03-01').entries.summit.subtitle).toBe('March 1, 2031');
   });
 
   it('tells a step of one month, of several, and one that goes on', () => {

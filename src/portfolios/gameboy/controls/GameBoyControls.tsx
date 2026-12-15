@@ -33,13 +33,13 @@ function ControlsIn({ zones, gameBoy, labels }: GameBoyControlsProps & { zones: 
 
   return (
     <div role="group" aria-label={labels.console} className="pointer-events-none absolute inset-0 overflow-clip">
-      <DPad {...pressed} labels={labels} style={zones.dpad} />
-      <PushButton button="a" {...pressed} label={labels.a} style={zones.a} />
-      <PushButton button="b" {...pressed} label={labels.b} style={zones.b} />
-      <PushButton button="start" {...pressed} label={labels.start} style={zones.start} />
-      <PushButton button="select" {...pressed} label={labels.select} style={zones.select} />
-      <PushButton button="light" {...pressed} label={labels.light} style={zones.light} isOn={isLit} />
-      <VolumeWheel wheel={volumeWheel} label={labels.volume} style={zones.volumeWheel} />
+      {zones.dpad && <DPad {...pressed} labels={labels} style={zones.dpad} />}
+      {zones.a && <PushButton button="a" {...pressed} label={labels.a} style={zones.a} />}
+      {zones.b && <PushButton button="b" {...pressed} label={labels.b} style={zones.b} />}
+      {zones.start && <PushButton button="start" {...pressed} label={labels.start} style={zones.start} />}
+      {zones.select && <PushButton button="select" {...pressed} label={labels.select} style={zones.select} />}
+      {zones.light && <PushButton button="light" {...pressed} label={labels.light} style={zones.light} isOn={isLit} />}
+      {zones.volumeWheel && <VolumeWheel wheel={volumeWheel} label={labels.volume} style={zones.volumeWheel} />}
     </div>
   );
 }

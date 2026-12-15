@@ -16,7 +16,8 @@ export interface Box {
   height: number;
 }
 
-export type TouchZones = Record<TouchZone, Box>;
+/** Nothing for a button out of the view: it could take the focus, and nobody would see where it went. */
+export type TouchZones = Record<TouchZone, Box | null>;
 
 /** What the console knows, shared by the scene that draws it and by the controls laid over it. */
 export interface GameBoy {
@@ -31,6 +32,7 @@ export interface GameBoy {
   touchZones: Observable<TouchZones | null>;
   /** Whether the console stands still to be played. On the way there, a finger on a button may be scrolling. */
   isReadyToPlay: Observable<boolean>;
+  /** Not before the console is there to answer the scroll. */
   isInvitingToScroll: Observable<boolean>;
 }
 
@@ -52,6 +54,6 @@ export function createGameBoy(copy: MountainCopy): GameBoy {
     volumeWheel: createVolumeWheel({ music: musicVolume, sounds: uiVolume }),
     touchZones: createObservable<TouchZones | null>(null),
     isReadyToPlay: createObservable(false),
-    isInvitingToScroll: createObservable(true),
+    isInvitingToScroll: createObservable(false),
   };
 }

@@ -69,7 +69,8 @@ function useConsoleKeys({ buttons, motionRef, updateVisitor }: ConsoleKeys) {
   useEffect(
     () =>
       followArrows({
-        canSteer: () => !canPlayAt(motionRef.current.scrolled),
+        // Why: turned away, the console takes its buttons out of reach, and the focus with them.
+        canSteer: () => !canPlayAt(motionRef.current.scrolled) && document.activeElement === document.body,
         onSteer: (steering) => updateVisitor({ steering }),
       }),
     [motionRef, updateVisitor],

@@ -27,9 +27,9 @@ const WORDS: Record<Locale, Words> = { en, fr };
 const CAREER_STEPS = TRAIL.filter((stop) => stop !== 'summit' && stop !== 'camp');
 const READABLE_PLACES: readonly ReadablePlace[] = ['summit', 'tent', 'radio', ...CAREER_STEPS];
 
-export function mountainCopyIn(locale: Locale): MountainCopy {
+export function mountainCopyIn(locale: Locale, availableFrom = AVAILABLE_FROM): MountainCopy {
   const words = WORDS[locale];
-  const availability = longDateIn(locale, AVAILABLE_FROM);
+  const availability = longDateIn(locale, availableFrom);
   const entryOf = (place: ReadablePlace): Entry => ({
     title: words.entries[place].title,
     subtitle: subtitleOf(place, availability, words),
@@ -38,7 +38,7 @@ export function mountainCopyIn(locale: Locale): MountainCopy {
 
   return {
     entries: recordOf(READABLE_PLACES, entryOf),
-    years: { ...recordOf(CAREER_STEPS, (step) => yearOf(CAREER[step].from)), summit: yearOf(AVAILABLE_FROM) },
+    years: { ...recordOf(CAREER_STEPS, (step) => yearOf(CAREER[step].from)), summit: yearOf(availableFrom) },
     menu: words.menu,
     projects: words.projects,
     signs: words.signs,

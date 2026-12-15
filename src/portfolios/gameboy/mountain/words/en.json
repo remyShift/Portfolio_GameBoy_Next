@@ -73,6 +73,7 @@
     "next": "next",
     "close": "close",
     "watch": "video",
-    "write": "write"
+    "write": "write",
+    "scroll": "Scroll down"
   }
 }
