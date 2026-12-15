@@ -17,6 +17,22 @@
       }
     },
     {
+      "id": "kasten",
+      "image": "/assets/img/projects/kasten.webp",
+      "stacks": ["next", "react", "ts"],
+      "link": "https://github.com/remyShift/kasten",
+      "i18n": {
+        "fr": {
+          "name": "Kasten",
+          "description": "Application locale qui range un vault Obsidian comme un vieux fichier de bibliothèque : un bureau pour le matin, un tableau de liège des liens entre les notes, des tableaux de projets, et un archiviste qui répond aux questions en citant ses sources, avec un modèle local ou Claude. Open source et publiée sur npm, avec un système de plugins."
+        },
+        "en": {
+          "name": "Kasten",
+          "description": "Local app that files an Obsidian vault like an old library card catalogue: a desk for the morning, a corkboard of the links between notes, project boards, and an archivist that answers questions and cites its sources, with a local model or Claude. Open source and published on npm, with a plugin system."
+        }
+      }
+    },
+    {
       "id": "kicksfolio",
       "image": "/assets/img/projects/kicksfolio.png",
       "stacks": ["rails", "react", "tailwindcss"],
