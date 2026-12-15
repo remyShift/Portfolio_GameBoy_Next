@@ -2,6 +2,8 @@ import type { Metadata } from 'next';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { pageUrl } from '@/lib/siteUrls';
 import GameBoyStage from '@/portfolios/gameboy/GameBoyStage';
+import { mountainCopyIn } from '@/portfolios/gameboy/mountain/copy';
+import type { Locale } from '@/types/locale';
 
 type Params = Promise<{ locale: string }>;
 
@@ -28,6 +30,7 @@ export default async function GameBoy3dPage({ params }: { params: Params }) {
       </h1>
       <GameBoyStage
         unavailableMessage={t('unavailable')}
+        copy={mountainCopyIn(locale as Locale)}
         controlLabels={{
           console: t('controls.console'),
           up: t('controls.up'),

@@ -1,0 +1,78 @@
+{
+  "since": "Depuis {month}",
+  "entries": {
+    "summit": {
+      "title": "Libre",
+      "text": "Disponible pour une nouvelle mission à partir du {date}. Pour en parler, la radio est au camp, juste en dessous."
+    },
+    "tent": {
+      "title": "Moi",
+      "text": "Passionné de technologie et naturellement curieux, je suis constamment à la recherche de nouveaux défis. Ma créativité, mon adaptabilité et mes diverses expériences enrichissent chaque projet auquel je contribue."
+    },
+    "radio": {
+      "title": "Contact",
+      "text": "Une mission à proposer, une question ? Mon adresse est juste au-dessus."
+    },
+    "talk": {
+      "title": "Speaker, Lyon Craft 2026",
+      "text": "Premier talk public, donné le 12 mai 2026 à Lyon Craft, la conférence software craftsmanship organisée par la communauté des Software Crafters Lyon. Un retour d'expérience de 45 minutes, « Développeur par obstination : ou comment les galères valent mieux que les filières », sur ma reconversion : de la vente de surgelés en porte à porte à du code en production, en passant par deux refus à la piscine 42, une école quittée et six mois sans mission. La thèse : ce qui forge un développeur, ce n'est pas la formation qu'il a suivie mais la culture qu'il se construit en chemin."
+    },
+    "e-commerce": {
+      "title": "Mission e-commerce",
+      "text": "Maintenance et développement d'un site e-commerce, avec une équipe de développeurs. On part d'une base legacy (React, JavaScript, Node.js, Express, MongoDB) pour migrer vers un nouveau CMS et vers Next.js, et le serveur passe de JavaScript à TypeScript."
+    },
+    "spash": {
+      "title": "Développeur, Spash",
+      "text": "Mission de 6 mois : développement d'un outil de debugging pour visualiser les données renvoyées par une IA qui analyse des matchs de padel. Features développées selon les besoins de l'équipe. Technologies : Next.js, TailwindCSS, Zustand, Docker."
+    },
+    "le-wagon": {
+      "title": "Formation, Le Wagon",
+      "text": "Le bootcamp web du Wagon est une formation immersive en développement web, axée sur la création et le déploiement d'applications web modernes, dans un cadre intensif et collaboratif."
+    },
+    "ada": {
+      "title": "Ada Tech School",
+      "text": "Formation en développement fullstack, avec une approche pédagogique axée sur les projets et la pratique."
+    },
+    "second-piscine": {
+      "title": "École 42, piscine 2",
+      "text": "Résolution de problèmes algorithmiques en C et travail en équipe, durant 4 semaines intensives."
+    },
+    "first-piscine": {
+      "title": "École 42, piscine 1",
+      "text": "Résolution de problèmes algorithmiques en C et travail en équipe, durant 4 semaines intensives."
+    },
+    "maximo": {
+      "title": "Commercial, Maximo",
+      "text": "Gestion d'un portefeuille client et prospection, pour de la vente de produits surgelés et d'épicerie à domicile."
+    }
+  },
+  "menu": {
+    "title": "Menu",
+    "projects": "PROJETS",
+    "career": "PARCOURS",
+    "about": "MOI",
+    "contact": "CONTACT",
+    "language": "ENGLISH",
+    "back": "RETOUR"
+  },
+  "projects": {
+    "title": "Projets",
+    "e-commerce": "Mission e-commerce",
+    "kasten": "Kasten",
+    "kicksfolio": "KicksFolio",
+    "drumn-learn": "Drum'n Learn",
+    "enigma": "Enigma"
+  },
+  "signs": {
+    "camp": "Le camp",
+    "tent": "MOI",
+    "radio": "CONTACT",
+    "trail": "PARCOURS",
+    "menu": "START : MENU",
+    "steps": "étapes",
+    "next": "suite",
+    "close": "fermer",
+    "watch": "vidéo",
+    "write": "écrire"
+  }
+}

@@ -6,13 +6,13 @@ import { type Camera, MathUtils, type Object3D, PerspectiveCamera, Vector3 } fro
 import { type Shot, turnOf } from '@/scene/fitShot';
 import { followVisitor, isAtRest } from '../consoleMotion';
 import type { GameBoy, TouchZones } from '../gameBoy';
-import { blendAt, canPlayAt, type Framing, poseAt } from '../journey';
+import { blendAt, canPlayAt, canSeeScreenAt, type Framing, poseAt } from '../journey';
 import { LID_ANGLES, rotationOf, shotsIn } from './framings';
 import { nodeOf } from './nodes';
 import { touchZonesIn } from './touchZones';
 import { useConsoleMotion } from './useConsoleMotion';
+import { useMountainScreen } from './useMountainScreen';
 import { usePressedButtons } from './usePressedButtons';
-import { useTestCard } from './useTestCard';
 
 // Why: the first frame after a rest counts all the time spent without drawing.
 const LONGEST_FRAME = 1 / 20;
@@ -26,7 +26,7 @@ interface GameBoyModelProps {
 export default function GameBoyModel({ model, gameBoy }: GameBoyModelProps) {
   const { visitorRef, motionRef } = useConsoleMotion(gameBoy.buttons);
   usePressedButtons(model, gameBoy);
-  useTestCard(model, gameBoy);
+  useMountainScreen(model, gameBoy, visitorRef);
 
   useLayoutEffect(() => {
     const cartridge = nodeOf(model, 'Cartridge');
@@ -37,6 +37,7 @@ export default function GameBoyModel({ model, gameBoy }: GameBoyModelProps) {
   useFrame(({ camera, size, invalidate }, elapsed) => {
     const motion = followVisitor(motionRef.current, visitorRef.current, Math.min(elapsed, LONGEST_FRAME));
     motionRef.current = motion;
+    gameBoy.isScreenInSight.set(canSeeScreenAt(motion.scrolled));
 
     const halfHeight = halfHeightOf(camera);
     const shot = shotAt(motion.scrolled, shotsIn((halfHeight * size.width) / size.height, halfHeight, motion.turn));

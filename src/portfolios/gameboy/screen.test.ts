@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { PALETTES, SCREEN_AT_START, type ScreenState, screenAfter } from './screen';
+import { SCREEN_AT_START, type ScreenState, screenAfter, TINTS } from './screen';
 
 describe('the buttons of the screen itself', () => {
   it('starts lit', () => {
@@ -13,13 +13,17 @@ describe('the buttons of the screen itself', () => {
     expect(screenAfter(out, 'light')).toEqual(SCREEN_AT_START);
   });
 
-  it('goes through every palette with Select, then back to the first', () => {
-    const screens = PALETTES.reduce<ScreenState[]>(
+  it('starts in full colour', () => {
+    expect(SCREEN_AT_START.tint).toBeNull();
+  });
+
+  it('goes through every tint with Select, then back to full colour', () => {
+    const screens = TINTS.reduce<ScreenState[]>(
       (shown) => [...shown, screenAfter(shown.at(-1) ?? SCREEN_AT_START, 'select')],
       [SCREEN_AT_START],
     );
 
-    expect(new Set(screens.map(({ palette }) => palette)).size).toBe(PALETTES.length);
+    expect(screens.slice(0, -1).map(({ tint }) => tint)).toEqual(TINTS);
     expect(screens.at(-1)).toEqual(SCREEN_AT_START);
   });
 

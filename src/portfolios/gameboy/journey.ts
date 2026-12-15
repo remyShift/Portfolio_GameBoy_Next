@@ -39,6 +39,11 @@ export function canPlayAt(scrolled: number): boolean {
   return from === 'play' && to === 'play';
 }
 
+/** Whether the lid is open, even a little: nothing is drawn on a screen that nobody sees. */
+export function canSeeScreenAt(scrolled: number): boolean {
+  return poseAt(scrolled).to !== 'closed';
+}
+
 /** The scroll to show instead of this one when the console must not travel between two stops. */
 export function closestStopTo(scrolled: number): number {
   const distanceTo = (stop: Stop) => Math.abs(within(stop, scrolled) - scrolled);
