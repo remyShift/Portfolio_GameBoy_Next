@@ -1,4 +1,4 @@
-import { getUiVolume } from './audioSettings';
+import { uiVolume } from './audioSettings';
 
 // Why: gains calibrés pour rester au-dessus du lit musical, qui sort a
 // -19 dBFS crete au reglage par defaut (cf. MUSIC_MAX_GAIN dans musicPlayer.ts)
@@ -140,7 +140,7 @@ export function hasEarlyChimePlayed(): boolean {
 }
 
 export function playWelcomeChime(ctx: AudioContext, time: number = ctx.currentTime): void {
-  const volume = getUiVolume();
+  const volume = uiVolume.getVolume();
   if (volume <= 0) return;
   try {
     // Why: currentTime bondit quand le contexte sort de veille — sans ce
@@ -154,7 +154,7 @@ export function playWelcomeChime(ctx: AudioContext, time: number = ctx.currentTi
 }
 
 export function playNavClickBlip(ctx: AudioContext, time: number = ctx.currentTime): void {
-  const volume = getUiVolume();
+  const volume = uiVolume.getVolume();
   if (volume <= 0) return;
   try {
     const startAt = Math.max(time, ctx.currentTime) + SCHEDULE_LEAD_SECONDS;

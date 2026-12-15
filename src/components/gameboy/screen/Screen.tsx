@@ -10,20 +10,15 @@ import './Screen.css';
 import { useIsValidPath } from '@/hooks/useIsValidPath';
 import { useParallax } from '@/hooks/ParallaxProvider';
 import { clampParallax } from '@/hooks/usePointerParallax';
-import { BOOT_SEEN_STORAGE_KEY, BOOT_SEEN_VALUE } from '@/constants/bootScreen';
+import { hasSeenBoot, rememberBootSeen } from '@/lib/bootScreen';
 
 const CONTENT_PARALLAX_PX = 10;
 const CHROME_PARALLAX_PX = 4;
 const SHADOW_PARALLAX_PX = 4;
 
-function shouldShowBootOnMount(): boolean {
-  if (typeof window === 'undefined') return true;
-  return sessionStorage.getItem(BOOT_SEEN_STORAGE_KEY) !== BOOT_SEEN_VALUE;
-}
-
 export default function Screen({ children }: { children: React.ReactNode }) {
   const isPathValid = useIsValidPath();
-  const [showBoot, setShowBoot] = useState(shouldShowBootOnMount);
+  const [showBoot, setShowBoot] = useState(() => !hasSeenBoot());
   const { x, y } = useParallax();
 
   const px = clampParallax(x);
@@ -44,7 +39,7 @@ export default function Screen({ children }: { children: React.ReactNode }) {
   const screenShadow = `inset ${sx}px ${10 + sy}px 14px -4px rgba(0,0,0,0.6), inset ${-sx}px ${-3 - sy}px 4px -1px rgba(255,255,255,0.1), inset 0 0 0.6rem 0.22rem #2a2a2a`;
 
   const handleBootComplete = useCallback(() => {
-    sessionStorage.setItem(BOOT_SEEN_STORAGE_KEY, BOOT_SEEN_VALUE);
+    rememberBootSeen();
     setShowBoot(false);
   }, []);
 

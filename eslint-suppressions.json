@@ -151,11 +151,6 @@
       "count": 7
     }
   },
-  "src/lib/navigation.tsx": {
-    "no-nested-ternary": {
-      "count": 1
-    }
-  },
   "src/lib/rateLimit.ts": {
     "@typescript-eslint/no-magic-numbers": {
       "count": 1

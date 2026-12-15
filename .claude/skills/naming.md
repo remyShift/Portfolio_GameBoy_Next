@@ -12,7 +12,7 @@ These words mean nothing. If a module is called `userHelper`, ask yourself **wha
 
 ```
 NO  src/utils/Global/breadcrumbLinks.tsx
-YES src/lib/navigation.tsx  (export buildBreadcrumb)
+YES src/lib/navigation.ts  (export breadcrumbOf)
 
 NO  dateHelper.ts
 YES formatRelativeDate.ts
@@ -26,7 +26,7 @@ YES userProfileRepository.ts
 A function *does* something. Its name starts with a verb.
 
 ```
-YES buildBreadcrumb(), sendContactEmail(), getClientKey(), checkRateLimit()
+YES createVolumeSetting(), sendContactEmail(), getClientKey(), checkRateLimit()
 NO  breadcrumb(), email(), clientKey(), rateLimit()   (look like data)
 ```
 
@@ -85,7 +85,7 @@ YES const userList: User[]
 |---|---|---|
 | React component | PascalCase | `ContactPage.tsx` |
 | Hook | camelCase with `use` | `useIsInView.ts` |
-| Utility function | camelCase, verb | `buildBreadcrumb.ts` |
+| Utility function | camelCase, verb | `createVolumeSetting` |
 | Type | PascalCase | `Project`, `ContactFormValues` |
 | Top-level constant | SCREAMING_SNAKE_CASE | `VALID_PATHS`, `RATE_LIMIT` |
 | Zod schema | camelCase + `Schema` | `contactFormSchema` |

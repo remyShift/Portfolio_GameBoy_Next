@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import { Link } from '@/i18n/navigation';
 import Image from 'next/image';
 import { LuChartColumnBig } from 'react-icons/lu';
 import { useTranslations } from 'next-intl';
