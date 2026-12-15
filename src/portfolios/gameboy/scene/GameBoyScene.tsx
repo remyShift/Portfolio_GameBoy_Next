@@ -1,7 +1,7 @@
 'use client';
 
 import { extend } from '@react-three/fiber';
-import { DirectionalLight } from 'three';
+import { DirectionalLight, Euler } from 'three';
 import SceneCanvas from '@/scene/SceneCanvas';
 import { useModel } from '@/scene/useModel';
 import GameBoyModel from './GameBoyModel';
@@ -11,7 +11,8 @@ extend({ DirectionalLight });
 
 const SCENE_OPTIONS = {
   camera: { fov: 25, near: 1, far: 60 },
-  scene: { environmentIntensity: 0.55 },
+  // Turned so that none of its lamps faces the screen of the console, which would look washed out from the front.
+  scene: { environmentIntensity: 0.55, environmentRotation: new Euler(0, 0.85, 0) },
 };
 
 interface GameBoySceneProps {

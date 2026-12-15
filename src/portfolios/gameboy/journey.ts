@@ -1,0 +1,56 @@
+export type Framing = 'closed' | 'threeQuarter' | 'play' | 'screen';
+
+/** Where the console is between two framings: `travel` goes from 0 to 1, and both are the same at a stop. */
+export interface Pose {
+  from: Framing;
+  to: Framing;
+  travel: number;
+}
+
+interface Stop {
+  framing: Framing;
+  start: number;
+  end: number;
+}
+
+// In screens scrolled. A stop lasts long enough to land on it without aiming, and longest where one plays.
+const ARRIVAL: Stop = { framing: 'closed', start: 0, end: 0.2 };
+const LAST_STOP: Stop = { framing: 'screen', start: 4.6, end: 5 };
+const STOPS: Stop[] = [
+  ARRIVAL,
+  { framing: 'threeQuarter', start: 1.2, end: 1.6 },
+  { framing: 'play', start: 2.6, end: 3.6 },
+  LAST_STOP,
+];
+
+export const JOURNEY_LENGTH = LAST_STOP.end;
+
+export function poseAt(scrolled: number): Pose {
+  const left = STOPS.findLast(({ start }) => start <= scrolled) ?? ARRIVAL;
+  const reached = STOPS.find(({ end }) => scrolled <= end) ?? LAST_STOP;
+  if (left === reached) return { from: left.framing, to: left.framing, travel: 0 };
+
+  return { from: left.framing, to: reached.framing, travel: (scrolled - left.end) / (reached.start - left.end) };
+}
+
+/** The scroll to show instead of this one when the console must not travel between two stops. */
+export function closestStopTo(scrolled: number): number {
+  const distanceTo = (stop: Stop) => Math.abs(within(stop, scrolled) - scrolled);
+  const closest = STOPS.reduce((best, stop) => (distanceTo(stop) < distanceTo(best) ? stop : best));
+  return within(closest, scrolled);
+}
+
+function within({ start, end }: Stop, scrolled: number): number {
+  return Math.min(Math.max(scrolled, start), end);
+}
+
+/** A value that each framing sets, blended while the console travels: it leaves and arrives slowly. */
+export function blendAt({ from, to, travel }: Pose, values: Record<Framing, number>): number {
+  return values[from] + (values[to] - values[from]) * easeInOut(travel);
+}
+
+function easeInOut(travel: number): number {
+  const covered = travel * travel;
+  const remaining = (1 - travel) * (1 - travel);
+  return covered / (covered + remaining);
+}

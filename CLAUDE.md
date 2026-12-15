@@ -20,7 +20,7 @@ Versions here are majors: `package.json` is the reference. This Next.js may diff
 - `src/app/(gameboy-2d)/` and `src/app/(gameboy-3d)/`: routes, thin. Each group has its own root layout, CSS and fonts (ADR 0001). `src/app/api/contact/send/`: the only API route.
 - `src/app/global-not-found.tsx` and `src/app/global-error.tsx`: what answers when no root layout does.
 - `src/portfolios/gameboy/`: the 3D GameBoy, on a hidden address (`/gameboy-3d`). It imports nothing from the 2D one.
-- `src/scene/`: what every 3D scene shares, the canvas and the loading of a model, with React Three Fiber (ADR 0006).
+- `src/scene/`: what every 3D scene shares, with React Three Fiber (ADR 0006): the canvas, the loading of a model, the framing of the camera, the drag of the pointer.
 - `src/components/gameboy/`: the 2D console itself. `src/components/PageParts/`: what its screen (`Top`) and its lower half (`Bottom`) show for each page.
 - `src/content/*.json`: projects and timeline, with both languages side by side. `messages/*.json`: every other string.
 - `src/lib/`: the domain and the audio, without React. Storage goes through `browserStorage.ts`: a browser can refuse it, and the site must still work. `src/hooks/`, `src/schemas/`, `src/types/`: what their names say.
