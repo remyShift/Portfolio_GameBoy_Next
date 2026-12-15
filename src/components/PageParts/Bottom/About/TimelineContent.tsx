@@ -5,7 +5,7 @@ interface TimelineContentProps {
   title: string;
   date: string;
   description: string;
-  videoUrl?: string;
+  videoUrl?: string | undefined;
 }
 
 export default function TimelineContent({ title, date, description, videoUrl }: TimelineContentProps) {

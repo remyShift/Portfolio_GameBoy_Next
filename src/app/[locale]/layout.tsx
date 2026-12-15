@@ -62,7 +62,7 @@ export default async function LocaleLayout({
   const { locale } = await params;
   setRequestLocale(locale);
 
-  const [t, messages] = await Promise.all([getTranslations({ locale, namespace: undefined }), getMessages()]);
+  const [t, messages] = await Promise.all([getTranslations({ locale }), getMessages()]);
 
   return (
     <NextIntlClientProvider messages={messages}>

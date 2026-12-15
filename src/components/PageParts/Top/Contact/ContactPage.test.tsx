@@ -46,7 +46,7 @@ describe('ContactPage form', () => {
 
     await waitFor(() => expect(global.fetch).toHaveBeenCalledTimes(1));
 
-    const [url, init] = (global.fetch as ReturnType<typeof vi.fn>).mock.calls[0];
+    const [url, init] = (global.fetch as ReturnType<typeof vi.fn>).mock.calls[0] ?? [];
     expect(url).toBe('/api/contact/send');
     expect(init.method).toBe('POST');
     const body = JSON.parse(init.body);

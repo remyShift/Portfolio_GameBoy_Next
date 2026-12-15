@@ -7,8 +7,7 @@ References: Uncle Bob (Clean Code), Kent Beck (Simple Design), Robert C. Martin 
 A module, component, or function = **one reason to change**.
 
 Warning signs:
-- A React component over 150 lines
-- A function over 30 lines
+- A function or a component over 40 lines, a file over 300 (ESLint stops both)
 - A file importing from 5 different domains
 - "And" in the description: "this component renders the form **and** handles the API **and** validates"
 
@@ -99,8 +98,7 @@ Strict TypeScript is there to be used. If you are tempted to reach for any of th
 
 - [ ] No `any` introduced
 - [ ] No comment that paraphrases the code
-- [ ] No file over 200 lines (otherwise split)
-- [ ] No function over 30 lines (otherwise extract)
+- [ ] Nothing added to `eslint-suppressions.json`
 - [ ] No hard-coded string that should live in `constants/` or a type
 - [ ] No obvious duplication (same Tailwind classes, same logic)
 - [ ] Domain code built with TDD (see `tdd.md`), and no decision left inside a component or a scene

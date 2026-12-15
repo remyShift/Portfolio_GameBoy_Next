@@ -3,7 +3,92 @@ import reactPlugin from '@eslint-react/eslint-plugin';
 import reactHooks from 'eslint-plugin-react-hooks';
 import tseslint from 'typescript-eslint';
 import js from '@eslint/js';
+import eslintComments from '@eslint-community/eslint-plugin-eslint-comments/configs';
 import globals from 'globals';
+import sonarjs from 'eslint-plugin-sonarjs';
+
+// Clean code rules, ADR 0005. Code written before them is frozen in
+// eslint-suppressions.json, so a rule only stops new violations.
+
+const TEST_AND_TOOLING_FILES = ['**/*.test.ts', '**/*.test.tsx', '**/*.config.*', 'vitest.setup.ts'];
+// A scene draws, it decides nothing (ADR 0004): positions, angles and colours have no better name than their value.
+const SCENE_FILES = ['**/scene/**'];
+
+// Inline callbacks are left out: a library dictates their signature (`onOpenChange(open: boolean)`).
+const NAMED_FUNCTION =
+  ':matches(FunctionDeclaration, MethodDefinition > FunctionExpression, Property[method=true] > FunctionExpression, ' +
+  'VariableDeclarator > ArrowFunctionExpression, VariableDeclarator > FunctionExpression, PropertyDefinition > ArrowFunctionExpression)';
+// Names the code declares; object keys, destructuring and inline callbacks often follow a shape set
+// outside the code (`{ data }`, `.then((data) => ...)`).
+const CATCH_ALL_NAME = '/^(data|info|manager|helper|util|utils|tmp|temp|obj)$/i';
+const DECLARED_NAME =
+  ':matches(VariableDeclarator > Identifier.id, FunctionDeclaration > Identifier.id, ClassDeclaration > Identifier.id, ' +
+  'PropertyDefinition > Identifier.key, CatchClause > Identifier.param, ImportDefaultSpecifier > Identifier.local)';
+
+const FLAG_ARGUMENT_MESSAGE =
+  'Flag argument: the function does two things, split it into two functions with explicit names.';
+const CATCH_ALL_NAME_MESSAGE =
+  'Catch-all name: name what the value is in this context (data, info, manager, utils... say nothing).';
+const MUTATING_SORT_MESSAGE = 'sort() and reverse() mutate the array in place: use toSorted() or toReversed().';
+
+const cleanCodeRules = {
+  'max-lines-per-function': ['error', { max: 40, skipBlankLines: true, skipComments: true }],
+  'max-params': ['error', 3],
+  'max-depth': ['error', 2],
+  'max-lines': ['error', { max: 300, skipBlankLines: true, skipComments: true }],
+  'no-nested-ternary': 'error',
+  'sonarjs/cognitive-complexity': ['error', 15],
+
+  // `t` is next-intl's own name for the translate function, the others are coordinates.
+  'id-length': ['error', { min: 2, exceptions: ['_', 't', 'x', 'y', 'z'], properties: 'never' }],
+
+  '@typescript-eslint/no-magic-numbers': [
+    'error',
+    {
+      ignore: [-1, 0, 1, 100],
+      ignoreArrayIndexes: true,
+      ignoreDefaultValues: true,
+      ignoreClassFieldInitialValues: true,
+      ignoreEnums: true,
+      ignoreNumericLiteralTypes: true,
+      ignoreReadonlyClassProperties: true,
+      ignoreTypeIndexes: true,
+    },
+  ],
+  'sonarjs/no-duplicate-string': 'error',
+  'sonarjs/no-identical-functions': 'error',
+
+  'sonarjs/no-dead-store': 'error',
+  'sonarjs/no-commented-code': 'error',
+
+  'no-param-reassign': ['error', { props: true }],
+  'no-new-wrappers': 'error',
+  'no-restricted-syntax': [
+    'error',
+    {
+      selector: `${NAMED_FUNCTION} > Identifier.params[typeAnnotation.typeAnnotation.type='TSBooleanKeyword']`,
+      message: FLAG_ARGUMENT_MESSAGE,
+    },
+    {
+      selector: `${NAMED_FUNCTION} > AssignmentPattern.params[right.raw=/^(true|false)$/]`,
+      message: FLAG_ARGUMENT_MESSAGE,
+    },
+    {
+      selector: `${DECLARED_NAME}[name=${CATCH_ALL_NAME}]`,
+      message: CATCH_ALL_NAME_MESSAGE,
+    },
+    {
+      selector: `${NAMED_FUNCTION} > Identifier.params[name=${CATCH_ALL_NAME}]`,
+      message: CATCH_ALL_NAME_MESSAGE,
+    },
+    {
+      selector: 'CallExpression[callee.property.name=/^(sort|reverse)$/]',
+      message: MUTATING_SORT_MESSAGE,
+    },
+  ],
+
+  '@eslint-community/eslint-comments/require-description': 'error',
+};
 
 const config = [
   {
@@ -67,6 +152,26 @@ const config = [
       '@eslint-react/no-array-index-key': 'off',
       '@eslint-react/set-state-in-effect': 'off',
     },
+  },
+
+  eslintComments.recommended,
+  {
+    linterOptions: { reportUnusedDisableDirectives: 'error' },
+    plugins: { sonarjs },
+    rules: cleanCodeRules,
+  },
+  {
+    files: TEST_AND_TOOLING_FILES,
+    rules: {
+      'max-lines-per-function': 'off',
+      'max-lines': 'off',
+      '@typescript-eslint/no-magic-numbers': 'off',
+      'sonarjs/no-duplicate-string': 'off',
+    },
+  },
+  {
+    files: SCENE_FILES,
+    rules: { '@typescript-eslint/no-magic-numbers': 'off' },
   },
 
   // Config files use require() for plugin loading — allowed

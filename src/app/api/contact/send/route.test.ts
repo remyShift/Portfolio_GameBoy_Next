@@ -116,4 +116,19 @@ describe('POST /contact/api/send', () => {
     const res = await POST(makeRequest(validBody));
     expect(res.status).toBe(502);
   });
+
+  it.each([
+    ['the first forwarded address', { 'x-forwarded-for': '1.1.1.1, 2.2.2.2' }, 'contact:1.1.1.1'],
+    ['the real address without a forwarded one', { 'x-real-ip': '3.3.3.3' }, 'contact:3.3.3.3'],
+    [
+      'the real address when the forwarded one is blank',
+      { 'x-forwarded-for': ' ', 'x-real-ip': '3.3.3.3' },
+      'contact:3.3.3.3',
+    ],
+    ['one shared key when no address is known', {}, 'contact:unknown'],
+  ])('limits a visitor by %s', async (_case, headers: Record<string, string>, key) => {
+    vi.mocked(checkRateLimit).mockClear();
+    await POST(new Request('http://localhost/api/contact/send', { method: 'POST', headers, body: '{}' }));
+    expect(vi.mocked(checkRateLimit).mock.calls[0]?.[0]).toBe(key);
+  });
 });

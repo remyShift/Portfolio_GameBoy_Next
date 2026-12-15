@@ -10,7 +10,7 @@ Rémy's personal portfolio, live on `remy-shift.dev` (Vercel). Today it is one s
 - Tailwind 4, still configured through `tailwind.config.ts` (`@config` in `src/app/globals.css`)
 - next-intl 4: `en` by default without a prefix, `fr` under `/fr`. Next 16 calls the middleware a proxy: `src/proxy.ts`
 - Zod 4, React Hook Form, Resend for the contact form, framer-motion, Sonner
-- Vitest with Testing Library, ESLint 10 (flat config)
+- Vitest with Testing Library, ESLint 10 (flat config), Prettier
 - Node 22, fixed by `engines` in `package.json`, which Vercel follows. pnpm only, never npm or yarn
 
 Versions here are majors: `package.json` is the reference. This Next.js may differ from what you remember, so check its docs before using an API.
@@ -37,7 +37,7 @@ A new architectural decision gets its own ADR, next number, same shape as the ot
 - The domain is what the site decides: the choice of a portfolio, the content in both languages, the contact rules, the state behind a scene. It is plain TypeScript, without React or three.js. Rendering, 3D and animation are checked by eye: no end-to-end suite, no test on how things look.
 - A bug in the domain starts with a test that reproduces it.
 - Tests run real code. A mock only stands at a boundary the test cannot cross: the network, the clock, Resend. Assert what the user or the caller gets, not how the code got there.
-- **Done means all of these pass**: `pnpm lint`, `pnpm exec tsc --noEmit`, `pnpm test`, `pnpm build`. The build needs no secret.
+- **Done means all of these pass**: `pnpm lint`, `pnpm format:check`, `pnpm typecheck`, `pnpm test`, `pnpm build`. `pnpm format` applies Prettier. The build needs no secret.
 - If `pnpm build` crashes inside Turbopack for no clear reason, delete `.next` and try again: a stale cache does that.
 
 ## Code
@@ -47,6 +47,12 @@ The standards are in `.claude/skills/`, and a change that breaks them is sent ba
 - [`clean-code.md`](.claude/skills/clean-code.md): one responsibility per unit, no duplication, no dead code
 - [`naming.md`](.claude/skills/naming.md): names that say the intent, no `Helper`, `Utils`, `Data` or `Manager`
 - [`git-workflow.md`](.claude/skills/git-workflow.md): commits, branches, pull requests
+
+ESLint enforces most of it, over a baseline that only shrinks (ADR 0005):
+
+- New code passes every rule. When a rule gets in the way, say so and leave the call to Rémy: never loosen `eslint.config.mjs` or add to `eslint-suppressions.json`. An `eslint-disable` carries `-- reason`.
+- After fixing a frozen violation, run `pnpm exec eslint . --prune-suppressions`.
+- The rules serve the intent, not the reverse: a function cut in two only to stay under 40 lines, or a constant named after its value, misses the point.
 
 Also:
 

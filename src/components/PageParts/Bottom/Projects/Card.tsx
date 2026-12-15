@@ -14,7 +14,8 @@ const STACK_IMAGE_WIDTH_CLASS: Record<string, string> = {
 const DEFAULT_STACK_IMAGE_WIDTH_CLASS = 'w-[7%]';
 
 export function stacksClass(stacks: string[]): string {
-  const widthClass = STACK_IMAGE_WIDTH_CLASS[stacks[0]] ?? DEFAULT_STACK_IMAGE_WIDTH_CLASS;
+  const [mainStack = ''] = stacks;
+  const widthClass = STACK_IMAGE_WIDTH_CLASS[mainStack] ?? DEFAULT_STACK_IMAGE_WIDTH_CLASS;
   return `${widthClass} ${STACK_IMAGE_BASE_CLASS}`;
 }
 

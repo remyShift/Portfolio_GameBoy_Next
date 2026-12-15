@@ -26,6 +26,12 @@ jobs:
       - name: Lint
         run: pnpm run lint
 
+      - name: Format
+        run: pnpm run format:check
+
+      - name: Types
+        run: pnpm run typecheck
+
       - name: Build
         run: pnpm run build
         env:
