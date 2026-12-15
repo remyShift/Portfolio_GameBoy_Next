@@ -73,7 +73,8 @@ Also:
 - Conventional Commits, description in French, imperative, under 70 characters.
 - Branches are named `<type>/<slug>`. One pull request per plan step.
 - No `Co-Authored-By` and no AI attribution, in commits or pull requests.
-- Commit and push only when Rémy asks.
+- Claude commits, pushes, opens pull requests and merges them without asking. It asks Rémy about the product, the content, the repository settings and the secrets.
+- A pull request merges when the CI and the `claude-review` status both pass on its last commit. After a fix, add the `claude-review` label to ask for a new pass.
 - A pull request fills `.github/PULL_REQUEST_TEMPLATE.md`.
 - **This repository is public.** Nothing confidential about a client goes in code, commits, pull requests or screenshots. When in doubt, ask.
 
