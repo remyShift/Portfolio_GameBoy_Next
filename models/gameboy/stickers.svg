@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1760" height="800" viewBox="0 0 1760 800">
+<style>text{font-family:"Apple SD Gothic Neo","Helvetica Neue",sans-serif}</style>
+<defs><filter id="cut" x="-15%" y="-15%" width="130%" height="130%"><feGaussianBlur in="SourceAlpha" stdDeviation="7"/><feComponentTransfer><feFuncA type="linear" slope="30" intercept="-1.6"/></feComponentTransfer><feComposite in2="SourceAlpha" operator="over"/><feColorMatrix values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 1 0" result="w"/><feMerge><feMergeNode in="w"/><feMergeNode in="SourceGraphic"/></feMerge></filter><clipPath id="ch"><path d="M52 108L46 36L96 62C112 58 130 58 144 62L192 40L184 110C198 160 168 196 118 196C66 196 38 158 52 108Z"/></clipPath></defs>
+
+<!-- station sign -->
+<svg x="0" y="0" width="420" height="548" viewBox="0 0 420 548"><rect x="4" y="4" width="412" height="540" rx="10" fill="#fff"/><rect x="19" y="19" width="382" height="510" fill="none" stroke="#3b9b48" stroke-width="14"/>
+<circle cx="210" cy="98" r="48" fill="#3b9b48"/><text x="210" y="114" font-size="46" font-weight="600" fill="#fff" text-anchor="middle">211</text>
+<text x="210" y="250" font-size="104" font-weight="800" fill="#1b1b1b" text-anchor="middle">성수</text><text x="210" y="310" font-size="45" font-weight="600" fill="#1b1b1b" text-anchor="middle">Seongsu</text>
+<text x="148" y="358" font-size="29" font-weight="600" fill="#1b1b1b" text-anchor="middle">圣水</text><text x="268" y="358" font-size="29" font-weight="600" fill="#1b1b1b" text-anchor="middle">ソンス</text>
+<path d="M50 408H362M352 398l12 10-12 10" fill="none" stroke="#1b1b1b" stroke-width="4" stroke-dasharray="0"/><circle cx="210" cy="408" r="11" fill="#fff" stroke="#1b1b1b" stroke-width="4"/>
+<circle cx="112" cy="408" r="20" fill="#1b1b1b"/><circle cx="302" cy="408" r="20" fill="#1b1b1b"/><text x="112" y="415" font-size="19" font-weight="700" fill="#fff" text-anchor="middle">210</text><text x="302" y="415" font-size="19" font-weight="700" fill="#fff" text-anchor="middle">212</text>
+<text x="112" y="466" font-size="36" font-weight="700" fill="#1b1b1b" text-anchor="middle">뚝섬</text><text x="302" y="466" font-size="36" font-weight="700" fill="#1b1b1b" text-anchor="middle">건대입구</text><text x="112" y="498" font-size="23" font-weight="600" fill="#1b1b1b" text-anchor="middle">Ttukseom</text><text x="302" y="498" font-size="23" font-weight="600" fill="#1b1b1b" text-anchor="middle">Konkuk Univ.</text></svg>
+
+<!-- moon rabbits -->
+<svg x="980" y="0" width="410" height="410" viewBox="0 0 410 410"><circle cx="205" cy="205" r="201" fill="#141316"/><circle cx="205" cy="205" r="186" fill="none" stroke="#f3eee2" stroke-width="5"/>
+<circle cx="205" cy="102" r="52" fill="#f3eee2"/><g fill="#d3ccbc"><circle cx="188" cy="88" r="11"/><circle cx="222" cy="110" r="14"/><circle cx="192" cy="122" r="7"/><circle cx="224" cy="78" r="6"/></g>
+<g fill="none" stroke="#f3eee2" stroke-width="5" stroke-linecap="round"><path d="M74 128h44c14 0 14-20 0-18c-4-16-28-14-28 0c-14-4-24 16-16 18M336 134h-44c-14 0-14-20 0-18c4-16 28-14 28 0c14-4 24 16 16 18"/></g>
+<g fill="#f3eee2"><path id="st" d="M66 180l4 12 12 4-12 4-4 12-4-12-12-4 12-4Z"/><use href="#st" x="272" y="-4"/><use href="#st" x="90" y="-124"/><circle cx="290" cy="70" r="4"/><circle cx="112" cy="88" r="4"/><circle cx="352" cy="216" r="4"/></g>
+<g id="rab"><g fill="#f3eee2" stroke="#141316" stroke-width="4" stroke-linejoin="round"><path d="M112 194C86 160 84 134 96 130C110 128 122 158 126 190ZM132 192C122 152 130 128 142 130C156 136 150 168 144 194Z"/>
+<path d="M88 330C66 290 80 236 112 232C148 230 160 270 152 304L150 330Z"/><circle cx="76" cy="304" r="12"/><path d="M92 344c-10-4-10-18 4-20h54c16 2 18 18 6 20Z"/><path d="M100 216C98 190 122 180 142 186C164 192 170 214 160 226C146 242 104 244 100 216Z"/></g><circle cx="146" cy="207" r="5" fill="#141316"/><circle cx="166" cy="214" r="4" fill="#e8798a"/>
+<path d="M178 172L198 268" stroke="#f3eee2" stroke-width="13" stroke-linecap="round"/><path d="M130 258C150 262 168 250 184 236" fill="none" stroke="#141316" stroke-width="24" stroke-linecap="round"/><path d="M130 258C150 262 168 250 184 236" fill="none" stroke="#f3eee2" stroke-width="16" stroke-linecap="round"/></g>
+<use href="#rab" transform="translate(410 0) scale(-1 1)"/>
+<path d="M168 268h74c0 30-14 36-22 46c-2 12 4 18 18 32h-66c14-14 20-20 18-32c-8-10-22-16-22-46Z" fill="#f3eee2" stroke="#141316" stroke-width="5" stroke-linejoin="round"/><path d="M180 282h50" stroke="#141316" stroke-width="4"/></svg>
+
+<!-- milk bottles -->
+<svg x="1400" y="0" width="350" height="450" viewBox="0 0 350 450"><g filter="url(#cut)" stroke="#26211e" stroke-width="5" stroke-linejoin="round">
+<g transform="rotate(-9 110 250)"><path d="M72 92h84l6 46C194 172 206 206 206 236L198 252V262C204 300 190 352 176 378H52C38 352 24 300 30 262V252L22 236C22 206 34 172 66 138Z" fill="#f9b7c3"/><path d="M28 252H200" stroke-width="4"/><path d="M66 60h96v36H66Z" fill="#e0352f"/><path d="M46 180C56 162 64 154 74 146" stroke="#fff" stroke-width="8" stroke-linecap="round" fill="none"/></g>
+<g transform="rotate(6 236 250)"><path d="M196 92h84l6 46C318 172 330 206 330 236L322 252V262C328 300 314 352 300 396H176C162 352 148 300 154 262V252L146 236C146 206 158 172 190 138Z" fill="#ffdf5c"/><path d="M152 252H324" stroke-width="4"/><path d="M190 58h96v38H190Z" fill="#2f9a55"/><path d="M170 184C180 164 188 154 198 146" stroke="#fff" stroke-width="9" stroke-linecap="round" fill="none"/>
+<text x="238" y="206" font-size="38" font-weight="800" fill="#1f7a41" stroke="none" text-anchor="middle">바나나</text><text x="238" y="242" font-size="32" font-weight="800" fill="#1f7a41" stroke="none" text-anchor="middle">우유</text>
+<path d="M200 300c8 44 54 56 80 30c-28 2-50-14-58-38l-4-12-14 4Z" fill="#fff3b0" stroke-width="4"/></g></g></svg>
+
+<!-- sparkle -->
+<svg x="800" y="420" width="160" height="160" viewBox="0 0 160 160"><g filter="url(#cut)"><path d="M80 18C84 60 100 76 142 80C100 84 84 100 80 142C76 100 60 84 18 80C60 76 76 60 80 18Z" fill="#5c131d"/></g></svg>
+
+<!-- peeking cat -->
+<svg x="980" y="420" width="540" height="370" viewBox="0 0 540 370"><g filter="url(#cut)"><g stroke-linejoin="round" stroke-linecap="round">
+<path d="M138 214C122 150 128 90 136 30L212 78C248 68 292 68 328 78L404 30C412 90 418 150 402 214Z" fill="#17161a"/>
+<g fill="#f2a71b"><ellipse cx="212" cy="158" rx="29" ry="31"/><ellipse cx="328" cy="158" rx="29" ry="31"/></g><g fill="#17161a"><ellipse cx="219" cy="166" rx="10" ry="22"/><ellipse cx="335" cy="166" rx="10" ry="22"/></g><path d="M180 140C196 128 228 128 244 146M296 146C312 128 344 128 360 140" stroke="#17161a" stroke-width="12" fill="none"/>
+<path d="M130 160L62 146M130 178L58 182M410 160L478 146M410 178L482 182" stroke="#17161a" stroke-width="5"/></g>
+<rect x="18" y="206" width="504" height="146" rx="14" fill="#fff" stroke="#17161a" stroke-width="5"/>
+<g fill="#17161a"><path d="M62 236C52 190 134 190 126 236C120 250 68 250 62 236ZM414 236C406 190 488 190 478 236C472 250 420 250 414 236Z"/></g><path d="M82 228v16M106 228v16M434 228v16M458 228v16" stroke="#fff" stroke-width="5" stroke-linecap="round"/>
+<text x="270" y="322" font-size="76" font-weight="900" fill="#17161a" text-anchor="middle" stroke="#17161a" stroke-width="2">지켜보고 있다!</text></g></svg>
+
+<!-- eating cat -->
+<svg x="430" y="0" width="520" height="380" viewBox="0 0 520 380"><g filter="url(#cut)" stroke-linecap="round" stroke-linejoin="round">
+<g fill="none"><path d="M392 318C452 336 488 300 480 244" stroke="#26211e" stroke-width="44"/><path d="M392 318C452 336 488 300 480 244" stroke="#fffaf2" stroke-width="34"/><path d="M392 318C452 336 488 300 480 244" stroke="#ee8a2c" stroke-width="34" stroke-linecap="butt" stroke-dasharray="17 15" stroke-dashoffset="-30"/></g>
+<clipPath id="eb"><path id="ebody" d="M150 130C196 34 334 28 396 118C442 188 446 290 420 340C412 350 400 350 390 350H150C120 350 112 320 118 290C124 240 128 180 150 130Z"/></clipPath>
+<use href="#ebody" fill="#fffaf2"/>
+<g clip-path="url(#eb)" fill="#ee8a2c"><path d="M214 30C276 40 312 70 286 104C262 130 222 112 206 80Z"/><path d="M380 84C450 120 470 210 420 244C380 254 356 214 366 180C372 150 350 116 380 84Z"/><path d="M268 168c30-16 60 4 52 38c-8 28-52 30-62 4c-6-16-2-34 10-42Z"/><path d="M342 292c26-14 60 0 60 24c0 24-58 26-68 8c-6-12-4-24 8-32Z"/></g>
+<use href="#ebody" fill="none" stroke="#26211e" stroke-width="5"/><path d="M262 350C244 300 268 250 322 250C352 250 370 266 378 288M226 350C230 334 228 316 220 302" fill="none" stroke="#26211e" stroke-width="5"/>
+<g transform="translate(24 78) rotate(-9 118 125) scale(1.1)"><path d="M52 108L46 36L96 62C112 58 130 58 144 62L192 40L184 110C198 160 168 196 118 196C66 196 38 158 52 108Z" fill="#fffaf2"/><g clip-path="url(#ch)"><path d="M30 20L110 50C108 90 84 116 40 118ZM210 24L136 52C140 92 160 112 200 116Z" fill="#ee8a2c"/></g>
+<path d="M52 108L46 36L96 62C112 58 130 58 144 62L192 40L184 110C198 160 168 196 118 196C66 196 38 158 52 108Z" fill="none" stroke="#26211e" stroke-width="5"/>
+<path d="M74 128c6-12 24-12 30 0M134 128c6-12 24-12 30 0" fill="none" stroke="#26211e" stroke-width="5"/><g fill="#f7b0a6"><ellipse cx="76" cy="148" rx="11" ry="7"/><ellipse cx="162" cy="148" rx="11" ry="7"/></g><path d="M112 144h14l-7 8Z" fill="#e8798a" stroke="#26211e" stroke-width="3"/><path d="M178 146l32-6M178 158l30 6M62 146l-32-6M62 158l-30 6" stroke="#26211e" stroke-width="4"/></g>
+<g stroke="#5f3310" stroke-width="5"><path d="M58 306C76 262 150 252 196 288C212 276 230 268 246 270C238 292 238 316 248 340C230 340 212 334 198 322C152 356 78 350 58 306Z" fill="#d98a3a"/><path d="M98 278C112 296 112 322 98 338" fill="none" stroke-width="4"/><path d="M126 284c12 8 12 20 0 28M126 312c12 8 12 18 2 26M150 284c12 8 12 20 0 28M150 312c12 8 10 16 4 22M174 292c10 8 10 18 0 26M218 284l12-4M216 302h14M220 320l12 6" fill="none" stroke-width="4"/><circle cx="82" cy="300" r="5" fill="#5f3310" stroke="none"/></g>
+<g fill="#fffaf2" stroke="#26211e" stroke-width="5"><ellipse cx="116" cy="344" rx="26" ry="17"/><ellipse cx="184" cy="344" rx="26" ry="17"/></g><path d="M108 350v-10M122 350v-10M176 350v-10M190 350v-10" stroke="#26211e" stroke-width="4"/></g></svg>
+
+<!-- quote -->
+<svg x="430" y="400" width="360" height="340" viewBox="0 0 360 340"><rect x="3" y="3" width="354" height="334" rx="6" fill="#fff"/><g fill="#17161a" text-anchor="middle"><text x="180" y="84" font-size="66" font-weight="900" style="font-family:Menlo,monospace">&lt;/&gt;</text><g font-size="30" font-weight="600"><text x="180" y="144">“Code is like humor.</text><text x="180" y="184">When you have to</text><text x="180" y="224">explain it, it’s bad.”</text></g><text x="180" y="288" font-size="28" font-weight="900">Cory House</text></g></svg>
+
+</svg>
