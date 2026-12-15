@@ -33,8 +33,10 @@ pnpm build
 
 | Folder | What is in it |
 |---|---|
-| `src/app/` | Routes, one per page, and the contact API |
-| `src/components/gameboy/` | The console: screen, hinge, buttons |
+| `src/app/` | Routes, one group per portfolio, and the contact API |
+| `src/portfolios/gameboy/` | The 3D GameBoy, under construction on a hidden address |
+| `src/scene/` | What every 3D scene shares |
+| `src/components/gameboy/` | The 2D console: screen, hinge, buttons |
 | `src/components/PageParts/` | What the console shows on each page |
 | `src/content/` | Projects and timeline, in both languages |
 | `messages/` | Every other text, in both languages |

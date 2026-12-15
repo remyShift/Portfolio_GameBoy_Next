@@ -2,6 +2,6 @@
   "singleQuote": true,
   "printWidth": 120,
   "plugins": ["prettier-plugin-tailwindcss"],
-  "tailwindStylesheet": "./src/app/globals.css",
+  "tailwindStylesheet": "./src/app/(gameboy-2d)/globals.css",
   "tailwindFunctions": ["cn", "clsx"]
 }
