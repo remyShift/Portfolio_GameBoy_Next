@@ -117,14 +117,18 @@ const LANDMARKS: Record<CareerStep, Landmark> = {
 
 export function paintLandmarks(pixels: Pixels) {
   for (const [step, [stopX, y]] of CAREER_POINTS) {
-    const x = stopX + FROM_STOP_TO_LANDMARK;
-    const { shapes, details } = LANDMARKS[step];
-    pixels.figure(INK, [x, y], shapes);
-    for (const [left, top, width, height, color, corner] of details) {
-      pixels.rounded(color, [x + left, y + top, width, height], corner);
-    }
+    paintLandmark(pixels, step, [stopX + FROM_STOP_TO_LANDMARK, y]);
   }
   paintRoof(pixels, STOP_POINTS.maximo);
+}
+
+/** What stands beside a step, from its bottom middle. */
+export function paintLandmark(pixels: Pixels, step: CareerStep, [x, y]: Point) {
+  const { shapes, details } = LANDMARKS[step];
+  pixels.figure(INK, [x, y], shapes);
+  for (const [left, top, width, height, color, corner] of details) {
+    pixels.rounded(color, [x + left, y + top, width, height], corner);
+  }
 }
 
 function paintRoof({ polygon }: Pixels, [stopX, y]: Point) {

@@ -1,12 +1,15 @@
 'use client';
 
-import { useLayoutEffect, useMemo } from 'react';
+import { useMemo } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import { type Camera, MathUtils, type Object3D, PerspectiveCamera, Vector3 } from 'three';
 import { type Shot, turnOf } from '@/scene/fitShot';
 import { canReachButtons, canTurn, type ConsoleMotion, followVisitor, isAtRest, limitsAt } from '../consoleMotion';
 import type { GameBoy, TouchZones } from '../gameBoy';
 import { blendAt, canPlayAt, canSeeScreenAt, type Framing, poseAt, shouldInviteToScrollAt } from '../journey';
+import Cartridges from './cartridges/Cartridges';
+import { useProjectPictures } from './cartridges/useProjectPictures';
+import { useWayToPlay } from './cartridges/useWayToPlay';
 import { type Framings, framingsIn, LID_ANGLES, placeOf, rotationOf, stepBackFor } from './framings';
 import { nodeOf } from './nodes';
 import { touchZonesIn } from './touchZones';
@@ -16,24 +19,22 @@ import { usePressedButtons } from './usePressedButtons';
 
 // Why: the first frame after a rest counts all the time spent without drawing.
 const LONGEST_FRAME = 1 / 20;
+// Why: they float in front of the camera and fly to the slot, which both have to be in place.
+const BEFORE_THE_CARTRIDGES = -1;
 
 interface GameBoyModelProps {
   model: Object3D;
   gameBoy: GameBoy;
 }
 
-/** The console, with the cartridge in its slot, seen, turned and played as the visitor asks. */
+/** The console and its cartridges, seen, turned and played as the visitor asks. */
 export default function GameBoyModel({ model, gameBoy }: GameBoyModelProps) {
   const { visitorRef, motionRef } = useConsoleMotion(gameBoy.buttons);
   const framings = useFramings();
+  const pictures = useProjectPictures();
   usePressedButtons(model, gameBoy);
-  useMountainScreen(model, gameBoy, visitorRef);
-
-  useLayoutEffect(() => {
-    const cartridge = nodeOf(model, 'Cartridge');
-    cartridge.position.set(0, 0, 0);
-    nodeOf(model, 'Cartridge_Slot').add(cartridge);
-  }, [model]);
+  useMountainScreen(model, gameBoy, { visitorRef, pictures });
+  useWayToPlay(gameBoy.cartridges, visitorRef);
 
   useFrame(({ camera, size, gl, invalidate }, elapsed) => {
     const motion = followVisitor(motionRef.current, visitorRef.current, Math.min(elapsed, LONGEST_FRAME));
@@ -48,14 +49,16 @@ export default function GameBoyModel({ model, gameBoy }: GameBoyModelProps) {
     moveLid(model, blendAt(poseAt(motion.scrolled), LID_ANGLES));
     model.quaternion.copy(rotationOf(motion.turn, shot.azimuth));
     model.position.copy(placeOf(model.quaternion));
-    moveTouchZones(
-      gameBoy,
-      canReachButtons(motion) ? touchZonesIn(model, { camera, ...size, elevation: shot.elevation }) : null,
-    );
+    moveTouchZones(gameBoy, canReachButtons(motion) ? touchZonesIn(model, { camera, ...size }) : null);
     if (!isAtRest(motion, visitorRef.current)) invalidate();
-  });
+  }, BEFORE_THE_CARTRIDGES);
 
-  return <primitive object={model} />;
+  return (
+    <>
+      <primitive object={model} />
+      <Cartridges {...{ model, gameBoy, pictures, visitorRef, motionRef }} />
+    </>
+  );
 }
 
 function moveTouchZones({ touchZones }: GameBoy, zones: TouchZones | null) {

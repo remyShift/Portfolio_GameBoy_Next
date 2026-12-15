@@ -22,11 +22,11 @@
     },
     "e-commerce": {
       "title": "Mission e-commerce",
-      "text": "Une mission freelance dans une équipe de développeurs. On reconstruisait un site e-commerce pendant qu'il tournait, et de l'extérieur presque rien ne devait changer. La suite est dans la cartouche."
+      "text": "Une mission freelance dans une équipe de développeurs. On reconstruisait un site e-commerce pendant qu'il tournait, et de l'extérieur presque rien ne devait changer. La cartouche raconte le reste."
     },
     "kicksfolio": {
       "title": "KicksFolio",
-      "text": "Entre deux missions, j'ai fini l'app que je cherchais pour gérer mes sneakers. Je l'ai menée seul jusqu'à l'App Store. La suite est dans la cartouche."
+      "text": "Entre deux missions, j'ai fini l'app que je cherchais pour gérer mes sneakers. Je l'ai menée seul jusqu'à l'App Store. Insère sa cartouche pour la suite."
     },
     "spash": {
       "title": "Développeur chez Spash",
@@ -77,6 +77,11 @@
     "drumn-learn": "Une boîte à rythmes en ligne, pour apprendre des rythmes par style de musique et partager les siens. C'est notre projet de fin au Wagon, fait à quatre en deux semaines. Avec une camarade, j'ai codé la boîte à rythmes elle-même. À quatre jours de la fin, on est passés du mobile à l'ordinateur.",
     "enigma": "Un jeu d'aventure sur Pico-8, une console rétro qui n'existe qu'en logiciel. On l'a écrit à trois, en Lua, à Ada Tech School. Des gobelins rouges ont enlevé un papi, et plein d'épreuves nous attendent pour le sauver : un labyrinthe dans la brume, de la lave et une île dans le ciel."
   },
+  "links": {
+    "kasten": "code",
+    "drumn-learn": "code",
+    "enigma": "jouer"
+  },
   "signs": {
     "camp": "Le camp",
     "tent": "MOI",
@@ -84,6 +89,8 @@
     "trail": "PARCOURS",
     "menu": "START : MENU",
     "steps": "étapes",
+    "cartridge": "Cartouche",
+    "read": "lire",
     "next": "suite",
     "close": "fermer",
     "watch": "vidéo",

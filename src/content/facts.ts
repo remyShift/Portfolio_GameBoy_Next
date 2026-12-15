@@ -26,7 +26,8 @@ export const CAREER = {
   maximo: { from: '2020-09' },
 } satisfies Record<string, Period>;
 
-type Stack = 'css' | 'html' | 'js' | 'lua' | 'next' | 'rails' | 'react' | 'react-native' | 'sql' | 'supabase' | 'ts';
+export type Stack =
+  'css' | 'html' | 'js' | 'lua' | 'next' | 'rails' | 'react' | 'react-native' | 'sql' | 'supabase' | 'ts';
 
 export type ProjectId = 'e-commerce' | 'kasten' | 'kicksfolio' | 'drumn-learn' | 'enigma';
 

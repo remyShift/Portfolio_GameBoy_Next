@@ -3,9 +3,11 @@ import {
   JOURNEY_LENGTH,
   blendAt,
   canPlayAt,
+  canReachCartridgesAt,
   canSeeScreenAt,
   closestStopTo,
   poseAt,
+  scrollToPlayFrom,
   shouldInviteToScrollAt,
 } from './journey';
 
@@ -96,5 +98,20 @@ describe('the invitation to scroll', () => {
     expect(shouldInviteToScrollAt(0)).toBe(true);
     expect(poseAt(lastInvited).to).toBe('threeQuarter');
     expect(SCROLLS.filter((scrolled) => scrolled > lastInvited).some(shouldInviteToScrollAt)).toBe(false);
+  });
+});
+
+describe('the cartridges along the journey', () => {
+  it('can be pressed from the first view of the open console to the one where one plays', () => {
+    expect([0, 0.7, 1.4, 2, 3, 4, 5].map(canReachCartridgesAt)).toEqual([false, false, true, true, true, false, false]);
+  });
+
+  it('take the visitor where one plays', () => {
+    expect(canPlayAt(scrollToPlayFrom(1.4))).toBe(true);
+    expect(canPlayAt(scrollToPlayFrom(2))).toBe(true);
+  });
+
+  it('leave them where they are when they can already play', () => {
+    expect(scrollToPlayFrom(3.2)).toBe(3.2);
   });
 });

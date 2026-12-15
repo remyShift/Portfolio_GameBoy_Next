@@ -1,9 +1,12 @@
 import { musicVolume, uiVolume } from '@/lib/audioSettings';
+import { PROJECTS } from '@/content/facts';
 import { createObservable, type Observable } from '@/scene/observable';
-import { type Buttons, createButtons } from './buttons';
+import { type Buttons, createButtons, type Press } from './buttons';
+import { type Cartridges, createCartridges } from './cartridges/cartridges';
 import { SCREEN_AT_START, type ScreenState, screenAfter } from './screen';
 import { createMountain, type Mountain } from './mountain/mountain';
 import type { MountainCopy } from './mountain/copy';
+import type { ShownProject } from './mountain/mountainScreen';
 import { createVolumeWheel, type VolumeWheel } from './volumeWheel';
 
 export type TouchZone = 'dpad' | 'a' | 'b' | 'start' | 'select' | 'light' | 'volumeWheel';
@@ -19,6 +22,9 @@ export interface Box {
 /** Nothing for a button out of the view: it could take the focus, and nobody would see where it went. */
 export type TouchZones = Record<TouchZone, Box | null>;
 
+/** Nothing for the one in the slot of a console that is turned away. */
+export type CartridgeZones = Record<ShownProject, Box | null>;
+
 /** What the console knows, shared by the scene that draws it and by the controls laid over it. */
 export interface GameBoy {
   buttons: Buttons;
@@ -26,10 +32,13 @@ export interface GameBoy {
   /** Whether the visitor can see the screen: a closed lid hides it. */
   isScreenInSight: Observable<boolean>;
   mountain: Mountain;
+  cartridges: Cartridges;
   copy: MountainCopy;
   volumeWheel: VolumeWheel;
   /** Where each button can be touched. Nowhere when they are out of reach. */
   touchZones: Observable<TouchZones | null>;
+  /** Where each cartridge can be pressed. Nowhere when they are out of the view. */
+  cartridgeZones: Observable<CartridgeZones | null>;
   /** Whether the console stands still to be played. On the way there, a finger on a button may be scrolling. */
   isReadyToPlay: Observable<boolean>;
   /** Not before the console is there to answer the scroll. */
@@ -40,9 +49,20 @@ export function createGameBoy(copy: MountainCopy): GameBoy {
   const buttons = createButtons();
   const screen = createObservable(SCREEN_AT_START);
   const mountain = createMountain((place) => copy.entries[place].pages.length);
+  const cartridges = createCartridges((project) => ({
+    pageCount: copy.cartridges[project].length,
+    hasLink: PROJECTS[project].link !== undefined,
+  }));
   buttons.onPress((press) => {
-    if (screen.get().isLit) mountain.press(press);
+    if (screen.get().isLit) pressOnScreen(press, { mountain, cartridges });
     screen.set(screenAfter(screen.get(), press.button));
+  });
+  mountain.onRequest((request) => {
+    if (request.kind === 'open-project') cartridges.pressCartridge(request.project);
+  });
+  // Why: a visitor who turned the light off would see nothing of the project they asked for.
+  cartridges.screen.subscribe(() => {
+    if (cartridges.screen.get() && !screen.get().isLit) screen.set({ ...screen.get(), isLit: true });
   });
 
   return {
@@ -50,10 +70,20 @@ export function createGameBoy(copy: MountainCopy): GameBoy {
     screen,
     isScreenInSight: createObservable(false),
     mountain,
+    cartridges,
     copy,
     volumeWheel: createVolumeWheel({ music: musicVolume, sounds: uiVolume }),
     touchZones: createObservable<TouchZones | null>(null),
+    cartridgeZones: createObservable<CartridgeZones | null>(null),
     isReadyToPlay: createObservable(false),
     isInvitingToScroll: createObservable(false),
   };
+}
+
+/** The cartridge in the slot, or on its way there, takes the buttons. Start leaves it for the menu. */
+function pressOnScreen(press: Press, { mountain, cartridges }: Pick<GameBoy, 'mountain' | 'cartridges'>) {
+  const isCartridgeAsked = cartridges.deck.get().wanted !== null;
+  if (isCartridgeAsked && press.button !== 'start') return cartridges.pressButton(press);
+  cartridges.eject();
+  mountain.press(press);
 }

@@ -1,3 +1,4 @@
+import { createListeners } from '@/scene/listeners';
 import { createObservable, type Observed } from '@/scene/observable';
 
 const DIRECTIONS = ['up', 'down', 'left', 'right'] as const;
@@ -71,18 +72,12 @@ export function createButtons(): Buttons {
 
 /** Tells the presses, those the visitor makes and those that repeat the direction held. */
 function createPresses() {
-  const listeners = new Set<(press: Press) => void>();
-  const tell = (press: Press) => {
-    for (const listener of listeners) listener(press);
-  };
+  const { tell, listen } = createListeners<Press>();
 
   return {
     press: (button: Button) => tell({ button, isRepeated: false }),
     repeat: createRepetition((button) => tell({ button, isRepeated: true })),
-    onPress: (listener: (press: Press) => void) => {
-      listeners.add(listener);
-      return () => listeners.delete(listener);
-    },
+    onPress: listen,
   };
 }
 

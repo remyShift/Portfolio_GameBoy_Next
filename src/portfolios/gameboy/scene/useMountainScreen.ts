@@ -10,6 +10,7 @@ import type { Visitor } from '../consoleMotion';
 import type { GameBoy } from '../gameBoy';
 import { hasReached } from '../mountain/climber';
 import { materialOf } from './nodes';
+import type { ProjectPictures } from './cartridges/useProjectPictures';
 import { pointOf, viewTopFor } from './picture/geography';
 import { createMountainPicture, type MountainFrame } from './picture/mountainPicture';
 import { LETTER } from './picture/pixels';
@@ -24,8 +25,13 @@ const DIODES = {
 };
 const DIODE_GLOW = 1.4;
 
-/** Shows the mountain on the screen of the model, and draws it again only when it changes. */
-export function useMountainScreen(model: Object3D, gameBoy: GameBoy, visitorRef: RefObject<Visitor>) {
+interface Surroundings {
+  visitorRef: RefObject<Visitor>;
+  pictures: ProjectPictures;
+}
+
+/** Shows the mountain on the screen of the model, or the project of the cartridge, and draws again only what changes. */
+export function useMountainScreen(model: Object3D, gameBoy: GameBoy, { visitorRef, pictures }: Surroundings) {
   const { mountain } = gameBoy;
   const [picture] = useState(() => createScreenPicture(gameBoy));
   const drawnRef = useRef<MountainFrame | null>(null);
@@ -36,6 +42,7 @@ export function useMountainScreen(model: Object3D, gameBoy: GameBoy, visitorRef:
   useScreenOf(model, picture.texture);
   useLight(model, gameBoy);
   useEffect(() => mountain.screen.subscribe(invalidate), [mountain, invalidate]);
+  useEffect(() => gameBoy.cartridges.screen.subscribe(invalidate), [gameBoy, invalidate]);
 
   useEffect(() => {
     void document.fonts.load(`${LETTER}px ${picture.fontFamily}`).then(() => {
@@ -51,7 +58,8 @@ export function useMountainScreen(model: Object3D, gameBoy: GameBoy, visitorRef:
     const goal = topOfView(gameBoy);
     viewTopRef.current = approach(viewTopRef.current, goal, delay);
 
-    const frame = frameOf(gameBoy, Math.round(viewTopRef.current), beatRef.current);
+    const viewTop = Math.round(viewTopRef.current);
+    const frame = frameOf(gameBoy, { viewTop, beat: beatRef.current, pictures });
     if (!drawnRef.current || !isSameFrame(drawnRef.current, frame)) {
       picture.draw(frame);
       drawnRef.current = frame;
@@ -80,13 +88,21 @@ function useBeat({ isScreenInSight, screen }: GameBoy): RefObject<number> {
   return beatRef;
 }
 
-function frameOf({ mountain, screen }: GameBoy, viewTop: number, beat: number): MountainFrame {
+interface Surface extends Pick<MountainFrame, 'viewTop' | 'beat'> {
+  pictures: ProjectPictures;
+}
+
+function frameOf({ mountain, cartridges, screen }: GameBoy, { viewTop, beat, pictures }: Surface): MountainFrame {
+  const project = cartridges.screen.get();
   return {
     screen: mountain.screen.get(),
     climber: mountain.climber.get(),
     tint: screen.get().tint,
+    project,
+    projectPicture: project ? pictures[project.project] : undefined,
     viewTop,
-    beat,
+    // Why: nothing moves on the screen of a project, which is drawn once.
+    beat: project ? 0 : beat,
   };
 }
 
@@ -118,6 +134,8 @@ function isSameFrame(one: MountainFrame, other: MountainFrame): boolean {
   return (
     one.screen === other.screen &&
     one.climber === other.climber &&
+    one.project === other.project &&
+    one.projectPicture === other.projectPicture &&
     one.tint === other.tint &&
     one.viewTop === other.viewTop &&
     one.beat === other.beat

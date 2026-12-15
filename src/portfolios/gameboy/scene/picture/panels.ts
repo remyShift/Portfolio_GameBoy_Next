@@ -5,13 +5,14 @@ import {
   SHOWN_PROJECTS,
   type ReadablePlace,
 } from '@/portfolios/gameboy/mountain/mountainScreen';
+import type { Page } from '@/portfolios/gameboy/mountain/pages';
 import { actionAt } from '@/portfolios/gameboy/mountain/spokenText';
 import { FADED_INK, INK, PALE_BLUE, RED, WHITE } from './colors';
 import { type Box, LETTER, type Pixels, SCREEN_HEIGHT, SCREEN_WIDTH } from './pixels';
 import { paintArrow } from './signs';
 
-const READING_TOP = 54;
-const MARGIN = 12;
+export const READING_TOP = 54;
+export const MARGIN = 12;
 const LINE_HEIGHT = 13;
 const ROW_HEIGHT = 16;
 
@@ -63,18 +64,39 @@ interface Reading {
 }
 
 function paintReading(pixels: Pixels, { place, page, copy }: Reading) {
-  const { fill, write } = pixels;
   const { title, subtitle, pages } = copy.entries[place];
+  paintPage(pixels, {
+    title,
+    subtitle,
+    lines: pages[page] ?? [],
+    position: `${page + 1}/${pages.length}`,
+    action: actionAt(place, page, copy),
+  });
+  if (place !== 'tent' && place !== 'radio') paintStepsHint(pixels, copy.signs.steps);
+}
+
+interface PrintedPage {
+  title: string;
+  subtitle: string;
+  lines: Page;
+  /** Which page it is, out of how many. */
+  position: string;
+  /** What A does there. */
+  action: string;
+}
+
+/** A page of text, under what is left of the picture. */
+export function paintPage(pixels: Pixels, { title, subtitle, lines, position, action }: PrintedPage) {
+  const { fill, write } = pixels;
   paintFrame(pixels, [0, READING_TOP, SCREEN_WIDTH, SCREEN_HEIGHT - READING_TOP]);
   write(title, [MARGIN, 63], { color: RED });
   write(subtitle, [MARGIN, 76], { color: FADED_INK });
   fill(PALE_BLUE, [MARGIN, 88, SCREEN_WIDTH - 2 * MARGIN, 1]);
-  pages[page]?.forEach((line, row) => write(line, [MARGIN, 94 + row * LINE_HEIGHT], { color: INK }));
+  lines.forEach((line, row) => write(line, [MARGIN, 94 + row * LINE_HEIGHT], { color: INK }));
 
   fill('#e8f1f7', [6, 176, SCREEN_WIDTH - 12, 18]);
-  write(`${page + 1}/${pages.length}`, [MARGIN, 181], { color: FADED_INK });
-  if (place !== 'tent' && place !== 'radio') paintStepsHint(pixels, copy.signs.steps);
-  paintAction(pixels, actionAt(place, page, copy));
+  write(position, [MARGIN, 181], { color: FADED_INK });
+  paintButtonHint(pixels, { button: 'A', label: action, top: 178, color: RED });
 }
 
 function paintStepsHint(pixels: Pixels, label: string) {
@@ -83,10 +105,18 @@ function paintStepsHint(pixels: Pixels, label: string) {
   pixels.write(label, [73, 181], { color: FADED_INK });
 }
 
-function paintAction({ rounded, write }: Pixels, label: string) {
+interface ButtonHint {
+  button: 'A' | 'B';
+  label: string;
+  top: number;
+  color: string;
+}
+
+/** A button of the console and what it does, in the right corner. */
+export function paintButtonHint({ rounded, write }: Pixels, { button, label, top, color }: ButtonHint) {
   const right = SCREEN_WIDTH - MARGIN;
   const left = right - label.length * LETTER - 18;
-  rounded(RED, [left, 178, 14, 14], 3);
-  write('A', [left + 4, 181], { color: WHITE });
-  write(label, [right, 181], { color: INK, align: 'right' });
+  rounded(color, [left, top, 14, 14], 3);
+  write(button, [left + 4, top + 3], { color: WHITE });
+  write(label, [right, top + 3], { color: INK, align: 'right' });
 }

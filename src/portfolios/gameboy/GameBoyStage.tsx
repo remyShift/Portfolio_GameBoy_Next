@@ -2,6 +2,7 @@
 
 import { useCallback, useState } from 'react';
 import dynamic from 'next/dynamic';
+import CartridgeButtons from './controls/CartridgeButtons';
 import GameBoyControls, { type ControlLabels } from './controls/GameBoyControls';
 import ScrollInvitation from './controls/ScrollInvitation';
 import SpokenScreen from './controls/SpokenScreen';
@@ -23,7 +24,7 @@ export default function GameBoyStage({ unavailableMessage, controlLabels, copy }
   const [gameBoy] = useState(() => createGameBoy(copy));
   const [isUnavailable, setIsUnavailable] = useState(false);
 
-  useRequests(gameBoy.mountain);
+  useRequests(gameBoy);
 
   const giveUp = useCallback((reason: unknown) => {
     console.error(reason);
@@ -47,6 +48,7 @@ export default function GameBoyStage({ unavailableMessage, controlLabels, copy }
           <GameBoyScene gameBoy={gameBoy} onFailure={giveUp} />
         </div>
         <GameBoyControls gameBoy={gameBoy} labels={controlLabels} />
+        <CartridgeButtons gameBoy={gameBoy} />
         <SpokenScreen gameBoy={gameBoy} />
         <ScrollInvitation gameBoy={gameBoy} />
       </div>

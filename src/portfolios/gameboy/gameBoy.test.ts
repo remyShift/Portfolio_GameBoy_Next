@@ -1,14 +1,18 @@
-import { describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it } from 'vitest';
 import type { Button } from './buttons';
-import { createGameBoy } from './gameBoy';
+import { createGameBoy, type GameBoy } from './gameBoy';
 import { mountainCopyIn } from './mountain/copy';
 
-describe('the buttons of the console', () => {
-  const press = ({ buttons }: ReturnType<typeof createGameBoy>, button: Button) => {
+const LONG_ENOUGH_TO_LAND = 10;
+
+function press({ buttons }: GameBoy, ...pressed: Button[]) {
+  for (const button of pressed) {
     buttons.hold('finger', button);
     buttons.release('finger');
-  };
+  }
+}
 
+describe('the buttons of the console', () => {
   it('play on the screen', () => {
     const gameBoy = createGameBoy(mountainCopyIn('en'));
 
@@ -27,5 +31,51 @@ describe('the buttons of the console', () => {
     press(gameBoy, 'light');
     press(gameBoy, 'down');
     expect(gameBoy.mountain.screen.get().place).toBe('kasten');
+  });
+});
+
+describe('the cartridges of the console', () => {
+  let gameBoy: GameBoy;
+
+  beforeEach(() => {
+    gameBoy = createGameBoy(mountainCopyIn('en'));
+  });
+
+  const insert = () => {
+    gameBoy.cartridges.pressCartridge('enigma');
+    gameBoy.cartridges.advance(LONG_ENOUGH_TO_LAND);
+  };
+
+  it('go in from the menu too', () => {
+    press(gameBoy, 'start', 'a', 'down', 'a');
+
+    expect(gameBoy.cartridges.deck.get().wanted).toBe('kasten');
+  });
+
+  it('take the buttons, and give them back with the mountain as it was', () => {
+    press(gameBoy, 'down', 'a');
+    const left = gameBoy.mountain.screen.get();
+
+    insert();
+    press(gameBoy, 'a', 'right', 'b');
+    expect(gameBoy.mountain.screen.get()).toBe(left);
+
+    press(gameBoy, 'b');
+    expect(gameBoy.mountain.screen.get().view).toEqual({ kind: 'trail' });
+  });
+
+  it('go out with Start, which opens the menu of the mountain', () => {
+    insert();
+    press(gameBoy, 'start');
+
+    expect(gameBoy.cartridges.deck.get().wanted).toBeNull();
+    expect(gameBoy.mountain.screen.get().view).toEqual({ kind: 'menu', choice: 'projects' });
+  });
+
+  it('turn the screen on when a project starts', () => {
+    press(gameBoy, 'light');
+    insert();
+
+    expect(gameBoy.screen.get().isLit).toBe(true);
   });
 });
