@@ -1,24 +1,29 @@
 'use client';
 
-import { usePathname } from '@/i18n/navigation';
+import { Link, usePathname } from '@/i18n/navigation';
 import { useTranslations } from 'next-intl';
-import { buildBreadcrumb } from '@/lib/navigation';
+import { breadcrumbOf } from '@/lib/navigation';
 import { useIsValidPath } from '@/hooks/useIsValidPath';
+
+const CRUMB_CLASS =
+  'text-greyTextInfo font-gillSans font-bold text-[0.6rem] sm:text-xs md:text-base lg:text-xl hover:text-wine hover:underline';
 
 export default function ScreenHeader() {
   const pathname = usePathname();
   const t = useTranslations('breadcrumb');
   const tBattery = useTranslations('battery');
-  const breadcrumbLinks = buildBreadcrumb(pathname, t('home'));
+  const crumbs = breadcrumbOf(pathname, t('home'));
   const batteryStatus = useIsValidPath() ? tBattery('full') : tBattery('empty');
 
   return (
     <header className="relative z-1 flex justify-between">
       <div className="flex">
-        {breadcrumbLinks.map((link, index) => (
-          <div key={index} className="flex items-center gap-0.5 md:gap-2">
-            {link}
-            {index < breadcrumbLinks.length - 1 && (
+        {crumbs.map(({ label, href }, index) => (
+          <div key={href} className="flex items-center gap-0.5 md:gap-2">
+            <Link href={href} className={CRUMB_CLASS}>
+              {label}
+            </Link>
+            {index < crumbs.length - 1 && (
               <span className="mr-1 font-gillSans text-[0.6rem] font-bold text-greyTextInfo sm:text-xs md:text-base lg:text-xl">
                 {' '}
                 &gt;{' '}

@@ -2,46 +2,32 @@
 
 import { useTranslations } from 'next-intl';
 import { LuMegaphoneOff } from 'react-icons/lu';
-import { useMusicVolume, useUiVolume } from '@/hooks/useAudioSettings';
-import { setMusicVolume, setUiVolume, toggleMusicMute, toggleUiMute } from '@/lib/audioSettings';
+import { useVolume } from '@/hooks/useVolume';
+import { musicVolume, uiVolume } from '@/lib/audioSettings';
 import { playNavClickBlip, unlockAudioContext } from '@/lib/retroAudio';
+import { MAX_LEVEL, levelOf, volumeAt } from '@/lib/volumeLevels';
 
-const MAX_LEVEL = 5;
 const LEVELS = Array.from({ length: MAX_LEVEL + 1 }, (_, level) => level);
 
 type VolumeKind = 'music' | 'ui';
 
 export default function VolumeSetting({ kind }: { kind: VolumeKind }) {
   const t = useTranslations('settings');
-  const musicVolume = useMusicVolume();
-  const uiVolume = useUiVolume();
-  const volume = kind === 'music' ? musicVolume : uiVolume;
-  const currentLevel = Math.round(volume * MAX_LEVEL);
+  const setting = kind === 'music' ? musicVolume : uiVolume;
+  const currentLevel = levelOf(useVolume(setting));
 
-  const playUiFeedback = () => {
-    playNavClickBlip(unlockAudioContext());
+  const playFeedback = () => {
+    if (kind === 'ui') playNavClickBlip(unlockAudioContext());
   };
 
   const applyLevel = (level: number) => {
-    const nextVolume = level / MAX_LEVEL;
-
-    if (kind === 'music') {
-      setMusicVolume(nextVolume);
-      return;
-    }
-
-    setUiVolume(nextVolume);
-    playUiFeedback();
+    setting.setVolume(volumeAt(level));
+    playFeedback();
   };
 
   const toggleMute = () => {
-    if (kind === 'music') {
-      toggleMusicMute();
-      return;
-    }
-
-    toggleUiMute();
-    playUiFeedback();
+    setting.toggleMute();
+    playFeedback();
   };
 
   return (

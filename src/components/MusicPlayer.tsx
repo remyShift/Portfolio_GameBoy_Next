@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import { usePathname } from '@/i18n/navigation';
 import { getTrackForPathname } from '@/constants/pageTracks';
-import { getMusicVolume, subscribeToAudioSettings } from '@/lib/audioSettings';
+import { musicVolume } from '@/lib/audioSettings';
 import { applyMusicVolume, playTrack, pauseForHiddenTab, resumeFromHiddenTab, stopMusic } from '@/lib/musicPlayer';
 import { runOnUserGesture } from '@/lib/audioUnlock';
 import { prefetchTrack } from '@/lib/trackCache';
@@ -17,7 +17,7 @@ export default function MusicPlayer() {
   // au moment du clic de navigation
   useEffect(() => {
     const track = getTrackForPathname(pathname);
-    if (track && getMusicVolume() > 0) prefetchTrack(track);
+    if (track && musicVolume.getVolume() > 0) prefetchTrack(track);
   }, [pathname]);
 
   useEffect(() => {
@@ -28,7 +28,7 @@ export default function MusicPlayer() {
     // await, WebKit ne voit plus d'activation utilisateur et refuse la lecture.
     return runOnUserGesture(() => {
       const track = getTrackForPathname(pathname);
-      if (!track || getMusicVolume() <= 0) return;
+      if (!track || musicVolume.getVolume() <= 0) return;
 
       void playTrack(track).then((started) => {
         if (started) setArmed(true);
@@ -47,8 +47,8 @@ export default function MusicPlayer() {
   }, [armed, pathname]);
 
   useEffect(() => {
-    return subscribeToAudioSettings(() => {
-      const volume = getMusicVolume();
+    return musicVolume.subscribe(() => {
+      const volume = musicVolume.getVolume();
       if (armed) {
         applyMusicVolume(volume);
         return;

@@ -20,7 +20,7 @@ Versions here are majors: `package.json` is the reference. This Next.js may diff
 - `src/app/[locale]/`: routes, thin. `src/app/api/contact/send/`: the only API route.
 - `src/components/gameboy/`: the console itself. `src/components/PageParts/`: what its screen (`Top`) and its lower half (`Bottom`) show for each page.
 - `src/content/*.json`: projects and timeline, with both languages side by side. `messages/*.json`: every other string.
-- `src/lib/`: logic without React. `src/hooks/`, `src/schemas/`, `src/types/`: what their names say.
+- `src/lib/`: the domain and the audio, without React. Storage goes through `browserStorage.ts`: a browser can refuse it, and the site must still work. `src/hooks/`, `src/schemas/`, `src/types/`: what their names say.
 
 Where it is going, decided but not built yet:
 

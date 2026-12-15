@@ -1,4 +1,4 @@
-import { getMusicVolume } from './audioSettings';
+import { musicVolume } from './audioSettings';
 import { getSharedAudioContext, getWelcomeChimeEndTime } from './retroAudio';
 import { getLoadedTrack, loadTrack } from './trackCache';
 
@@ -143,7 +143,7 @@ export async function playTrack(src: string): Promise<boolean> {
   // train de sonner — la musique entre derrière lui plutôt que par-dessus
   const startAt = Math.max(getSharedAudioContext().currentTime, getWelcomeChimeEndTime());
   startSource(player, buffer, 0, startAt);
-  rampGainTo(player, musicGainFromVolume(getMusicVolume()), FADE_IN_SECONDS, startAt);
+  rampGainTo(player, musicGainFromVolume(musicVolume.getVolume()), FADE_IN_SECONDS, startAt);
   return true;
 }
 
@@ -210,9 +210,9 @@ export function resumeFromHiddenTab(): void {
   const w = window as WindowWithMusicPlayer;
   const player = w.__retroMusicPlayer;
   if (!player || player.source || player.pausedAt === null) return;
-  if (!player.buffer || !player.currentTrack || getMusicVolume() <= 0) return;
+  if (!player.buffer || !player.currentTrack || musicVolume.getVolume() <= 0) return;
 
   player.switchToken++;
   startSource(player, player.buffer, player.pausedAt);
-  rampGainTo(player, musicGainFromVolume(getMusicVolume()), FADE_IN_SECONDS);
+  rampGainTo(player, musicGainFromVolume(musicVolume.getVolume()), FADE_IN_SECONDS);
 }
