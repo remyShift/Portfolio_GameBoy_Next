@@ -24,9 +24,10 @@ Versions here are majors: `package.json` is the reference. This Next.js may diff
 
 Where it is going, decided but not built yet:
 
-- One repository, one sealed folder per portfolio (ADR 0001).
-- A cookie picks the portfolio, URLs never change (ADR 0002).
+- One repository, one sealed folder per portfolio. The GameBoy drawn in CSS is not refactored: a 3D one is built next to it, then replaces it (ADR 0001).
+- Each portfolio chooses its pages and answers at least on the home page, where a cookie picks it. `/projects`, `/about` and `/contact` belong to the simple version (ADR 0002).
 - Facts are shared, copy belongs to each portfolio (ADR 0003).
+- 3D scenes are built with React Three Fiber (ADR 0006).
 
 A new architectural decision gets its own ADR, next number, same shape as the others: the decision as title, a paragraph, `## Considered Options`, then `## Consequences` when there are some.
 
