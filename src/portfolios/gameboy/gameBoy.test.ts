@@ -14,7 +14,7 @@ describe('the buttons of the console', () => {
 
     press(gameBoy, 'down');
 
-    expect(gameBoy.mountain.screen.get().place).toBe('talk');
+    expect(gameBoy.mountain.screen.get().place).toBe('kasten');
   });
 
   it('do nothing on a screen that is off, until it lights up again', () => {
@@ -26,6 +26,6 @@ describe('the buttons of the console', () => {
 
     press(gameBoy, 'light');
     press(gameBoy, 'down');
-    expect(gameBoy.mountain.screen.get().place).toBe('talk');
+    expect(gameBoy.mountain.screen.get().place).toBe('kasten');
   });
 });

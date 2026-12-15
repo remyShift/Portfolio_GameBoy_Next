@@ -35,17 +35,17 @@ describe('the mountain played with the buttons', () => {
     buttons.release('thumb');
     letTimePass(2);
 
-    expect(place()).toBe('talk');
-    expect(mountain.climber.get()).toEqual(climberAt('talk'));
+    expect(place()).toBe('kasten');
+    expect(mountain.climber.get()).toEqual(climberAt('kasten'));
   });
 
   it('keeps walking for as long as the D-pad is held, one step after the other', () => {
     buttons.hold('thumb', 'down');
     letTimePass(0.1);
-    expect(place()).toBe('talk');
+    expect(place()).toBe('kasten');
 
     letTimePass(0.9);
-    expect(place()).not.toBe('talk');
+    expect(place()).not.toBe('kasten');
     expect(place()).not.toBe('maximo');
 
     letTimePass(6);
@@ -74,7 +74,7 @@ describe('the mountain played with the buttons', () => {
   it('does not wait for the climber when the visitor presses again', () => {
     press('down', 'down');
 
-    expect(place()).toBe('e-commerce');
+    expect(place()).toBe('talk');
   });
 
   it('goes through a menu as fast as the D-pad repeats, wherever the climber is', () => {

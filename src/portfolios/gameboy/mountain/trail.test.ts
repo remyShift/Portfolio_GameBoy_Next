@@ -15,7 +15,7 @@ describe('where a direction leads on the mountain', () => {
   });
 
   it('climbs back the same way', () => {
-    expect(walk('talk', ['up', 'up'])).toBe('summit');
+    expect(walk('kasten', ['up', 'up'])).toBe('summit');
   });
 
   it('ends at the summit and at the foot of the mountain', () => {
@@ -32,7 +32,7 @@ describe('where a direction leads on the mountain', () => {
   });
 
   it('leaves the tent and the radio by the trail too', () => {
-    expect(placeAfter('tent', 'down')).toBe('talk');
+    expect(placeAfter('tent', 'down')).toBe('kasten');
     expect(placeAfter('radio', 'up')).toBe('summit');
   });
 

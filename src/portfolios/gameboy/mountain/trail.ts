@@ -4,8 +4,10 @@ import type { Direction } from '../buttons';
 export const TRAIL = [
   'summit',
   'camp',
+  'kasten',
   'talk',
   'e-commerce',
+  'kicksfolio',
   'spash',
   'le-wagon',
   'ada',

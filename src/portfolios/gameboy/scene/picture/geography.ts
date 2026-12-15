@@ -7,14 +7,16 @@ import { type Point, SCREEN_HEIGHT, SCREEN_WIDTH } from './pixels';
 export const STOP_POINTS: Record<Stop, Point> = {
   summit: [120, 40],
   camp: [120, 120],
-  talk: [92, 206],
-  'e-commerce': [132, 290],
-  spash: [88, 374],
-  'le-wagon': [134, 458],
-  ada: [90, 542],
-  'second-piscine': [132, 626],
-  'first-piscine': [88, 710],
-  maximo: [126, 794],
+  kasten: [92, 206],
+  talk: [132, 290],
+  'e-commerce': [88, 374],
+  kicksfolio: [134, 458],
+  spash: [90, 542],
+  'le-wagon': [132, 626],
+  ada: [88, 710],
+  'second-piscine': [134, 794],
+  'first-piscine': [90, 878],
+  maximo: [126, 962],
 };
 
 export const CAREER_POINTS = TRAIL.filter((stop) => stop !== 'summit' && stop !== 'camp').map(
@@ -24,7 +26,7 @@ export const CAREER_POINTS = TRAIL.filter((stop) => stop !== 'summit' && stop !=
 const MIDDLE = SCREEN_WIDTH / 2;
 const FROM_CAMP_TO_ITS_SIDES = 50;
 const TRAIL_BEND = 14;
-const LOWEST_VIEW = 664;
+const LOWEST_VIEW = 832;
 /** The foot of the mountain goes below the last stop, which moves up to leave room for its text. */
 export const MOUNTAIN_HEIGHT = LOWEST_VIEW + SCREEN_HEIGHT * 1.5;
 

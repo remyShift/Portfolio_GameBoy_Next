@@ -11,7 +11,7 @@ describe.each(routing.locales)('the copy of the mountain in %s', (locale) => {
   const entries = Object.entries(copy.entries);
 
   it('has something to read at every place', () => {
-    expect(entries).toHaveLength(11);
+    expect(entries).toHaveLength(13);
     for (const [, { title, subtitle, pages }] of entries) {
       expect(title).toBeTruthy();
       expect(subtitle).toBeTruthy();
@@ -73,6 +73,12 @@ describe('the dates of the mountain', () => {
   });
 
   it('marks each step with the year it started', () => {
-    expect(COPIES.en.years).toMatchObject({ talk: '2026', 'le-wagon': '2024', maximo: '2020' });
+    expect(COPIES.en.years).toMatchObject({
+      kasten: '2026',
+      kicksfolio: '2025',
+      talk: '2026',
+      'le-wagon': '2024',
+      maximo: '2020',
+    });
   });
 });

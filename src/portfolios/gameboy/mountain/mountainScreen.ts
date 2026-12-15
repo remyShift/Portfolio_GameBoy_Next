@@ -44,6 +44,7 @@ type PageCount = (place: ReadablePlace) => number;
 
 const ON_THE_TRAIL: View = { kind: 'trail' };
 const FIRST_PAGE: View = { kind: 'reading', page: 0 };
+const LATEST_STEP = placeAfter('camp', 'down');
 export const MOUNTAIN_AT_START: MountainScreen = { place: 'camp', view: ON_THE_TRAIL };
 
 /** What a button does, depending on what the screen shows. */
@@ -75,7 +76,7 @@ function onTheTrail(screen: MountainScreen, button: Button): MountainScreen {
   if (isDirection(button)) return { ...screen, place: placeAfter(screen.place, button) };
   if (button !== 'a') return screen;
   // Why: the camp has nothing to read, and a visitor who presses A there wants something to happen.
-  return screen.place === 'camp' ? { ...screen, place: 'talk' } : { ...screen, view: FIRST_PAGE };
+  return screen.place === 'camp' ? { ...screen, place: LATEST_STEP } : { ...screen, view: FIRST_PAGE };
 }
 
 interface Reading {
@@ -108,7 +109,7 @@ function inTheMenu(screen: MountainScreen, choice: MenuChoice, button: Button): 
 
   const outcomes: Record<MenuChoice, Outcome> = {
     projects: { screen: { ...screen, view: { kind: 'projects', choice: SHOWN_PROJECTS[0] } } },
-    career: { screen: { place: 'talk', view: FIRST_PAGE } },
+    career: { screen: { place: LATEST_STEP, view: FIRST_PAGE } },
     about: { screen: { place: 'tent', view: FIRST_PAGE } },
     contact: { screen: { place: 'radio', view: FIRST_PAGE } },
     language: { screen: closed, request: { kind: 'change-language' } },
