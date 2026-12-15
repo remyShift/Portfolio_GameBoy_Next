@@ -39,7 +39,10 @@ function ControlsIn({ zones, gameBoy, labels }: GameBoyControlsProps & { zones: 
       {zones.start && <PushButton button="start" {...pressed} label={labels.start} style={zones.start} />}
       {zones.select && <PushButton button="select" {...pressed} label={labels.select} style={zones.select} />}
       {zones.light && <PushButton button="light" {...pressed} label={labels.light} style={zones.light} isOn={isLit} />}
-      {zones.volumeWheel && <VolumeWheel wheel={volumeWheel} label={labels.volume} style={zones.volumeWheel} />}
+      {/* Only where one plays: it is dragged up and down, like the page is scrolled on the way there. */}
+      {isReadyToPlay && zones.volumeWheel && (
+        <VolumeWheel wheel={volumeWheel} label={labels.volume} style={zones.volumeWheel} />
+      )}
     </div>
   );
 }
