@@ -1,13 +1,13 @@
 'use client';
 
-import { useLayoutEffect } from 'react';
-import { useFrame } from '@react-three/fiber';
+import { useLayoutEffect, useMemo } from 'react';
+import { useFrame, useThree } from '@react-three/fiber';
 import { type Camera, MathUtils, type Object3D, PerspectiveCamera, Vector3 } from 'three';
 import { type Shot, turnOf } from '@/scene/fitShot';
-import { canReachButtons, canTurn, followVisitor, isAtRest } from '../consoleMotion';
+import { canReachButtons, canTurn, type ConsoleMotion, followVisitor, isAtRest, limitsAt } from '../consoleMotion';
 import type { GameBoy, TouchZones } from '../gameBoy';
 import { blendAt, canPlayAt, canSeeScreenAt, type Framing, poseAt, shouldInviteToScrollAt } from '../journey';
-import { LID_ANGLES, rotationOf, shotsIn } from './framings';
+import { type Framings, framingsIn, LID_ANGLES, placeOf, rotationOf, stepBackFor } from './framings';
 import { nodeOf } from './nodes';
 import { touchZonesIn } from './touchZones';
 import { useConsoleMotion } from './useConsoleMotion';
@@ -25,6 +25,7 @@ interface GameBoyModelProps {
 /** The console, with the cartridge in its slot, seen, turned and played as the visitor asks. */
 export default function GameBoyModel({ model, gameBoy }: GameBoyModelProps) {
   const { visitorRef, motionRef } = useConsoleMotion(gameBoy.buttons);
+  const framings = useFramings();
   usePressedButtons(model, gameBoy);
   useMountainScreen(model, gameBoy, visitorRef);
 
@@ -42,11 +43,11 @@ export default function GameBoyModel({ model, gameBoy }: GameBoyModelProps) {
     gameBoy.isInvitingToScroll.set(shouldInviteToScrollAt(motion.scrolled));
     gl.domElement.classList.toggle('cursor-grab', canTurn(motion));
 
-    const halfHeight = halfHeightOf(camera);
-    const shot = shotAt(motion.scrolled, shotsIn((halfHeight * size.width) / size.height, halfHeight, motion.turn));
+    const shot = shotOf(motion, framings);
     placeCamera(camera, shot);
     moveLid(model, blendAt(poseAt(motion.scrolled), LID_ANGLES));
     model.quaternion.copy(rotationOf(motion.turn, shot.azimuth));
+    model.position.copy(placeOf(model.quaternion));
     moveTouchZones(
       gameBoy,
       canReachButtons(motion) ? touchZonesIn(model, { camera, ...size, elevation: shot.elevation }) : null,
@@ -68,23 +69,44 @@ function halfHeightOf(camera: Camera): number {
   return Math.tan(MathUtils.degToRad(camera.fov / 2));
 }
 
+/** Why: fitting the console in the view takes too long to be done again at each frame. */
+function useFramings(): Framings {
+  const camera = useThree((state) => state.camera);
+  const { width, height } = useThree((state) => state.size);
+  return useMemo(() => {
+    const halfHeight = halfHeightOf(camera);
+    return framingsIn((halfHeight * width) / height, halfHeight);
+  }, [camera, width, height]);
+}
+
+function shotOf({ scrolled, turn }: ConsoleMotion, { inPlace, turned }: Framings): Shot {
+  const stepBack = stepBackFor(turn, limitsAt(scrolled));
+  const near = shotAt(scrolled, inPlace);
+  const far = shotAt(scrolled, turned);
+  const blend = (part: keyof Shot) => MathUtils.lerp(near[part], far[part], stepBack);
+  return shotWith(blend);
+}
+
 function shotAt(scrolled: number, shots: Record<Framing, Shot>): Shot {
   const pose = poseAt(scrolled);
-  const blend = (part: keyof Shot) =>
+  return shotWith((part) =>
     blendAt(pose, {
       closed: shots.closed[part],
       threeQuarter: shots.threeQuarter[part],
       play: shots.play[part],
       screen: shots.screen[part],
-    });
+    }),
+  );
+}
 
+function shotWith(valueOf: (part: keyof Shot) => number): Shot {
   return {
-    x: blend('x'),
-    y: blend('y'),
-    z: blend('z'),
-    distance: blend('distance'),
-    azimuth: blend('azimuth'),
-    elevation: blend('elevation'),
+    x: valueOf('x'),
+    y: valueOf('y'),
+    z: valueOf('z'),
+    distance: valueOf('distance'),
+    azimuth: valueOf('azimuth'),
+    elevation: valueOf('elevation'),
   };
 }
 
