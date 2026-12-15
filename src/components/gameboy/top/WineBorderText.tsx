@@ -1,19 +1,17 @@
-"use client";
+'use client';
 
-import { useTranslations } from "next-intl";
+import { useTranslations } from 'next-intl';
 
 export default function WineBorderText() {
-	const t = useTranslations();
-	const role = t("role");
+  const t = useTranslations();
+  const role = t('role');
 
-	return (
-		<div className="min-w-fit h-fit flex justify-center items-center z-20">
-			<p className="relative font-gillSans font-bold italic text-wine z-10 text-base sm:text-xl md:text-2xl lg:text-3xl text-center">
-				{role}
-				<span className="absolute inset-0 z-[-1] text-stroke">
-					{role}
-				</span>
-			</p>
-		</div>
-	);
+  return (
+    <div className="z-20 flex h-fit min-w-fit items-center justify-center">
+      <p className="relative z-10 text-center font-gillSans text-base font-bold text-wine italic sm:text-xl md:text-2xl lg:text-3xl">
+        {role}
+        <span className="absolute inset-0 z-[-1] text-stroke">{role}</span>
+      </p>
+    </div>
+  );
 }

@@ -1,5 +1,3 @@
 export default function PivotRight() {
-	return (
-		<div className="bg-cream w-[10%] h-full border-x-piv border-x-pivGrey shadow-shadowPivBot"></div>
-	);
+  return <div className="h-full w-[10%] border-x-piv border-x-pivGrey bg-cream shadow-shadowPivBot"></div>;
 }

@@ -8,16 +8,16 @@ const listeners = new Set<GestureListener>();
 let gestureSeen = false;
 
 function handleUserGesture(): void {
-	gestureSeen = true;
-	unlockAudioContext();
-	for (const listener of [...listeners]) listener();
+  gestureSeen = true;
+  unlockAudioContext();
+  for (const listener of [...listeners]) listener();
 }
 
 // Why: attaché à l'exécution du module et non dans un effet React — un effet
 // n'arrive qu'après l'hydratation, et le premier tap serait perdu
 if (typeof window !== 'undefined') {
-	document.addEventListener('pointerdown', handleUserGesture, true);
-	document.addEventListener('keydown', handleUserGesture, true);
+  document.addEventListener('pointerdown', handleUserGesture, true);
+  document.addEventListener('keydown', handleUserGesture, true);
 }
 
 // Why: cet écouteur n'existe qu'à partir de l'exécution du bundle, soit ~3 s
@@ -27,21 +27,21 @@ if (typeof window !== 'undefined') {
 // l'activation à travers la navigation, donc il est déjà vrai au chargement et
 // congédiait le splash sans que personne n'ait touché l'écran.
 export function hasUserGestured(): boolean {
-	if (gestureSeen) return true;
-	if (typeof window === 'undefined') return false;
-	return (window as WindowWithGesture).__retroUserGestured === true;
+  if (gestureSeen) return true;
+  if (typeof window === 'undefined') return false;
+  return (window as WindowWithGesture).__retroUserGestured === true;
 }
 
 // Why: le geste précède souvent le montage de celui qui veut y réagir —
 // BootAnimation s'hydrate avant MusicPlayer, donc le tap qui congédie le splash
 // était consommé sans lancer la musique, qui attendait un second geste
 export function runOnUserGesture(listener: GestureListener): () => void {
-	listeners.add(listener);
-	if (hasUserGestured()) {
-		unlockAudioContext();
-		listener();
-	}
-	return () => {
-		listeners.delete(listener);
-	};
+  listeners.add(listener);
+  if (hasUserGestured()) {
+    unlockAudioContext();
+    listener();
+  }
+  return () => {
+    listeners.delete(listener);
+  };
 }

@@ -1,14 +1,11 @@
 import { DEFAULT_UI_VOLUME, UI_VOLUME_STORAGE_KEY } from './audioSettings';
+import { BOOT_SEEN_STORAGE_KEY, BOOT_SEEN_VALUE } from '../constants/bootScreen';
 import {
-	BOOT_SEEN_STORAGE_KEY,
-	BOOT_SEEN_VALUE,
-} from '../constants/bootScreen';
-import {
-	DECAY_FLOOR_RATIO,
-	SCHEDULE_LEAD_SECONDS,
-	WELCOME_CHIME_BASE_GAIN,
-	WELCOME_CHIME_NOTES,
-	WELCOME_CHIME_SECONDS,
+  DECAY_FLOOR_RATIO,
+  SCHEDULE_LEAD_SECONDS,
+  WELCOME_CHIME_BASE_GAIN,
+  WELCOME_CHIME_NOTES,
+  WELCOME_CHIME_SECONDS,
 } from './retroAudio';
 
 // Why: runtime minimal du seul instant que l'application ne peut pas couvrir.

@@ -1,5 +1,3 @@
 export default function PivotLeft() {
-	return (
-		<div className="bg-cream w-[25%] h-full border-x-piv border-x-pivGrey shadow-shadowPivBot"></div>
-	);
+  return <div className="h-full w-[25%] border-x-piv border-x-pivGrey bg-cream shadow-shadowPivBot"></div>;
 }
