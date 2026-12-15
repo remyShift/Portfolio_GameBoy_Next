@@ -1,6 +1,7 @@
 import SettingsPage from '@/components/PageParts/Top/Settings/SettingsPage';
 import type { Metadata } from 'next';
 import { setRequestLocale, getTranslations } from 'next-intl/server';
+import { pageUrl } from '@/lib/siteUrls';
 
 type Params = Promise<{ locale: string }>;
 
@@ -11,7 +12,7 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
   return {
     title: t('settings.title'),
     description: t('settings.description'),
-    alternates: { canonical: '/settings' },
+    alternates: { canonical: pageUrl('/settings', locale) },
   };
 }
 

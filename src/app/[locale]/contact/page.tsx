@@ -1,6 +1,7 @@
 import ContactPage from '@/components/PageParts/Top/Contact/ContactPage';
 import type { Metadata } from 'next';
 import { setRequestLocale, getTranslations } from 'next-intl/server';
+import { pageUrl } from '@/lib/siteUrls';
 
 type Params = Promise<{ locale: string }>;
 
@@ -11,7 +12,7 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
   return {
     title: t('contact.title'),
     description: t('contact.description'),
-    alternates: { canonical: '/contact' },
+    alternates: { canonical: pageUrl('/contact', locale) },
   };
 }
 

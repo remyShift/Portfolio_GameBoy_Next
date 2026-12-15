@@ -1,6 +1,7 @@
 import FunStats from '@/components/PageParts/Top/Projects/FunStats';
 import type { Metadata } from 'next';
 import { setRequestLocale, getTranslations } from 'next-intl/server';
+import { pageUrl } from '@/lib/siteUrls';
 
 type Params = Promise<{ locale: string }>;
 
@@ -11,7 +12,7 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
   return {
     title: t('title'),
     description: t('description'),
-    alternates: { canonical: '/projects/fun-stats' },
+    alternates: { canonical: pageUrl('/projects/fun-stats', locale) },
   };
 }
 
