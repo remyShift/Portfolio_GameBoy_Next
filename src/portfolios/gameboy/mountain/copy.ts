@@ -1,6 +1,6 @@
+import { AVAILABLE_FROM, CAREER, EMAIL_ADDRESS, type Period } from '@/content/facts';
 import type { Locale } from '@/types/locale';
-import { AVAILABLE_FROM, CAREER, EMAIL_ADDRESS, type Period } from './facts';
-import type { MenuChoice, ProjectId, ReadablePlace } from './mountainScreen';
+import type { MenuChoice, ShownProject, ReadablePlace } from './mountainScreen';
 import { type Page, pagesOf } from './pages';
 import { type CareerStep, TRAIL } from './trail';
 import en from './words/en.json';
@@ -17,7 +17,7 @@ export interface MountainCopy {
   entries: Record<ReadablePlace, Entry>;
   years: Record<CareerStep | 'summit', string>;
   menu: Record<MenuChoice | 'title', string>;
-  projects: Record<ProjectId | 'title', string>;
+  projects: Record<ShownProject | 'title', string>;
   signs: Words['signs'];
 }
 

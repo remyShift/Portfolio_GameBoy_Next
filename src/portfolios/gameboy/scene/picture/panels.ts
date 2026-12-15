@@ -1,5 +1,10 @@
 import type { MountainCopy } from '@/portfolios/gameboy/mountain/copy';
-import { MENU, type MountainScreen, PROJECTS, type ReadablePlace } from '@/portfolios/gameboy/mountain/mountainScreen';
+import {
+  MENU,
+  type MountainScreen,
+  SHOWN_PROJECTS,
+  type ReadablePlace,
+} from '@/portfolios/gameboy/mountain/mountainScreen';
 import { actionAt } from '@/portfolios/gameboy/mountain/spokenText';
 import { FADED_INK, INK, PALE_BLUE, RED, WHITE } from './colors';
 import { type Box, LETTER, type Pixels, SCREEN_HEIGHT, SCREEN_WIDTH } from './pixels';
@@ -22,8 +27,8 @@ export function paintPanel(pixels: Pixels, { place, view }: MountainScreen, copy
   if (view.kind === 'projects') {
     paintList(
       pixels,
-      PROJECTS.map((project) => copy.projects[project]),
-      PROJECTS.indexOf(view.choice),
+      SHOWN_PROJECTS.map((project) => copy.projects[project]),
+      SHOWN_PROJECTS.indexOf(view.choice),
     );
   }
   if (view.kind === 'reading' && place !== 'camp') paintReading(pixels, { place, page: view.page, copy });

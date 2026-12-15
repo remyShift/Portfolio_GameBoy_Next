@@ -22,14 +22,13 @@ Versions here are majors: `package.json` is the reference. This Next.js may diff
 - `src/portfolios/gameboy/`: the 3D GameBoy, on a hidden address (`/gameboy-3d`). It imports nothing from the 2D one.
 - `src/scene/`: what every 3D scene shares, with React Three Fiber (ADR 0006): the canvas, the loading of a model, the framing of the camera, the drag of the pointer, the keys of the keyboard.
 - `src/components/gameboy/`: the 2D console itself. `src/components/PageParts/`: what its screen (`Top`) and its lower half (`Bottom`) show for each page.
-- `src/content/*.json`: projects and timeline, with both languages side by side. `messages/*.json`: every other string, but the copy of a portfolio, which lives with it (ADR 0003): `src/portfolios/gameboy/mountain/words/`.
+- `src/content/facts.ts`: the facts that every portfolio shares (ADR 0003): projects, career, availability, email. `src/content/*.json`: projects and timeline of the 2D GameBoy, facts and both languages side by side, until it leaves. `messages/*.json`: every other string, but the copy of a portfolio, which lives with it (ADR 0003): `src/portfolios/gameboy/mountain/words/`.
 - `src/lib/`: the domain and the audio, without React. Storage goes through `browserStorage.ts`: a browser can refuse it, and the site must still work. `src/hooks/`, `src/schemas/`, `src/types/`: what their names say.
 
 Where it is going, decided but not built yet:
 
 - The GameBoy drawn in CSS is not refactored: the 3D one is built next to it, then replaces it (ADR 0001).
 - Each portfolio chooses its pages and answers at least on the home page, where a cookie picks it. `/projects`, `/about` and `/contact` belong to the simple version (ADR 0002).
-- Facts are shared, copy belongs to each portfolio (ADR 0003).
 
 A new architectural decision gets its own ADR, next number, same shape as the others: the decision as title, a paragraph, `## Considered Options`, then `## Consequences` when there are some.
 

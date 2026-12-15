@@ -1,11 +1,19 @@
+import type { ProjectId } from '@/content/facts';
 import { type Button, type Direction, isDirection } from '../buttons';
 import { type Place, placeAfter } from './trail';
 
 export const MENU = ['projects', 'career', 'about', 'contact', 'language', 'back'] as const;
-export const PROJECTS = ['e-commerce', 'kasten', 'kicksfolio', 'drumn-learn', 'enigma'] as const;
+/** The projects that this portfolio shows, in its own order. */
+export const SHOWN_PROJECTS = [
+  'e-commerce',
+  'kasten',
+  'kicksfolio',
+  'drumn-learn',
+  'enigma',
+] as const satisfies readonly ProjectId[];
 
 export type MenuChoice = (typeof MENU)[number];
-export type ProjectId = (typeof PROJECTS)[number];
+export type ShownProject = (typeof SHOWN_PROJECTS)[number];
 /** Every place has something to say, but the camp. */
 export type ReadablePlace = Exclude<Place, 'camp'>;
 
@@ -13,7 +21,7 @@ export type View =
   | { kind: 'trail' }
   | { kind: 'reading'; page: number }
   | { kind: 'menu'; choice: MenuChoice }
-  | { kind: 'projects'; choice: ProjectId };
+  | { kind: 'projects'; choice: ShownProject };
 
 export interface MountainScreen {
   place: Place;
@@ -25,7 +33,7 @@ export type MountainRequest =
   | { kind: 'watch-talk' }
   | { kind: 'write-email' }
   | { kind: 'change-language' }
-  | { kind: 'open-project'; project: ProjectId };
+  | { kind: 'open-project'; project: ShownProject };
 
 export interface Outcome {
   screen: MountainScreen;
@@ -99,7 +107,7 @@ function inTheMenu(screen: MountainScreen, choice: MenuChoice, button: Button): 
   if (button !== 'a') return { screen: { ...screen, view: menuOn(choiceAfter(MENU, choice, button)) } };
 
   const outcomes: Record<MenuChoice, Outcome> = {
-    projects: { screen: { ...screen, view: { kind: 'projects', choice: PROJECTS[0] } } },
+    projects: { screen: { ...screen, view: { kind: 'projects', choice: SHOWN_PROJECTS[0] } } },
     career: { screen: { place: 'talk', view: FIRST_PAGE } },
     about: { screen: { place: 'tent', view: FIRST_PAGE } },
     contact: { screen: { place: 'radio', view: FIRST_PAGE } },
@@ -109,12 +117,12 @@ function inTheMenu(screen: MountainScreen, choice: MenuChoice, button: Button): 
   return outcomes[choice];
 }
 
-function amongTheProjects(screen: MountainScreen, choice: ProjectId, button: Button): Outcome {
+function amongTheProjects(screen: MountainScreen, choice: ShownProject, button: Button): Outcome {
   if (button === 'b') return { screen: { ...screen, view: menuOn('projects') } };
   if (button === 'a') {
     return { screen: { ...screen, view: ON_THE_TRAIL }, request: { kind: 'open-project', project: choice } };
   }
-  return { screen: { ...screen, view: { kind: 'projects', choice: choiceAfter(PROJECTS, choice, button) } } };
+  return { screen: { ...screen, view: { kind: 'projects', choice: choiceAfter(SHOWN_PROJECTS, choice, button) } } };
 }
 
 /** Up and down go round the list. */

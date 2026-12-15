@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { routing } from '@/i18n/routing';
 import { mountainCopyIn } from './copy';
-import { PROJECTS } from './mountainScreen';
+import { SHOWN_PROJECTS } from './mountainScreen';
 import { LINE_LENGTH } from './pages';
 
 const COPIES = { fr: mountainCopyIn('fr'), en: mountainCopyIn('en') };
@@ -31,7 +31,7 @@ describe.each(routing.locales)('the copy of the mountain in %s', (locale) => {
   });
 
   it('names the five projects, the mission without its client', () => {
-    expect(PROJECTS.map((project) => copy.projects[project])).toEqual([
+    expect(SHOWN_PROJECTS.map((project) => copy.projects[project])).toEqual([
       expect.stringMatching(/^(Mission e-commerce|E-commerce mission)$/),
       'Kasten',
       'KicksFolio',
