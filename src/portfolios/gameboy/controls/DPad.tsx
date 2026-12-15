@@ -1,11 +1,12 @@
-import type { PointerEvent } from 'react';
+import type { MouseEvent } from 'react';
 import type { Buttons, Direction } from '../buttons';
 import { directionUnder } from '../dpad';
-import { holdWithPointer } from './holdWithPointer';
-import { FOCUS_RING, TOUCH_ZONE } from './styles';
+import { holdWithPointer, WITHOUT_FOCUS_NOR_MENU } from './holdWithPointer';
+import { FOCUS_RING, HELD, SCROLLED_OVER, TOUCH_ZONE } from './styles';
 
 interface DPadProps {
   buttons: Buttons;
+  isReadyToPlay: boolean;
   labels: Record<Direction, string>;
   style: React.CSSProperties;
 }
@@ -19,12 +20,20 @@ const ARMS: [Direction, string][] = [
 ];
 
 /** One zone for the thumb, which slides from one direction to another, and one button per direction for the keyboard. */
-export default function DPad({ buttons, labels, style }: DPadProps) {
+export default function DPad({ buttons, isReadyToPlay, labels, style }: DPadProps) {
+  const tap = (event: MouseEvent<HTMLElement>) => {
+    const direction = directionUnder(thumbOn(event));
+    // Why: 0 is a click without a pointer, on one of the buttons below, which answers it.
+    if (event.detail > 0 && direction) buttons.tap(direction);
+  };
+
   return (
     <div
-      className={`${TOUCH_ZONE} cursor-pointer`}
+      className={`${TOUCH_ZONE} ${isReadyToPlay ? HELD : SCROLLED_OVER} cursor-pointer`}
       style={style}
-      {...holdWithPointer(buttons, (event) => directionUnder(thumbOn(event)))}
+      {...(isReadyToPlay
+        ? holdWithPointer(buttons, (event) => directionUnder(thumbOn(event)))
+        : { onClick: tap, ...WITHOUT_FOCUS_NOR_MENU })}
     >
       {ARMS.map(([direction, place]) => (
         <button
@@ -39,7 +48,7 @@ export default function DPad({ buttons, labels, style }: DPadProps) {
   );
 }
 
-function thumbOn({ currentTarget, clientX, clientY }: PointerEvent<HTMLElement>): { x: number; y: number } {
+function thumbOn({ currentTarget, clientX, clientY }: MouseEvent<HTMLElement>): { x: number; y: number } {
   const { left, top, width, height } = currentTarget.getBoundingClientRect();
   return { x: (clientX - left) / width - MIDDLE, y: (clientY - top) / height - MIDDLE };
 }

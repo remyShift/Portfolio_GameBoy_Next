@@ -18,8 +18,11 @@ import { LETTER } from './picture/pixels';
 const MILLISECONDS_PER_BEAT = 300;
 // Why: the first frame after a rest counts all the time spent without drawing.
 const LONGEST_FRAME = 1 / 20;
-// What is left of the picture once the light is off.
-const UNLIT = '#616161';
+const DIODES = {
+  Led_Green: { glow: '#3fff80', unlit: '#0b3a1c' },
+  Led_Red: { glow: '#ff1408', unlit: '#7a1d1d' },
+};
+const DIODE_GLOW = 1.4;
 
 /** Shows the mountain on the screen of the model, and draws it again only when it changes. */
 export function useMountainScreen(model: Object3D, gameBoy: GameBoy, visitorRef: RefObject<Visitor>) {
@@ -59,19 +62,20 @@ export function useMountainScreen(model: Object3D, gameBoy: GameBoy, visitorRef:
 }
 
 /** Counts up while the visitor can see the screen, to move the flags, the clouds and the water. */
-function useBeat({ isScreenInSight }: GameBoy): RefObject<number> {
+function useBeat({ isScreenInSight, screen }: GameBoy): RefObject<number> {
   const beatRef = useRef(0);
   const isInSight = useObservable(isScreenInSight);
+  const { isLit } = useObservable(screen);
   const invalidate = useThree((state) => state.invalidate);
 
   useEffect(() => {
-    if (!isInSight) return;
+    if (!isInSight || !isLit) return;
     invalidate();
     return followBeat(() => {
       beatRef.current += 1;
       invalidate();
     }, MILLISECONDS_PER_BEAT);
-  }, [isInSight, invalidate]);
+  }, [isInSight, isLit, invalidate]);
 
   return beatRef;
 }
@@ -134,8 +138,18 @@ function useLight(model: Object3D, { screen }: GameBoy) {
   const invalidate = useThree((state) => state.invalidate);
 
   useEffect(() => {
-    materialOf(model, 'Screen').emissive.set(isLit ? 'white' : UNLIT);
+    materialOf(model, 'Screen').emissive.set(isLit ? 'white' : 'black');
+    lightDiode(model, 'Led_Green', isLit ? DIODE_GLOW : 0);
+    lightDiode(model, 'Led_Red', isLit ? 0 : DIODE_GLOW);
     materialOf(model, 'Button_Light').emissiveIntensity = isLit ? 1 : 0;
     invalidate();
   }, [model, isLit, tint, invalidate]);
+}
+
+function lightDiode(model: Object3D, name: keyof typeof DIODES, glow: number) {
+  const diode = materialOf(model, name);
+  // Why: the green one is pale in the model, and would look lit without its glow.
+  diode.color.set(DIODES[name].unlit);
+  diode.emissive.set(DIODES[name].glow);
+  diode.emissiveIntensity = glow;
 }

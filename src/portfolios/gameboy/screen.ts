@@ -15,7 +15,7 @@ export const SCREEN_AT_START: ScreenState = { tint: null, isLit: true };
 /** What the console does to its screen whatever is on it: Select changes the tint, the light turns it on or off. */
 export function screenAfter(screen: ScreenState, button: Button): ScreenState {
   if (button === 'light') return { ...screen, isLit: !screen.isLit };
-  if (button === 'select') return { ...screen, tint: tintAfter(screen.tint) };
+  if (button === 'select' && screen.isLit) return { ...screen, tint: tintAfter(screen.tint) };
   return screen;
 }
 

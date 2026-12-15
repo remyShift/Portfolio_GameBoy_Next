@@ -27,6 +27,12 @@ describe('the buttons of the screen itself', () => {
     expect(screens.at(-1)).toEqual(SCREEN_AT_START);
   });
 
+  it('keeps its tint while it is off, when nobody sees it change', () => {
+    const out = screenAfter(SCREEN_AT_START, 'light');
+
+    expect(screenAfter(out, 'select')).toBe(out);
+  });
+
   it('is left alone by the other buttons', () => {
     expect(screenAfter(SCREEN_AT_START, 'a')).toBe(SCREEN_AT_START);
   });

@@ -30,6 +30,7 @@ export default async function GameBoy3dPage({ params }: { params: Params }) {
       </h1>
       <GameBoyStage
         unavailableMessage={t('unavailable')}
+        scrollInvitation={t('scroll')}
         copy={mountainCopyIn(locale as Locale)}
         controlLabels={{
           console: t('controls.console'),

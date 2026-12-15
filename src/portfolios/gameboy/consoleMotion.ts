@@ -28,9 +28,23 @@ export interface Visitor {
 const RADIANS_PER_PIXEL = 0.01;
 const RADIANS_PER_SECOND = 2.2;
 
-// Half a turn shows the back of the console. Where one plays, the buttons stay in sight.
-const SIDEWAYS_LIMITS: Record<Framing, number> = { closed: Math.PI, threeQuarter: Math.PI, play: 0.25, screen: 0 };
-const TILT_LIMITS: Record<Framing, number> = { closed: 0.25, threeQuarter: 0.25, play: 0.1, screen: 0 };
+// Closed, it keeps still: the visitor is there to scroll. Open, half a turn shows its back. Where one plays, the buttons
+// stay in sight.
+const SIDEWAYS_LIMITS: Record<Framing, number> = { closed: 0, threeQuarter: Math.PI, play: 0.25, screen: 0 };
+const TILT_LIMITS: Record<Framing, number> = { closed: 0, threeQuarter: 0.25, play: 0.1, screen: 0 };
+
+// Further than this, the arms of the D-pad no longer point where they say.
+const FURTHEST_TURN_TO_PLAY = 0.3;
+
+export function canTurn({ scrolled }: ConsoleMotion): boolean {
+  return blendAt(poseAt(scrolled), SIDEWAYS_LIMITS) > 0;
+}
+
+/** Whether a finger or the mouse can press the buttons: as soon as the lid is open, and for as long as they are in sight. */
+export function canReachButtons({ scrolled, turn }: ConsoleMotion): boolean {
+  const { from } = poseAt(scrolled);
+  return from !== 'closed' && from !== 'screen' && Math.abs(turn.sideways) <= FURTHEST_TURN_TO_PLAY;
+}
 
 export function turnConsole({ scrolled, turn }: ConsoleMotion, drag: Drag): ConsoleMotion {
   // Why: up and down, a finger scrolls the page.

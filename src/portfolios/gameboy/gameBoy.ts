@@ -27,16 +27,21 @@ export interface GameBoy {
   mountain: Mountain;
   copy: MountainCopy;
   volumeWheel: VolumeWheel;
-  /** Where each button can be touched. Nowhere when the console is not shown to be played. */
+  /** Where each button can be touched. Nowhere when they are out of reach. */
   touchZones: Observable<TouchZones | null>;
+  /** Whether the console stands still to be played. On the way there, a finger on a button may be scrolling. */
+  isReadyToPlay: Observable<boolean>;
+  isInvitingToScroll: Observable<boolean>;
 }
 
 export function createGameBoy(copy: MountainCopy): GameBoy {
   const buttons = createButtons();
   const screen = createObservable(SCREEN_AT_START);
   const mountain = createMountain((place) => copy.entries[place].pages.length);
-  buttons.onPress(({ button }) => screen.set(screenAfter(screen.get(), button)));
-  buttons.onPress(mountain.press);
+  buttons.onPress((press) => {
+    if (screen.get().isLit) mountain.press(press);
+    screen.set(screenAfter(screen.get(), press.button));
+  });
 
   return {
     buttons,
@@ -46,5 +51,7 @@ export function createGameBoy(copy: MountainCopy): GameBoy {
     copy,
     volumeWheel: createVolumeWheel({ music: musicVolume, sounds: uiVolume }),
     touchZones: createObservable<TouchZones | null>(null),
+    isReadyToPlay: createObservable(false),
+    isInvitingToScroll: createObservable(true),
   };
 }

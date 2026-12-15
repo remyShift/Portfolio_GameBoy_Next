@@ -68,6 +68,7 @@
     "title": "remyShift en 3D",
     "description": "La GameBoy 3D du portfolio de Rémy Cassagne, en construction.",
     "unavailable": "La GameBoy 3D ne peut pas s'afficher dans ce navigateur.",
+    "scroll": "Fais défiler",
     "controls": {
       "console": "Boutons de la GameBoy",
       "up": "Haut",

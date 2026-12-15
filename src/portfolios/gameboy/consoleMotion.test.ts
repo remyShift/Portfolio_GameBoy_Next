@@ -1,5 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { type ConsoleMotion, followVisitor, isAtRest, turnConsole, type Visitor } from './consoleMotion';
+import {
+  canReachButtons,
+  canTurn,
+  type ConsoleMotion,
+  followVisitor,
+  isAtRest,
+  turnConsole,
+  type Visitor,
+} from './consoleMotion';
 import { type Framing, JOURNEY_LENGTH, poseAt } from './journey';
 
 const HUGE_DRAG = { x: 5000, y: 5000, pointerType: 'mouse' };
@@ -19,28 +27,28 @@ function scrollTo(framing: Framing): number {
 
 describe('turning the console', () => {
   it('follows the pointer to the right, and leans with it', () => {
-    const { turn } = turnConsole(stoppedAt('closed'), { x: 40, y: 20, pointerType: 'mouse' });
+    const { turn } = turnConsole(stoppedAt('threeQuarter'), { x: 40, y: 20, pointerType: 'mouse' });
 
     expect(turn.sideways).toBeGreaterThan(0);
     expect(turn.tilt).toBeGreaterThan(0);
   });
 
   it('only turns sideways under a finger, which scrolls the page when it goes up or down', () => {
-    const { turn } = turnConsole(stoppedAt('closed'), { x: 40, y: 20, pointerType: 'touch' });
+    const { turn } = turnConsole(stoppedAt('threeQuarter'), { x: 40, y: 20, pointerType: 'touch' });
 
     expect(turn.sideways).toBeGreaterThan(0);
     expect(turn.tilt).toBe(0);
   });
 
-  it.each(['closed', 'threeQuarter'] as const)('shows its back when %s, and goes no further', (framing) => {
-    const { turn } = turnConsole(stoppedAt(framing), HUGE_DRAG);
+  it('shows its back once open, and goes no further', () => {
+    const { turn } = turnConsole(stoppedAt('threeQuarter'), HUGE_DRAG);
 
     expect(turn.sideways).toBeCloseTo(Math.PI);
     expect(turn.tilt).toBeLessThan(Math.PI / 4);
   });
 
   it('turns as far to the left as to the right', () => {
-    const { turn } = turnConsole(stoppedAt('closed'), { ...HUGE_DRAG, x: -5000 });
+    const { turn } = turnConsole(stoppedAt('threeQuarter'), { ...HUGE_DRAG, x: -5000 });
 
     expect(turn.sideways).toBeCloseTo(-Math.PI);
   });
@@ -52,10 +60,41 @@ describe('turning the console', () => {
     expect(turn.sideways).toBeLessThan(Math.PI / 6);
   });
 
-  it('does not turn when the screen fills the view', () => {
-    const { turn } = turnConsole(stoppedAt('screen'), HUGE_DRAG);
+  it.each(['closed', 'screen'] as const)('does not turn when %s, where the visitor scrolls', (framing) => {
+    const { turn } = turnConsole(stoppedAt(framing), HUGE_DRAG);
 
     expect(turn).toEqual({ sideways: 0, tilt: 0 });
+    expect(canTurn(stoppedAt(framing))).toBe(false);
+  });
+
+  it.each(['threeQuarter', 'play'] as const)('can be turned at %s', (framing) => {
+    expect(canTurn(stoppedAt(framing))).toBe(true);
+  });
+});
+
+describe('reaching the buttons with a finger or the mouse', () => {
+  const ALL_ALONG = Array.from({ length: 101 }, (_, step) => (step / 100) * JOURNEY_LENGTH);
+  const facing = (scrolled: number): ConsoleMotion => ({ scrolled, turn: { sideways: 0, tilt: 0 } });
+
+  it('is possible from the first view of the open console, until the screen fills the view', () => {
+    const first = scrollTo('threeQuarter');
+    const last = scrollTo('screen');
+    const reached = ALL_ALONG.filter((scrolled) => scrolled >= first && scrolled < last).map(facing);
+
+    expect(reached.every(canReachButtons)).toBe(true);
+    expect(canReachButtons(facing(last))).toBe(false);
+  });
+
+  it('is not while the lid covers them', () => {
+    expect(
+      ALL_ALONG.filter((scrolled) => poseAt(scrolled).from === 'closed')
+        .map(facing)
+        .some(canReachButtons),
+    ).toBe(false);
+  });
+
+  it('is not once the visitor turned the console away', () => {
+    expect(canReachButtons(turnConsole(stoppedAt('threeQuarter'), HUGE_DRAG))).toBe(false);
   });
 });
 
@@ -81,8 +120,8 @@ describe('following the visitor', () => {
   });
 
   it('comes back in place once let go', () => {
-    const visitor = visitorAt('closed');
-    const released = turnConsole(stoppedAt('closed'), HUGE_DRAG);
+    const visitor = visitorAt('threeQuarter');
+    const released = turnConsole(stoppedAt('threeQuarter'), HUGE_DRAG);
     const back = framesLater(released, visitor, 180);
 
     expect(isAtRest(released, visitor)).toBe(false);
@@ -106,13 +145,13 @@ describe('following the visitor', () => {
   });
 
   it('turns for as long as an arrow key is down, then comes back', () => {
-    const steered = framesLater(stoppedAt('closed'), visitorAt('closed', { steering: 1 }), 10);
-    const steeredLonger = framesLater(steered, visitorAt('closed', { steering: 1 }), 10);
+    const steered = framesLater(stoppedAt('threeQuarter'), visitorAt('threeQuarter', { steering: 1 }), 10);
+    const steeredLonger = framesLater(steered, visitorAt('threeQuarter', { steering: 1 }), 10);
 
     expect(steered.turn.sideways).toBeGreaterThan(0);
     expect(steeredLonger.turn.sideways).toBeGreaterThan(steered.turn.sideways);
-    expect(isAtRest(steered, visitorAt('closed', { steering: 1 }))).toBe(false);
-    expect(framesLater(steeredLonger, visitorAt('closed'), 180)).toEqual(stoppedAt('closed'));
+    expect(isAtRest(steered, visitorAt('threeQuarter', { steering: 1 }))).toBe(false);
+    expect(framesLater(steeredLonger, visitorAt('threeQuarter'), 180)).toEqual(stoppedAt('threeQuarter'));
   });
 
   it('shows its back from the keyboard too, on either side', () => {

@@ -4,9 +4,9 @@ import { useLayoutEffect } from 'react';
 import { useFrame } from '@react-three/fiber';
 import { type Camera, MathUtils, type Object3D, PerspectiveCamera, Vector3 } from 'three';
 import { type Shot, turnOf } from '@/scene/fitShot';
-import { followVisitor, isAtRest } from '../consoleMotion';
+import { canReachButtons, canTurn, followVisitor, isAtRest } from '../consoleMotion';
 import type { GameBoy, TouchZones } from '../gameBoy';
-import { blendAt, canPlayAt, canSeeScreenAt, type Framing, poseAt } from '../journey';
+import { blendAt, canPlayAt, canSeeScreenAt, type Framing, poseAt, shouldInviteToScrollAt } from '../journey';
 import { LID_ANGLES, rotationOf, shotsIn } from './framings';
 import { nodeOf } from './nodes';
 import { touchZonesIn } from './touchZones';
@@ -34,10 +34,13 @@ export default function GameBoyModel({ model, gameBoy }: GameBoyModelProps) {
     nodeOf(model, 'Cartridge_Slot').add(cartridge);
   }, [model]);
 
-  useFrame(({ camera, size, invalidate }, elapsed) => {
+  useFrame(({ camera, size, gl, invalidate }, elapsed) => {
     const motion = followVisitor(motionRef.current, visitorRef.current, Math.min(elapsed, LONGEST_FRAME));
     motionRef.current = motion;
     gameBoy.isScreenInSight.set(canSeeScreenAt(motion.scrolled));
+    gameBoy.isReadyToPlay.set(canPlayAt(motion.scrolled));
+    gameBoy.isInvitingToScroll.set(shouldInviteToScrollAt(motion.scrolled));
+    gl.domElement.classList.toggle('cursor-grab', canTurn(motion));
 
     const halfHeight = halfHeightOf(camera);
     const shot = shotAt(motion.scrolled, shotsIn((halfHeight * size.width) / size.height, halfHeight, motion.turn));
@@ -46,7 +49,7 @@ export default function GameBoyModel({ model, gameBoy }: GameBoyModelProps) {
     model.quaternion.copy(rotationOf(motion.turn, shot.azimuth));
     moveTouchZones(
       gameBoy,
-      canPlayAt(motion.scrolled) ? touchZonesIn(model, { camera, ...size, elevation: shot.elevation }) : null,
+      canReachButtons(motion) ? touchZonesIn(model, { camera, ...size, elevation: shot.elevation }) : null,
     );
     if (!isAtRest(motion, visitorRef.current)) invalidate();
   });
