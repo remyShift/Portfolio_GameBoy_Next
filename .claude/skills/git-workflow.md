@@ -9,7 +9,7 @@
 Strict **Conventional Commits**:
 
 ```
-<type>: <short description in French, imperative>
+<type>: <short description in English, imperative>
 
 <optional body — why, not what>
 ```
@@ -26,7 +26,7 @@ Strict **Conventional Commits**:
 
 ### Description
 
-- Present imperative, in **French**: `feat: limiter les envois sur l'API de contact`
+- Present imperative, in **English**: `feat: limit submissions to the contact API`
 - No trailing period
 - Under 70 characters
 
@@ -39,11 +39,11 @@ Strict **Conventional Commits**:
 ### Example
 
 ```
-fix: afficher le bon fil d'ariane sur les routes imbriquées
+fix: show the right breadcrumb on nested routes
 
-isKnown comparait le segment seul (/fun-stats) à VALID_PATHS au lieu du
-chemin complet (/projects/fun-stats) : toute route à deux niveaux ou plus
-tombait en 404. Comparaison sur le chemin et test de non-régression.
+isKnown compared the segment alone (/fun-stats) with VALID_PATHS instead of
+the full path (/projects/fun-stats): every route two levels deep or more
+fell into a 404. Compare the path, and add a regression test.
 ```
 
 ## Branches
@@ -61,7 +61,7 @@ test/vitest-setup
 ## PRs
 
 - **One PR = one coherent plan step.** No mixing 5 workstreams.
-- Title = commit format (a human must be able to skim it, in French).
+- Title = commit format (a human must be able to skim it, in English).
 - Description follows `.github/PULL_REQUEST_TEMPLATE.md`, every section filled except the optional one.
 - **Stack when the previous PR is not merged**, branch from `main` otherwise. Check with `gh pr list --json number,state,mergedAt`.
 - After the previous PR merges, retarget the base: `gh pr edit <n> --base main`.
