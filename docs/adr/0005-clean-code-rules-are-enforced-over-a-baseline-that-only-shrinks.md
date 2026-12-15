@@ -19,5 +19,5 @@ Three things differ from Kasten:
 
 - `eslint.config.mjs` and `eslint-suppressions.json` are in Rémy's hands: loosening a rule or freezing a new violation is his decision.
 - After fixing a frozen violation, run `pnpm exec eslint . --prune-suppressions` and keep the smaller baseline in the change.
-- Moving or renaming a file drops its entries, so its old violations come back. Moving the GameBoy into its own folder will meet this.
+- Moving or renaming a file drops its entries, so its old violations come back. Moving the routes of the GameBoy into their group (ADR 0001) will meet this.
 - TypeScript has no baseline: its errors were all fixed when the options were turned on.

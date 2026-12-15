@@ -9,6 +9,6 @@ Each portfolio presents the same projects in its own voice. The facts (dates, li
 
 ## Consequences
 
-- `src/content/projects.json` and `aboutTimeline.json`, which hold facts and text together today, have to be split.
+- `src/content/projects.json` and `aboutTimeline.json` hold facts and text together. They belong to the GameBoy drawn in CSS and leave with it (ADR 0001): the shared source is written next to them, and until then a correction is made in both places.
 - Copy is the real cost of a new portfolio, in two languages: three to five projects each is enough.
 - A missing translation fails the tests, as it does now.
