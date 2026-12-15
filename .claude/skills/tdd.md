@@ -18,7 +18,7 @@ One commit per cycle is ideal; at minimum Red + Green together, then Refactor se
 
 1. Create `xxx.test.ts` next to the target file
 2. Write a first test describing the minimal behavior
-3. Run `npm run test:watch` — verify it fails
+3. Run `pnpm test:watch` and verify it fails
 4. Write the simplest implementation that makes it pass
 5. Add a second test for an edge case
 6. Iterate
@@ -88,8 +88,8 @@ Qualitative indicators:
 ## Dev workflow
 
 ```bash
-npm run test:watch  # dev (Vitest watch mode)
-npm test            # single run (CI)
+pnpm test:watch  # dev (Vitest watch mode)
+pnpm test        # single run (CI)
 ```
 
-Never commit if `npm test` fails. CI will block it anyway.
+Never commit if `pnpm test` fails. CI will block it anyway.

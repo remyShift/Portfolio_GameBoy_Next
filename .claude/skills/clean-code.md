@@ -93,7 +93,7 @@ Strict TypeScript is there to be used. If you are tempted to reach for any of th
 - No silent `try/catch` swallowing
 - Validation errors → return a clean message to the user
 - System errors → logged with context, never propagated raw to the client
-- Fail fast on config (see `src/lib/env.ts` for the Zod-at-boot pattern)
+- Fail fast on config: `src/lib/env.ts` checks it with Zod and names what is missing
 
 ## Quick review — pre-PR checklist
 
@@ -103,5 +103,5 @@ Strict TypeScript is there to be used. If you are tempted to reach for any of th
 - [ ] No function over 30 lines (otherwise extract)
 - [ ] No hard-coded string that should live in `constants/` or a type
 - [ ] No obvious duplication (same Tailwind classes, same logic)
-- [ ] Tests added or updated if behavior changed
-- [ ] `npm run build` + `npm test` green locally
+- [ ] Tests written first, for new behavior as for fixes
+- [ ] Every check listed in `CLAUDE.md` green locally
