@@ -6,6 +6,9 @@ on:
   pull_request:
     branches: [main]
 
+permissions:
+  contents: read
+
 jobs:
   ci:
     name: lint / build / test
@@ -21,23 +24,25 @@ jobs:
       - uses: pnpm/action-setup@v6
 
       - name: Install dependencies
+        id: install
         run: pnpm install --frozen-lockfile
 
+      # Why: each check runs even when one before it failed, so a pull request shows all its errors at once.
       - name: Lint
         run: pnpm run lint
 
       - name: Format
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: pnpm run format:check
 
       - name: Types
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: pnpm run typecheck
 
-      - name: Build
-        run: pnpm run build
-        env:
-          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
-          FROM_EMAIL: ${{ secrets.FROM_EMAIL }}
-          TO_EMAIL: ${{ secrets.TO_EMAIL }}
-
       - name: Test
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: pnpm test
+
+      - name: Build
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: pnpm run build
