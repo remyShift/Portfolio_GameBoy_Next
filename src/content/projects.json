@@ -52,7 +52,7 @@
       "id": "drumnlearn",
       "image": "/assets/img/projects/LW/drumnlearn.webp",
       "stacks": ["html", "css", "js", "rails", "sql"],
-      "link": "https://www.drumnlearn.com/",
+      "link": "https://github.com/remyShift/LW-Drum-n-Learn",
       "i18n": {
         "fr": {
           "name": "Le Wagon - Drum'n Learn",

@@ -42,10 +42,11 @@ export const PROJECTS: Record<ProjectId, ProjectFacts> = {
     link: 'https://github.com/remyShift/kasten',
     image: '/assets/img/projects/kasten.webp',
   },
-  // Why: KicksFolio and Drum'n Learn have no link, their domains no longer exist.
+  // Why: KicksFolio has no link, its domain no longer exists and its repository is private.
   kicksfolio: { stacks: ['rails', 'react', 'tailwindcss'], image: '/assets/img/projects/kicksfolio.png' },
   'drumn-learn': {
     stacks: ['html', 'css', 'js', 'rails', 'sql'],
+    link: 'https://github.com/remyShift/LW-Drum-n-Learn',
     image: '/assets/img/projects/LW/drumnlearn.webp',
   },
   enigma: {
