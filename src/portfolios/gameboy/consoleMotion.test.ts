@@ -164,6 +164,27 @@ describe('following the visitor', () => {
     expect(isAtRest(back, visitor)).toBe(true);
   });
 
+  it.each([
+    ['a little', { x: 100, y: 0, pointerType: 'mouse' }],
+    ['as far as it goes', HUGE_DRAG],
+  ])('stops where it is when the visitor catches it on its way back, turned %s', (_, drag) => {
+    const onItsWayBack = framesLater(draggedAt('threeQuarter', drag), visitorAt('threeQuarter'), 12);
+    const caught = framesLater(onItsWayBack, visitorAt('threeQuarter', { isHolding: true }), 60);
+
+    expect(Math.abs(caught.turn.sideways - onItsWayBack.turn.sideways)).toBeLessThan(0.1);
+    expect(Math.abs(caught.turn.tilt - onItsWayBack.turn.tilt)).toBeLessThan(0.1);
+  });
+
+  it('follows the pointer from where it was caught', () => {
+    const held = visitorAt('threeQuarter', { isHolding: true });
+    const onItsWayBack = framesLater(draggedAt('threeQuarter', HUGE_DRAG), visitorAt('threeQuarter'), 12);
+    const turnedBack = turnConsole(onItsWayBack, { x: -50, y: 0, pointerType: 'touch' });
+    const { sideways } = framesLater(turnedBack, held, 60).turn;
+
+    expect(sideways).toBeLessThan(onItsWayBack.turn.sideways);
+    expect(sideways).toBeGreaterThan(onItsWayBack.turn.sideways / 2);
+  });
+
   it('carries on a little when it is thrown, before it comes back', () => {
     const held = visitorAt('threeQuarter', { isHolding: true });
     const thrown = Array.from({ length: 8 }).reduce<ConsoleMotion>(

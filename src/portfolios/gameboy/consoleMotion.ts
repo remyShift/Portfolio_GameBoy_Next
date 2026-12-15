@@ -76,22 +76,23 @@ export function turnConsole(motion: ConsoleMotion, drag: Drag): ConsoleMotion {
 export function followVisitor(motion: ConsoleMotion, visitor: Visitor, elapsed: number): ConsoleMotion {
   const delay = visitor.prefersLessMotion ? Infinity : elapsed;
   const scrolled = approach(motion.scrolled, scrollToShow(visitor), delay);
-  const { pull } = isHeld(visitor)
-    ? pullConsole({ ...motion, scrolled }, { sideways: visitor.steering * RADIANS_PER_SECOND * elapsed, tilt: 0 })
-    : consoleAt(scrolled);
+  const steered = visitor.steering * RADIANS_PER_SECOND * elapsed;
+  const { pull } = pullConsole({ ...motion, scrolled }, { sideways: steered, tilt: 0 });
 
-  const goal = turnFor(pull, scrolled);
+  const goal = isHeld(visitor) ? turnFor(pull, scrolled) : IN_PLACE;
   const stiffness = isHeld(visitor) ? HELD_STIFFNESS : RELEASED_STIFFNESS;
   const springOf = (axis: keyof Turn) =>
     springAfter({ position: motion.turn[axis], speed: motion.speed[axis] }, { target: goal[axis], stiffness }, delay);
   const sideways = springOf('sideways');
   const tilt = springOf('tilt');
 
+  const turn = { sideways: sideways.position, tilt: tilt.position };
   return {
     scrolled,
-    turn: { sideways: sideways.position, tilt: tilt.position },
+    turn,
     speed: { sideways: sideways.speed, tilt: tilt.speed },
-    pull,
+    // Why: caught on its way back, the console stops where it is, as if it had been pulled just that far.
+    pull: isHeld(visitor) ? pull : pullFor(turn, scrolled),
   };
 }
 
@@ -128,6 +129,23 @@ function pullConsole(motion: ConsoleMotion, { sideways, tilt }: Turn): ConsoleMo
 function turnFor(pull: Turn, scrolled: number): Turn {
   const limits = limitsAt(scrolled);
   return { sideways: resist(pull.sideways, limits.sideways), tilt: resist(pull.tilt, limits.tilt) };
+}
+
+/** The pull that turns the console this far. */
+function pullFor(turn: Turn, scrolled: number): Turn {
+  const limits = limitsAt(scrolled);
+  return { sideways: pullThrough(turn.sideways, limits.sideways), tilt: pullThrough(turn.tilt, limits.tilt) };
+}
+
+/** The other way round from `resist`. */
+function pullThrough(turned: number, limit: number): number {
+  const free = limit * FREE_PART;
+  const beyond = Math.abs(turned) - free;
+  if (limit === 0) return 0;
+  if (beyond <= 0) return turned;
+  const room = limit - free;
+  const pull = beyond < room ? free + room * Math.atanh(beyond / room) : Infinity;
+  return Math.sign(turned) * Math.min(pull, limit * FURTHEST_PULL);
 }
 
 /** As much as it is pulled at first, then less and less, up to the limit. */
