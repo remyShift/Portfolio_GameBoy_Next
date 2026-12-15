@@ -1,118 +1,118 @@
-import { describe, it, expect, vi, beforeEach } from "vitest";
-import { POST } from "./route";
-import { checkRateLimit } from "@/lib/rateLimit";
-import { getServerEnv } from "@/lib/env";
+import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { POST } from './route';
+import { checkRateLimit } from '@/lib/rateLimit';
+import { getServerEnv } from '@/lib/env';
 
-const sendMock = vi.fn().mockResolvedValue({ data: { id: "email-id" }, error: null });
+const sendMock = vi.fn().mockResolvedValue({ data: { id: 'email-id' }, error: null });
 
-vi.mock("resend", () => ({
+vi.mock('resend', () => ({
   Resend: class {
     emails = { send: sendMock };
   },
 }));
 
-vi.mock("@/lib/env", () => ({
+vi.mock('@/lib/env', () => ({
   getServerEnv: vi.fn().mockReturnValue({
-    RESEND_API_KEY: "re_test",
-    FROM_EMAIL: "from@test.com",
-    TO_EMAIL: "to@test.com",
+    RESEND_API_KEY: 're_test',
+    FROM_EMAIL: 'from@test.com',
+    TO_EMAIL: 'to@test.com',
   }),
 }));
 
-vi.mock("@/lib/rateLimit", () => ({
+vi.mock('@/lib/rateLimit', () => ({
   checkRateLimit: vi.fn().mockReturnValue({ ok: true, retryAfterSec: 0 }),
 }));
 
-vi.mock("@/components/emails/email-template", () => ({
+vi.mock('@/components/emails/email-template', () => ({
   EmailTemplate: () => null,
 }));
 
-vi.mock("next-intl/server", () => ({
+vi.mock('next-intl/server', () => ({
   getTranslations: vi.fn().mockResolvedValue((key: string) => `t:${key}`),
 }));
 
 const validBody = {
-  firstName: "Rémy",
-  lastName: "Shift",
-  email: "remy@example.com",
-  message: "Hello",
-  company: "",
+  firstName: 'Rémy',
+  lastName: 'Shift',
+  email: 'remy@example.com',
+  message: 'Hello',
+  company: '',
 };
 
-function makeRequest(body: unknown, ip = "127.0.0.1"): Request {
-  return new Request("http://localhost/contact/api/send", {
-    method: "POST",
-    headers: { "Content-Type": "application/json", "x-forwarded-for": ip },
+function makeRequest(body: unknown, ip = '127.0.0.1'): Request {
+  return new Request('http://localhost/contact/api/send', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'x-forwarded-for': ip },
     body: JSON.stringify(body),
   });
 }
 
-describe("POST /contact/api/send", () => {
+describe('POST /contact/api/send', () => {
   beforeEach(() => {
-    sendMock.mockResolvedValue({ data: { id: "email-id" }, error: null });
+    sendMock.mockResolvedValue({ data: { id: 'email-id' }, error: null });
     vi.mocked(checkRateLimit).mockReturnValue({ ok: true, retryAfterSec: 0 });
     vi.mocked(getServerEnv).mockReturnValue({
-      RESEND_API_KEY: "re_test",
-      FROM_EMAIL: "from@test.com",
-      TO_EMAIL: "to@test.com",
+      RESEND_API_KEY: 're_test',
+      FROM_EMAIL: 'from@test.com',
+      TO_EMAIL: 'to@test.com',
     });
   });
 
-  it("returns 200 for a valid payload", async () => {
+  it('returns 200 for a valid payload', async () => {
     const res = await POST(makeRequest(validBody));
     expect(res.status).toBe(200);
   });
 
-  it("returns 400 for invalid JSON", async () => {
-    const req = new Request("http://localhost/contact/api/send", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: "not-json",
+  it('returns 400 for invalid JSON', async () => {
+    const req = new Request('http://localhost/contact/api/send', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: 'not-json',
     });
     const res = await POST(req);
     expect(res.status).toBe(400);
   });
 
-  it("returns 400 when validation fails", async () => {
-    const res = await POST(makeRequest({ ...validBody, email: "not-an-email" }));
+  it('returns 400 when validation fails', async () => {
+    const res = await POST(makeRequest({ ...validBody, email: 'not-an-email' }));
     expect(res.status).toBe(400);
   });
 
-  it("returns 429 and Retry-After header when rate-limited", async () => {
+  it('returns 429 and Retry-After header when rate-limited', async () => {
     vi.mocked(checkRateLimit).mockReturnValue({ ok: false, retryAfterSec: 120 });
     const res = await POST(makeRequest(validBody));
     expect(res.status).toBe(429);
-    expect(res.headers.get("Retry-After")).toBe("120");
+    expect(res.headers.get('Retry-After')).toBe('120');
   });
 
-  it("returns 400 when honeypot is filled (schema rejects non-empty company)", async () => {
-    const res = await POST(makeRequest({ ...validBody, company: "Spam Corp" }));
+  it('returns 400 when honeypot is filled (schema rejects non-empty company)', async () => {
+    const res = await POST(makeRequest({ ...validBody, company: 'Spam Corp' }));
     expect(res.status).toBe(400);
   });
 
-  it("does not call Resend when honeypot is filled", async () => {
+  it('does not call Resend when honeypot is filled', async () => {
     sendMock.mockClear();
-    await POST(makeRequest({ ...validBody, company: "Spam Corp" }));
+    await POST(makeRequest({ ...validBody, company: 'Spam Corp' }));
     expect(sendMock).not.toHaveBeenCalled();
   });
 
-  it("accepts an empty honeypot and forwards the message to Resend", async () => {
+  it('accepts an empty honeypot and forwards the message to Resend', async () => {
     sendMock.mockClear();
-    const res = await POST(makeRequest({ ...validBody, company: "" }));
+    const res = await POST(makeRequest({ ...validBody, company: '' }));
     expect(res.status).toBe(200);
     expect(sendMock).toHaveBeenCalledTimes(1);
   });
 
-  it("returns 500 when env is misconfigured", async () => {
+  it('returns 500 when env is misconfigured', async () => {
     vi.mocked(getServerEnv).mockImplementation(() => {
-      throw new Error("Invalid server environment");
+      throw new Error('Invalid server environment');
     });
     const res = await POST(makeRequest(validBody));
     expect(res.status).toBe(500);
   });
 
-  it("returns 502 when Resend reports an error", async () => {
-    sendMock.mockResolvedValue({ data: null, error: { message: "API down" } });
+  it('returns 502 when Resend reports an error', async () => {
+    sendMock.mockResolvedValue({ data: null, error: { message: 'API down' } });
     const res = await POST(makeRequest(validBody));
     expect(res.status).toBe(502);
   });

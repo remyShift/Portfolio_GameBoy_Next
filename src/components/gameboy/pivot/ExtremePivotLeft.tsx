@@ -1,5 +1,5 @@
 export default function ExtremePivotLeft() {
-	return (
-		<div className="bg-cream w-[7.6%] h-[75%] sm:h-[70%] md:h-[75%] lg:h-[80%] rounded-l-lg sm:rounded-l-xl md:rounded-l-3xl shadow-shadowPivInset"></div>
-	);
+  return (
+    <div className="h-[75%] w-[7.6%] rounded-l-lg bg-cream shadow-shadowPivInset sm:h-[70%] sm:rounded-l-xl md:h-[75%] md:rounded-l-3xl lg:h-[80%]"></div>
+  );
 }

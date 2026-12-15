@@ -1,12 +1,12 @@
-"use client";
+'use client';
 
-import { usePathname } from "@/i18n/navigation";
-import ScrollAndImages from "./ScrollAndImages";
-import AvailableInfo from "./AvailableInfo";
-import { isScrollableSection } from "@/lib/navigation";
+import { usePathname } from '@/i18n/navigation';
+import ScrollAndImages from './ScrollAndImages';
+import AvailableInfo from './AvailableInfo';
+import { isScrollableSection } from '@/lib/navigation';
 
 export default function ScreenFooter() {
-	const pathname = usePathname();
+  const pathname = usePathname();
 
-	return isScrollableSection(pathname) ? <ScrollAndImages /> : <AvailableInfo />;
+  return isScrollableSection(pathname) ? <ScrollAndImages /> : <AvailableInfo />;
 }

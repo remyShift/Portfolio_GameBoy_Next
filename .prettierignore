@@ -1,0 +1,7 @@
+# Kept byte for byte: generated, recorded or served as is.
+pnpm-lock.yaml
+eslint-suppressions.json
+next-env.d.ts
+public
+.claude/worktrees
+*.md
