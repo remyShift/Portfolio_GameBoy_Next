@@ -33,6 +33,12 @@ export function poseAt(scrolled: number): Pose {
   return { from: left.framing, to: reached.framing, travel: (scrolled - left.end) / (reached.start - left.end) };
 }
 
+/** Whether the buttons of the console can be pressed. Anywhere else, the arrows scroll the page and turn the console. */
+export function canPlayAt(scrolled: number): boolean {
+  const { from, to } = poseAt(scrolled);
+  return from === 'play' && to === 'play';
+}
+
 /** The scroll to show instead of this one when the console must not travel between two stops. */
 export function closestStopTo(scrolled: number): number {
   const distanceTo = (stop: Stop) => Math.abs(within(stop, scrolled) - scrolled);

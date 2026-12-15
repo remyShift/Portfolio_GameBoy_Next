@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { JOURNEY_LENGTH, blendAt, closestStopTo, poseAt } from './journey';
+import { JOURNEY_LENGTH, blendAt, canPlayAt, closestStopTo, poseAt } from './journey';
 
 const SCROLLS = Array.from({ length: 101 }, (_, step) => (step / 100) * JOURNEY_LENGTH);
 
@@ -29,6 +29,16 @@ describe('the journey of the console along the scroll', () => {
   it('stays at its ends when a phone bounces past them', () => {
     expect(poseAt(-0.3)).toEqual(poseAt(0));
     expect(poseAt(JOURNEY_LENGTH + 0.3)).toEqual(poseAt(JOURNEY_LENGTH));
+  });
+});
+
+describe('where one plays', () => {
+  it('is the stop that shows the buttons, and nowhere else, not even on the way there', () => {
+    const played = SCROLLS.filter(canPlayAt).map(poseAt);
+
+    expect(played.length).toBeGreaterThan(0);
+    expect(played.every(({ from, to }) => from === 'play' && to === 'play')).toBe(true);
+    expect(SCROLLS.map(poseAt).filter(({ from, to }) => from === 'play' && to === 'play')).toHaveLength(played.length);
   });
 });
 
