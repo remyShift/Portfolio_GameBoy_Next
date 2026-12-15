@@ -14,6 +14,10 @@ const TEST_AND_TOOLING_FILES = ['**/*.test.ts', '**/*.test.tsx', '**/*.config.*'
 // A scene draws, it decides nothing (ADR 0004): positions, angles and colours have no better name than their value.
 const SCENE_FILES = ['**/scene/**'];
 
+const GAMEBOY_3D_FILES = ['src/portfolios/gameboy/**', 'src/app/(gameboy-3d)/**'];
+const GAMEBOY_2D_CODE = '^@/(app|components|constants|hooks)(/|$)';
+const IMPORT_LEAVING_THE_FOLDER = '^(\\./)?\\.\\./\\.\\.(/|$)';
+
 // Inline callbacks are left out: a library dictates their signature (`onOpenChange(open: boolean)`).
 const NAMED_FUNCTION =
   ':matches(FunctionDeclaration, MethodDefinition > FunctionExpression, Property[method=true] > FunctionExpression, ' +
@@ -172,6 +176,26 @@ const config = [
   {
     files: SCENE_FILES,
     rules: { '@typescript-eslint/no-magic-numbers': 'off' },
+  },
+  {
+    files: GAMEBOY_3D_FILES,
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            {
+              regex: GAMEBOY_2D_CODE,
+              message: 'The 3D GameBoy takes nothing from the 2D one, which will be deleted (ADR 0001).',
+            },
+            {
+              regex: IMPORT_LEAVING_THE_FOLDER,
+              message: 'Import it from @/, so that the boundary between portfolios can be checked.',
+            },
+          ],
+        },
+      ],
+    },
   },
 
   // Config files use require() for plugin loading — allowed
