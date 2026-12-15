@@ -1,49 +1,48 @@
 {
-  "since": "Depuis {month}",
   "entries": {
     "summit": {
-      "title": "Libre",
-      "text": "Disponible pour une nouvelle mission à partir du {date}. Pour en parler, la radio est au camp, juste en dessous."
+      "title": "Disponible",
+      "text": "Je cherche une mission freelance à temps plein à partir du {date}, en télétravail ou à Lyon, côté front ou fullstack. Pour en parler, redescends au camp : la radio sert à m'écrire."
     },
     "tent": {
-      "title": "Moi",
-      "text": "Passionné de technologie et naturellement curieux, je suis constamment à la recherche de nouveaux défis. Ma créativité, mon adaptabilité et mes diverses expériences enrichissent chaque projet auquel je contribue."
+      "title": "Qui je suis",
+      "text": "Je suis développeur freelance, surtout en React, Next.js et TypeScript. Avant de coder, je vendais des surgelés en porte à porte. J'en ai gardé un réflexe : poser des questions avant de proposer une solution. À côté, il y a les sneakers, et le coréen que j'apprends doucement."
     },
     "radio": {
       "title": "Contact",
-      "text": "Une mission à proposer, une question ? Mon adresse est juste au-dessus."
+      "text": "Une mission, une question, un avis sur le site ? Écris-moi, l'adresse est juste au-dessus."
     },
     "talk": {
-      "title": "Speaker, Lyon Craft 2026",
-      "text": "Premier talk public, donné le 12 mai 2026 à Lyon Craft, la conférence software craftsmanship organisée par la communauté des Software Crafters Lyon. Un retour d'expérience de 45 minutes, « Développeur par obstination : ou comment les galères valent mieux que les filières », sur ma reconversion : de la vente de surgelés en porte à porte à du code en production, en passant par deux refus à la piscine 42, une école quittée et six mois sans mission. La thèse : ce qui forge un développeur, ce n'est pas la formation qu'il a suivie mais la culture qu'il se construit en chemin."
+      "title": "Speaker à Lyon Craft",
+      "text": "Mon premier talk : « Développeur par obstination, ou comment les galères valent mieux que les filières ». En 45 minutes, je raconte mon passage du porte à porte au code en production, avec deux refus à l'école 42, une école quittée et six mois sans mission. J'en retiens que la culture qu'on se construit en route compte plus que la formation qu'on a suivie."
     },
     "e-commerce": {
       "title": "Mission e-commerce",
-      "text": "Maintenance et développement d'un site e-commerce, avec une équipe de développeurs. On part d'une base legacy (React, JavaScript, Node.js, Express, MongoDB) pour migrer vers un nouveau CMS et vers Next.js, et le serveur passe de JavaScript à TypeScript."
+      "text": "Une mission freelance dans une équipe de développeurs. On reconstruisait un site e-commerce pendant qu'il tournait, et de l'extérieur presque rien ne devait changer. La suite est dans la cartouche."
     },
     "spash": {
-      "title": "Développeur, Spash",
-      "text": "Mission de 6 mois : développement d'un outil de debugging pour visualiser les données renvoyées par une IA qui analyse des matchs de padel. Features développées selon les besoins de l'équipe. Technologies : Next.js, TailwindCSS, Zustand, Docker."
+      "title": "Développeur chez Spash",
+      "text": "Spash filme des matchs de padel et les fait analyser par une IA. J'ai codé l'outil de debug de l'équipe : il affiche sur la vidéo ce que l'IA a repéré, comme la balle ou les joueurs. Dès la première semaine, il a aidé à mettre en lumière des bugs dans l'IA que mes collègues codaient."
     },
     "le-wagon": {
-      "title": "Formation, Le Wagon",
-      "text": "Le bootcamp web du Wagon est une formation immersive en développement web, axée sur la création et le déploiement d'applications web modernes, dans un cadre intensif et collaboratif."
+      "title": "Le Wagon",
+      "text": "Un bootcamp web intensif. J'y suis arrivé après six mois à apprendre seul TypeScript, React et Next.js. J'y ai gagné Ruby on Rails, un cadre, et un projet de fin dont je suis fier : Drum'n Learn."
     },
     "ada": {
       "title": "Ada Tech School",
-      "text": "Formation en développement fullstack, avec une approche pédagogique axée sur les projets et la pratique."
+      "text": "J'y ai appris les bases du web et fait mes premiers projets en équipe. C'est aussi à cette période que j'ai découvert les conférences, les coding dojos et les meetups entre devs. L'école ne me correspondait pas, je suis parti avant la fin et j'ai continué seul."
     },
     "second-piscine": {
-      "title": "École 42, piscine 2",
-      "text": "Résolution de problèmes algorithmiques en C et travail en équipe, durant 4 semaines intensives."
+      "title": "École 42, deuxième essai",
+      "text": "J'y suis retourné un an après. J'avais appris le C seul entre-temps, j'étais plus rapide et plus structuré. Refusé encore, toujours sans explication. J'ai décidé de continuer à coder quand même."
     },
     "first-piscine": {
-      "title": "École 42, piscine 1",
-      "text": "Résolution de problèmes algorithmiques en C et travail en équipe, durant 4 semaines intensives."
+      "title": "École 42, premier essai",
+      "text": "Quatre semaines intensives de C pour entrer à l'école. C'est là que j'ai découvert le code, et j'ai accroché tout de suite. À la fin, refusé, sans explication. Je suis retourné vendre, en apprenant le C à côté."
     },
     "maximo": {
-      "title": "Commercial, Maximo",
-      "text": "Gestion d'un portefeuille client et prospection, pour de la vente de produits surgelés et d'épicerie à domicile."
+      "title": "Commercial chez Maximo",
+      "text": "Je vendais des surgelés en porte à porte. J'y ai appris à vendre : sonner chez des inconnus, encaisser les refus, poser les bonnes questions et cerner le besoin avant de parler du produit."
     }
   },
   "menu": {
@@ -62,6 +61,13 @@
     "kicksfolio": "KicksFolio",
     "drumn-learn": "Drum'n Learn",
     "enigma": "Enigma"
+  },
+  "cartridges": {
+    "e-commerce": "Un site e-commerce en ligne, avec un vieux code React et Express à remplacer sans tout arrêter. En équipe, on le faisait passer petit à petit à Next.js, TypeScript et un nouveau CMS. De l'extérieur, presque rien ne devait changer : mêmes pages, même parcours d'achat. Un composant refait proprement servait ensuite sur tout le site. J'ai travaillé sur la recherche, le panier, la commande et l'interface d'administration. On a aussi écrit des tests sur ce qui compte pour le client : un code promo valide doit baisser le total du bon montant.",
+    "kasten": "Une app qui range mes notes Obsidian comme un vieux fichier de bibliothèque, avec des fiches, des tiroirs et un tableau de liège pour les liens entre les notes. On peut aussi interroger l'archiviste : il cherche dans les notes et répond en citant ses sources. Je l'ai faite pour moi, puis publiée en open source sur npm. Elle accepte des plugins : chacun peut écrire le sien et le proposer dans le catalogue, où je relis chaque version. J'ai écrit les deux premiers, un suivi de candidatures et un emploi du temps.",
+    "kicksfolio": "Une app mobile pour gérer sa collection de sneakers. Je cherchais un outil simple pour la mienne, alors je l'ai codé. On scanne le code-barres de la boîte pour ajouter une paire, et l'app estime sa valeur. On peut suivre d'autres passionnés, et partager sa collection avec un simple lien, même à quelqu'un qui n'a pas de compte. Je l'ai menée seul jusqu'à l'App Store, avec plus de cent téléchargements le premier week-end.",
+    "drumn-learn": "Une boîte à rythmes en ligne, pour apprendre des rythmes par style de musique et partager les siens. C'est notre projet de fin au Wagon, fait à quatre en deux semaines. Avec une camarade, j'ai codé la boîte à rythmes elle-même. À quatre jours de la fin, on est passés du mobile à l'ordinateur.",
+    "enigma": "Un jeu d'aventure sur Pico-8, une console rétro qui n'existe qu'en logiciel. On l'a écrit à trois, en Lua, à Ada Tech School. Des gobelins rouges ont enlevé un papi, et plein d'épreuves nous attendent pour le sauver : un labyrinthe dans la brume, de la lave et une île dans le ciel."
   },
   "signs": {
     "camp": "Le camp",

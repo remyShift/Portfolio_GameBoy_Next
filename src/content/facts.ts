@@ -4,7 +4,7 @@ type Month = `${number}-${number}`;
 export interface Period {
   from: Month;
   /** The same month when there is none. */
-  until?: Month | 'now';
+  until?: Month;
 }
 
 /** The only place where this date is written. */
@@ -14,7 +14,7 @@ export const TALK_VIDEO_URL = 'https://youtu.be/ByUHoqpBp6Q';
 
 export const CAREER = {
   talk: { from: '2026-05' },
-  'e-commerce': { from: '2025-10', until: 'now' },
+  'e-commerce': { from: '2025-09', until: '2026-12' },
   spash: { from: '2025-01', until: '2025-06' },
   'le-wagon': { from: '2024-10', until: '2024-12' },
   ada: { from: '2023-10', until: '2024-02' },
@@ -23,7 +23,7 @@ export const CAREER = {
   maximo: { from: '2020-09' },
 } satisfies Record<string, Period>;
 
-type Stack = 'css' | 'html' | 'js' | 'lua' | 'next' | 'rails' | 'react' | 'sql' | 'tailwindcss' | 'ts';
+type Stack = 'css' | 'html' | 'js' | 'lua' | 'next' | 'rails' | 'react' | 'react-native' | 'sql' | 'supabase' | 'ts';
 
 export type ProjectId = 'e-commerce' | 'kasten' | 'kicksfolio' | 'drumn-learn' | 'enigma';
 
@@ -43,7 +43,7 @@ export const PROJECTS: Record<ProjectId, ProjectFacts> = {
     image: '/assets/img/projects/kasten.webp',
   },
   // Why: KicksFolio has no link, its domain no longer exists and its repository is private.
-  kicksfolio: { stacks: ['rails', 'react', 'tailwindcss'], image: '/assets/img/projects/kicksfolio.png' },
+  kicksfolio: { stacks: ['react-native', 'supabase'], image: '/assets/img/projects/kicksfolio.png' },
   'drumn-learn': {
     stacks: ['html', 'css', 'js', 'rails', 'sql'],
     link: 'https://github.com/remyShift/LW-Drum-n-Learn',

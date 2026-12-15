@@ -1,49 +1,48 @@
 {
-  "since": "Since {month}",
   "entries": {
     "summit": {
       "title": "Available",
-      "text": "Open to a new mission from {date}. To talk about it, the radio is at the camp, just below."
+      "text": "I'm looking for full-time freelance work from {date}, remote or in Lyon, France. Front end or full stack. To reach me, use the radio at the camp."
     },
     "tent": {
-      "title": "About me",
-      "text": "Passionate about technology and naturally curious, I constantly seek new challenges. My creativity, adaptability, and diverse experiences enrich every project I contribute to."
+      "title": "Who I am",
+      "text": "I'm a freelance developer, mostly React, Next.js and TypeScript. Before that, I sold frozen food door to door. It left me with a habit: I ask questions before I offer a solution. The rest of the time, it's sneakers, and Korean, which I'm slowly learning."
     },
     "radio": {
       "title": "Contact",
-      "text": "A mission to offer, a question? My address is just above."
+      "text": "Some work, a question, a thought about this site? Write to me, the address is just above."
     },
     "talk": {
-      "title": "Speaker, Lyon Craft 2026",
-      "text": "First public talk, given on May 12th 2026 at Lyon Craft, the software craftsmanship conference run by the Software Crafters Lyon community. A 45-minute experience report, \"Développeur par obstination\", on my career switch: from selling frozen food door to door to shipping production code, through two rejections at 42's piscine, a school I walked away from and six months without a mission. The point: what shapes a developer is not the training they followed but the culture they build along the way."
+      "title": "Speaker at Lyon Craft",
+      "text": "My first talk, in French: \"Développeur par obstination\", or how I became a developer by sheer stubbornness. In 45 minutes, I go from selling door to door to shipping code to production, by way of two rejections from 42, a school I left and six months without work. What I took from it: the culture you build along the way matters more than the training you had."
     },
     "e-commerce": {
-      "title": "E-commerce mission",
-      "text": "Maintaining and developing an e-commerce site with a team of developers. From a legacy code base (React, JavaScript, Node.js, Express, MongoDB), we migrate to a new CMS and to Next.js, and the server moves from JavaScript to TypeScript."
+      "title": "E-commerce platform",
+      "text": "Freelance work in a team of developers. We were rebuilding an online store while it stayed open, and from the outside almost nothing was meant to change. The rest is on the cartridge."
     },
     "spash": {
-      "title": "Developer, Spash",
-      "text": "6-month mission: building a debugging tool to visualize the data returned by an AI that analyzes padel matches. Features developed according to the team's needs. Stack: Next.js, TailwindCSS, Zustand, Docker."
+      "title": "Developer at Spash",
+      "text": "Spash films padel matches and has an AI analyze them. I built the team's debugging tool: it draws what the AI spotted over the video, like the ball or the players. From the first week, it helped bring to light bugs in the AI my colleagues were building."
     },
     "le-wagon": {
-      "title": "Training, Le Wagon",
-      "text": "The Le Wagon web bootcamp is an immersive web development training, focused on building and deploying modern web apps in an intensive, collaborative setting."
+      "title": "Le Wagon",
+      "text": "An intensive web bootcamp. I came in after six months of teaching myself TypeScript, React and Next.js. I came out with Ruby on Rails, some structure, and a final project I'm proud of: Drum'n Learn."
     },
     "ada": {
       "title": "Ada Tech School",
-      "text": "Fullstack development training with a project-based, hands-on teaching approach."
+      "text": "Where I learned the basics of the web and built my first projects in a team. It's also when I discovered conferences, coding dojos and developer meetups. The school wasn't right for me, so I left before the end and carried on alone."
     },
     "second-piscine": {
-      "title": "42 School, piscine 2",
-      "text": "Algorithm problem solving in C and team work over 4 intensive weeks."
+      "title": "School 42, second try",
+      "text": "I went back a year later. I had taught myself C in the meantime, and I was faster and more organized. Rejected again, still with no explanation. I decided to keep coding anyway."
     },
     "first-piscine": {
-      "title": "42 School, piscine 1",
-      "text": "Algorithm problem solving in C and team work over 4 intensive weeks."
+      "title": "School 42, first try",
+      "text": "Four intensive weeks of C to get into the school. That's where I discovered code, and it clicked right away. At the end, rejected, with no explanation. I went back to sales and kept learning C on the side."
     },
     "maximo": {
-      "title": "Sales rep, Maximo",
-      "text": "Managing a client portfolio and door-to-door prospecting, for sales of frozen foods and groceries."
+      "title": "Sales rep at Maximo",
+      "text": "I sold frozen food door to door. That's where I learned to sell: ring a stranger's bell, take a no, ask the right questions, and understand what people need before I talk about the product."
     }
   },
   "menu": {
@@ -57,11 +56,18 @@
   },
   "projects": {
     "title": "Projects",
-    "e-commerce": "E-commerce mission",
+    "e-commerce": "E-commerce platform",
     "kasten": "Kasten",
     "kicksfolio": "KicksFolio",
     "drumn-learn": "Drum'n Learn",
     "enigma": "Enigma"
+  },
+  "cartridges": {
+    "e-commerce": "A live online store, with old React and Express code to replace without stopping everything. As a team, we were moving it bit by bit to Next.js, TypeScript and a new CMS. From the outside, almost nothing was meant to change: same pages, same path to checkout. A component rebuilt properly once could then be used across the site. I worked on search, the cart, checkout and the admin interface. We also wrote tests for what matters to the customer: a valid promo code has to take the right amount off the total.",
+    "kasten": "An app that files my Obsidian notes like an old library card catalogue, with index cards, drawers and a corkboard for the links between notes. You can also ask the archivist: it searches the notes and answers with its sources. I built it for myself, then released it as open source on npm. It takes plugins: anyone can write one and submit it to the catalogue, where I read through every version. I wrote the first two, a job application tracker and a timetable.",
+    "kicksfolio": "A mobile app to keep track of a sneaker collection. I wanted something simple for mine, so I built it. Scan the barcode on the box to add a pair, and the app estimates what it's worth. You can follow other collectors, and share your collection with a simple link, even with someone who has no account. I took it to the App Store on my own, and it passed a hundred downloads on its first weekend.",
+    "drumn-learn": "An online drum machine to learn rhythms by style of music and share your own. It was our final project at Le Wagon, built by four of us in two weeks. With a teammate, I coded the drum machine itself. Four days before the end, we moved the whole app from mobile to desktop.",
+    "enigma": "An adventure game on Pico-8, a retro console that only exists as software. Three of us wrote it in Lua at Ada Tech School. Red goblins have kidnapped a grandpa, and getting him back takes some work: a maze in the fog, lava and an island in the sky."
   },
   "signs": {
     "camp": "The camp",

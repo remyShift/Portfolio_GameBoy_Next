@@ -23,16 +23,30 @@ describe.each(routing.locales)('the copy of the mountain in %s', (locale) => {
     for (const line of [title, subtitle, ...pages.flat()]) expect(line.length).toBeLessThanOrEqual(LINE_LENGTH);
   });
 
+  it.each(SHOWN_PROJECTS)('tells the project %s on pages that fit on the screen', (project) => {
+    const lines = copy.cartridges[project].flat();
+
+    expect(lines.join('')).toBeTruthy();
+    for (const line of lines) expect(line.length).toBeLessThanOrEqual(LINE_LENGTH);
+  });
+
+  it('never turns a page for a single word', () => {
+    const texts = [...Object.values(copy.entries).map(({ pages }) => pages), ...Object.values(copy.cartridges)];
+    const lastPages = texts.map((pages) => pages.at(-1)?.join(' '));
+
+    expect(lastPages.filter((page) => !page?.includes(' '))).toEqual([]);
+  });
+
   it('has every sign, menu and project', () => {
     const words = [copy.signs, copy.menu, copy.projects].flatMap((group) => Object.values(group));
 
     expect(words.every(Boolean)).toBe(true);
-    expect(JSON.stringify(copy)).not.toMatch(/\{(date|month)\}/);
+    expect(JSON.stringify(copy)).not.toContain('{date}');
   });
 
   it('names the five projects, the mission without its client', () => {
     expect(SHOWN_PROJECTS.map((project) => copy.projects[project])).toEqual([
-      expect.stringMatching(/^(Mission e-commerce|E-commerce mission)$/),
+      expect.stringMatching(/^(Mission e-commerce|E-commerce platform)$/),
       'Kasten',
       'KicksFolio',
       "Drum'n Learn",
@@ -52,11 +66,10 @@ describe('the dates of the mountain', () => {
     expect(mountainCopyIn('en', '2031-03-01').entries.summit.subtitle).toBe('March 1, 2031');
   });
 
-  it('tells a step of one month, of several, and one that goes on', () => {
+  it('tells a step of one month, and one of several', () => {
     expect(COPIES.fr.entries.talk.subtitle).toBe('05 / 2026');
     expect(COPIES.fr.entries.spash.subtitle).toBe('01 / 2025 - 06 / 2025');
-    expect(COPIES.fr.entries['e-commerce'].subtitle).toBe('Depuis 10 / 2025');
-    expect(COPIES.en.entries['e-commerce'].subtitle).toBe('Since 10 / 2025');
+    expect(COPIES.en.entries['e-commerce'].subtitle).toBe('09 / 2025 - 12 / 2026');
   });
 
   it('marks each step with the year it started', () => {
