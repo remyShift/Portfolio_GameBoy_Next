@@ -74,7 +74,7 @@ export async function POST(request: Request) {
     });
 
     if (error) {
-      console.error('Resend error:', error);
+      console.error('Resend error:', error, { email, message });
       return Response.json({ error: 'Email sending failed' }, { status: 502 });
     }
 

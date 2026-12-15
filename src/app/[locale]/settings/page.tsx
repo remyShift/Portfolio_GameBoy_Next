@@ -12,7 +12,7 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
   return {
     title: t('settings.title'),
     description: t('settings.description'),
-    alternates: { canonical: pageUrl('/settings', locale) },
+    alternates: { canonical: pageUrl('/about', locale) },
   };
 }
 
