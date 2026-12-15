@@ -52,6 +52,7 @@ ESLint enforces most of it, over a baseline that only shrinks (ADR 0005):
 
 - New code passes every rule. When a rule gets in the way, say so and leave the call to Rémy: never loosen `eslint.config.mjs` or add to `eslint-suppressions.json`. An `eslint-disable` carries `-- reason`.
 - After fixing a frozen violation, run `pnpm exec eslint . --prune-suppressions`.
+- Hooks catch it early. Husky lints and formats what is staged, and reinstalls when a pull changes the lockfile. In a Claude session, `.claude/hooks/` lints each edited file, refuses any change to the rules or their baseline other than a prune, and refuses a pull request that does not fill the template.
 - The rules serve the intent, not the reverse: a function cut in two only to stay under 40 lines, or a constant named after its value, misses the point.
 
 Also:

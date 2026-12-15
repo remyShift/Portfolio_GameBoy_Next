@@ -17,6 +17,6 @@ export default defineConfig({
     server: { deps: { inline: ['next-intl'] } },
     // Why: .claude/worktrees/ holds checkouts of other branches inside the repo.
     // Git ignores it, vitest does not, so their tests would run against this tree.
-    exclude: [...configDefaults.exclude, '**/.claude/**'],
+    exclude: [...configDefaults.exclude, '**/.claude/worktrees/**'],
   },
 });

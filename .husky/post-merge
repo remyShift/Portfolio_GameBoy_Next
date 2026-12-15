@@ -1,0 +1,6 @@
+# A pull that changes the lockfile installs the dependencies again: otherwise a package added on main
+# is missing locally, while CI, which installs on every run, passes.
+if git diff --name-only ORIG_HEAD HEAD | grep -qx 'pnpm-lock.yaml'; then
+  echo 'post-merge: pnpm-lock.yaml changed, running pnpm install'
+  pnpm install --frozen-lockfile
+fi
