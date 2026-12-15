@@ -41,7 +41,7 @@ export function floatingIn({ camera, width, height, distance }: View, { home, ti
   const pixel = (2 * Math.tan(MathUtils.degToRad(camera.fov / 2)) * depth) / height;
   // Its middle is a little lower than its origin, which leaves out the part that goes into the console.
   const y = home.y - home.width * 0.037 + Math.sin(time * 1.3 + swing * 2.1) * home.width * 0.035;
-  const sway = new Euler(Math.sin(time * 0.9 + swing) * 0.14 - 0.2, Math.sin(time * 0.7 + swing * 1.7) * 0.55, 0);
+  const sway = new Euler(Math.sin(time * 0.9 + swing) * 0.1 - 0.12, Math.sin(time * 0.7 + swing * 1.7) * 0.55, 0);
 
   return {
     position: new Vector3((home.x - width / 2) * pixel, (height / 2 - y) * pixel, -depth)

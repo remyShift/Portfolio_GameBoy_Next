@@ -14,6 +14,9 @@ interface View {
 
 /** How tall a cartridge is for its width. */
 export const CARTRIDGE_RATIO = 0.75;
+// With the room it needs to sway: cut by the edge of the scene, it would show under the clock of an iPhone.
+const FLOATING_RATIO = 0.94;
+const GAP = 3;
 
 /** Around the console, clear of its buttons: above and below it in a tall view, on both sides in a wide one. */
 export function homesIn(view: View): Record<ShownProject, Home> {
@@ -28,10 +31,12 @@ type Homes = readonly [Home, Home, Home, Home, Home];
 function aboveAndBelow({ width, height }: View): Homes {
   const consoleWidth = Math.min(width * 0.875, height * 0.575);
   const spare = Math.max((height - consoleWidth * 1.75) / 2, 0);
-  const room = (spare + consoleWidth * 0.09) / 0.82;
-  const size = Math.max(Math.min(room, width * 0.27), consoleWidth * 0.19);
-  const edge = Math.max((size * CARTRIDGE_RATIO) / 2 + 5, spare / 2);
-  const stagger = Math.min(spare * 0.1, 12);
+  const stagger = Math.min(Math.max(spare - 60, 0) * 0.2, 12);
+  const size = Math.max(
+    Math.min((spare + consoleWidth * 0.105 - 2 * (stagger + GAP)) / FLOATING_RATIO, width * 0.27),
+    consoleWidth * 0.19,
+  );
+  const edge = Math.max((size * FLOATING_RATIO) / 2 + stagger + GAP, spare / 2);
   const reach = (width - size) / 2 - 8;
   const homeAt = (side: number, y: number): Home => ({ x: width / 2 + side * reach, y, width: size });
 
