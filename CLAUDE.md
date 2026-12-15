@@ -74,7 +74,7 @@ Also:
 
 ## Git
 
-- Conventional Commits, description in French, imperative, under 70 characters.
+- Conventional Commits, in English like branch names and pull requests, imperative, under 70 characters.
 - Branches are named `<type>/<slug>`. One pull request per plan step.
 - No `Co-Authored-By` and no AI attribution, in commits or pull requests.
 - Claude commits, pushes, opens pull requests and merges them without asking. It asks Rémy about the product, the content, the repository settings and the secrets.
