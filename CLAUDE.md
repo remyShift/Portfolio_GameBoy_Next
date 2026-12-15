@@ -7,7 +7,7 @@ Rémy's personal portfolio, live on `remy-shift.dev` (Vercel). Today it is one s
 ## Stack
 
 - Next.js 16 (App Router, Turbopack), React 19, TypeScript 6 in strict mode
-- Tailwind 4, still configured through `tailwind.config.ts` (`@config` in `src/app/globals.css`)
+- Tailwind 4, still configured through `tailwind.config.ts` (`@config` in `src/app/(gameboy-2d)/globals.css`)
 - next-intl 4: `en` by default without a prefix, `fr` under `/fr`. Next 16 calls the middleware a proxy: `src/proxy.ts`
 - Zod 4, React Hook Form, Resend for the contact form, framer-motion, Sonner
 - Vitest with Testing Library, ESLint 10 (flat config), Prettier
@@ -17,17 +17,19 @@ Versions here are majors: `package.json` is the reference. This Next.js may diff
 
 ## Architecture
 
-- `src/app/[locale]/`: routes, thin. `src/app/api/contact/send/`: the only API route.
-- `src/components/gameboy/`: the console itself. `src/components/PageParts/`: what its screen (`Top`) and its lower half (`Bottom`) show for each page.
+- `src/app/(gameboy-2d)/` and `src/app/(gameboy-3d)/`: routes, thin. Each group has its own root layout, CSS and fonts (ADR 0001). `src/app/api/contact/send/`: the only API route.
+- `src/app/global-not-found.tsx` and `src/app/global-error.tsx`: what answers when no root layout does.
+- `src/portfolios/gameboy/`: the 3D GameBoy, on a hidden address (`/gameboy-3d`). It imports nothing from the 2D one.
+- `src/scene/`: what every 3D scene shares, the canvas and the loading of a model, with React Three Fiber (ADR 0006).
+- `src/components/gameboy/`: the 2D console itself. `src/components/PageParts/`: what its screen (`Top`) and its lower half (`Bottom`) show for each page.
 - `src/content/*.json`: projects and timeline, with both languages side by side. `messages/*.json`: every other string.
 - `src/lib/`: the domain and the audio, without React. Storage goes through `browserStorage.ts`: a browser can refuse it, and the site must still work. `src/hooks/`, `src/schemas/`, `src/types/`: what their names say.
 
 Where it is going, decided but not built yet:
 
-- One repository, one sealed folder per portfolio. The GameBoy drawn in CSS is not refactored: a 3D one is built next to it, then replaces it (ADR 0001).
+- The GameBoy drawn in CSS is not refactored: the 3D one is built next to it, then replaces it (ADR 0001).
 - Each portfolio chooses its pages and answers at least on the home page, where a cookie picks it. `/projects`, `/about` and `/contact` belong to the simple version (ADR 0002).
 - Facts are shared, copy belongs to each portfolio (ADR 0003).
-- 3D scenes are built with React Three Fiber (ADR 0006).
 
 A new architectural decision gets its own ADR, next number, same shape as the others: the decision as title, a paragraph, `## Considered Options`, then `## Consequences` when there are some.
 

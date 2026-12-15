@@ -9,11 +9,13 @@ const withNextIntl = createNextIntlPlugin('./src/i18n/request.ts');
 const isDev = process.env.NODE_ENV !== 'production';
 const devOnlyScriptSources = isDev ? "'unsafe-eval' " : '';
 
+// Why: connect-src allows blob: because three.js reads the images packed inside a model through it.
+// A blob: address only ever points to something the page itself made.
 const cspDirectives = [
   "default-src 'self'",
   "img-src 'self' data: blob:",
   `script-src 'self' 'unsafe-inline' ${devOnlyScriptSources}https://vercel.live https://*.vercel-scripts.com`,
-  "connect-src 'self' https://vercel.live https://*.vercel-insights.com https://*.vercel-scripts.com",
+  "connect-src 'self' blob: https://vercel.live https://*.vercel-insights.com https://*.vercel-scripts.com",
   "font-src 'self' data:",
   "style-src 'self' 'unsafe-inline'",
   "frame-ancestors 'none'",

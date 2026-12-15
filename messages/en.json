@@ -64,6 +64,11 @@
     "greeting": "Hi Rémy,",
     "intro": "You received a message from your Portfolio from {firstName} {lastName} ({email}):"
   },
+  "gameboy3d": {
+    "title": "remyShift in 3D",
+    "description": "The 3D GameBoy of Rémy Cassagne's portfolio, under construction.",
+    "unavailable": "The 3D GameBoy cannot be shown in this browser."
+  },
   "error": {
     "title": "Oops, an error",
     "description": "Something broke. Try again or go back to home.",

@@ -1,0 +1,9 @@
+@import 'tailwindcss' source(none);
+
+@source '.';
+@source '../../scene';
+@source '../../app/(gameboy-3d)';
+
+@theme inline {
+  --font-pixel: var(--font-press-start), monospace;
+}
