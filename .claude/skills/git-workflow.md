@@ -9,7 +9,7 @@
 Strict **Conventional Commits**:
 
 ```
-<type>: <short description in english, imperative>
+<type>: <short description in French, imperative>
 
 <optional body — why, not what>
 ```
@@ -26,7 +26,7 @@ Strict **Conventional Commits**:
 
 ### Description
 
-- Present imperative, in **English**: `feat: add the rate-limit on the contact API`
+- Present imperative, in **French**: `feat: limiter les envois sur l'API de contact`
 - No trailing period
 - Under 70 characters
 
@@ -39,11 +39,11 @@ Strict **Conventional Commits**:
 ### Example
 
 ```
-fix: breadcrumb displays 404 on nested routes
+fix: afficher le bon fil d'ariane sur les routes imbriquées
 
-isKnown compares the segment alone (/fun-stats) instead of the full href
-(/projects/fun-stats) to VALID_PATHS, so any route with 2+ levels
-falls to 404. Check on href + regression test.
+isKnown comparait le segment seul (/fun-stats) à VALID_PATHS au lieu du
+chemin complet (/projects/fun-stats) : toute route à deux niveaux ou plus
+tombait en 404. Comparaison sur le chemin et test de non-régression.
 ```
 
 ## Branches
@@ -61,8 +61,8 @@ test/vitest-setup
 ## PRs
 
 - **One PR = one coherent plan step.** No mixing 5 workstreams.
-- Title = commit format (a human must be able to skim it, in English).
-- Description in 3 blocks: `## Summary` (bullet points), `## Test plan` (checklist), optional `## Follow-up` (what is not in this PR but comes next).
+- Title = commit format (a human must be able to skim it, in French).
+- Description follows `.github/PULL_REQUEST_TEMPLATE.md`, every section filled except the optional one.
 - **Stack when the previous PR is not merged**, branch from `main` otherwise. Check with `gh pr list --json number,state,mergedAt`.
 - After the previous PR merges, retarget the base: `gh pr edit <n> --base main`.
 
@@ -72,7 +72,7 @@ One commit = one coherent, buildable, testable change.
 
 - No "WIP", "fix typo previous commit" — squash or amend before push.
 - No giant commit mixing refactor + feat — split them.
-- Every commit passes `npm run build` + `npm test`. A broken commit mid-branch makes bisect painful.
+- Every commit passes `pnpm build` and `pnpm test`. A broken commit mid-branch makes bisect painful.
 
 ## Risky actions = confirmation required
 
@@ -87,9 +87,4 @@ For rebases onto main on a pushed branch, use `git push --force-with-lease` only
 
 ## Pre-commit hooks
 
-This project has no pre-commit hook today. To consider in a future chore (husky + lint-staged):
-
-- `npm run lint` on staged files
-- `npm test` on impacted tests (vitest --related)
-
-Until then: manual verification before `git push`.
+This project has no pre-commit hook yet. Until it does, run the checks listed in `CLAUDE.md` by hand before a commit.

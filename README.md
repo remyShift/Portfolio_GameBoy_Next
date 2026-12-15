@@ -1,88 +1,46 @@
-# GameBoy-Themed Portfolio
+# Portfolio
 
-A personal portfolio website built with a retro GameBoy design. This project is built using **Next.js**, styled with **Tailwind CSS**, and utilizes **TypeScript** for a modern, type-safe development experience. You can see it [here](https://remy-shift.dev).
+My portfolio, drawn as a GameBoy you can open: [remy-shift.dev](https://remy-shift.dev).
 
-## Table of Contents
+Every page has its own music, the site speaks French and English, and the contact form sends a real email.
 
-- [Introduction](#introduction)
-- [Features](#features)
-- [Installation](#installation)
-- [Usage](#usage)
-- [Technologies Used](#technologies-used)
-- [Project Structure](#project-structure)
-- [Customization](#customization)
-- [Contributors](#contributors)
+## Run it
 
-## Introduction
-
-This portfolio showcases my work in a fun and nostalgic GameBoy-style interface. It serves as a demonstration of my skills in web development and design.
-## Features
-
-- **Responsive layout** ensuring compatibility across devices.
-- **Animations** for a global dynamism,
-- **Custom 404 page** for more realism,
-
-
-## Installation
-
-To run the project locally, follow these steps:
-
-1. Clone the repository:
-
-   ```bash
-   git clone https://github.com/remyShift/Portfolio_GameBoy_Next.git
-   ```
-
-2. Navigate to the project directory:
-
-   ```bash
-   cd Portfolio_GameBoy_Next
-   ```
-
-3. Install the dependencies:
-
-   ```bash
-   npm install
-   ```
-
-4. Run the development server:
-
-   ```bash
-   npm run dev
-   ```
-
-5. Open your browser and navigate to `http://localhost:3000` to view the portfolio.
-
-## Usage
-
-Once the development server is running, you can view and interact with the portfolio. To customize the content, you can edit the components inside the `pages` and `components` directories.
-
-## Technologies Used
-
-- **Next.js**: Framework for server-rendered React applications.
-- **Tailwind CSS**: Utility-first CSS framework for custom designs.
-- **TypeScript**: Superset of JavaScript providing type safety.
-  
-## Project Structure
+You need Node 22 and [pnpm](https://pnpm.io/installation).
 
 ```bash
-Portfolio_GameBoy_Next/
-├── src/
-│   ├── app/
-│      ├── pages/     # Page components for the portfolio
-│   ├── components/   # Reusable UI components
-├── public/           # Static assets like images and icons
-├── tsconfig.json     # TypeScript configuration
-├── next.config.js    # Next.js configuration
-└── package.json      # Project dependencies and scripts
-
+git clone https://github.com/remyShift/Portfolio_GameBoy_Next.git
+cd Portfolio_GameBoy_Next
+pnpm install
+pnpm dev
 ```
 
-## Customization
+The site is on [localhost:3000](http://localhost:3000) in English, and on [localhost:3000/fr](http://localhost:3000/fr) in French.
 
-You can easily change the content, color schemes, and assets to fit your personal preferences. To update the GameBoy color palette or layout, modify the Tailwind configuration in the `tailwind.config.js` file.
+Everything works without configuration except sending a message. For that, copy `.env.example` to `.env.local` and fill in a [Resend](https://resend.com) key and two addresses.
 
-## Contributors
+## Check it
 
-- [remyShift](https://github.com/remyShift) - Creator and developer
+```bash
+pnpm lint
+pnpm exec tsc --noEmit
+pnpm test
+pnpm build
+```
 
+## Find your way
+
+| Folder | What is in it |
+|---|---|
+| `src/app/` | Routes, one per page, and the contact API |
+| `src/components/gameboy/` | The console: screen, hinge, buttons |
+| `src/components/PageParts/` | What the console shows on each page |
+| `src/content/` | Projects and timeline, in both languages |
+| `messages/` | Every other text, in both languages |
+| `docs/adr/` | The decisions behind the code, and why |
+
+To change the projects or the timeline, edit the JSON files in `src/content/`. A test fails if one language is missing.
+
+## Built with
+
+Next.js, React, TypeScript, Tailwind CSS, next-intl, framer-motion and Resend. Music credits are in [`public/music/CREDITS.md`](public/music/CREDITS.md).

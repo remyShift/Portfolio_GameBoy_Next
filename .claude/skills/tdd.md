@@ -12,16 +12,19 @@ Reference: Kent Beck, *Test-Driven Development by Example*.
 
 One commit per cycle is ideal; at minimum Red + Green together, then Refactor separately.
 
+**TDD is not "write the tests first".** It is a way to design: one small test, the least code that passes, then a refactoring that uses what was just learned. Writing every test up front and coding until they pass is the thing to avoid: the design is decided before anything was learned, and the refactoring never happens. If a cycle takes more than a few minutes, the step was too big.
+
 ## What this means concretely on this project
 
-### Before writing a function / hook / API route
+TDD is mandatory on the **domain**: everything the site decides, whatever it looks like (ADR 0004).
 
-1. Create `xxx.test.ts` next to the target file
-2. Write a first test describing the minimal behavior
-3. Run `npm run test:watch` — verify it fails
-4. Write the simplest implementation that makes it pass
-5. Add a second test for an edge case
-6. Iterate
+### Building a piece of domain
+
+1. List the behaviors you expect, in a few words each. The list is a guide, it changes along the way.
+2. Pick the simplest one, write its test next to the file (`xxx.test.ts`), see it fail with `pnpm test:watch`
+3. Write the least code that makes it pass, even if it looks naive
+4. Refactor, code and tests, while everything is green
+5. Pick the next behavior. Let the tests push the design: a test that is hard to write says the code is badly cut
 
 ### Before a bugfix
 
@@ -33,13 +36,15 @@ Concrete example: PR #14 fixed the breadcrumb falling to 404 on nested routes. T
 
 ## What to test (descending priority)
 
-1. **Pure business logic** (Zod schemas, utility functions, side-effect-free hooks): easy to test, high value.
+1. **The domain**, in plain TypeScript: which portfolio a visitor gets, when the wheel turns, the content in both languages, what each button does on each screen, which floor comes next.
 2. **API routes** (validation, rate-limit, honeypot, error handling): critical product path.
 3. **Custom hooks** with side-effects (useIsInView, useIsValidPath): via `@testing-library/react` + `renderHook`.
 4. **Critical components** (ContactForm, breadcrumb): user interactions via `@testing-library/user-event`.
 
 ## What NOT to test
 
+- 3D scenes, cameras, shaders, animations: checked by eye. If a scene decides something, move the decision to the domain and test it there.
+- Whole journeys in a browser: no end-to-end suite on this project.
 - Purely presentational components (a `<Divider />` that returns static JSX). One test = zero bugs caught.
 - TypeScript types — the compiler does that.
 - The internal implementation of a hook — test the contract (input/output), not internal state.
@@ -88,8 +93,8 @@ Qualitative indicators:
 ## Dev workflow
 
 ```bash
-npm run test:watch  # dev (Vitest watch mode)
-npm test            # single run (CI)
+pnpm test:watch  # dev (Vitest watch mode)
+pnpm test        # single run (CI)
 ```
 
-Never commit if `npm test` fails. CI will block it anyway.
+Never commit if `pnpm test` fails. CI will block it anyway.

@@ -1,48 +1,82 @@
-# Portfolio GameBoy — Claude Instructions
+@AGENTS.md
 
-Personal portfolio built with Next.js 15 / React 19 / TypeScript / Tailwind 3 / Zod / Resend.
-Deployed on Vercel at `remy-shift.dev`.
+# Portfolio
 
-## Collaboration rules
+Rémy's personal portfolio, live on `remy-shift.dev` (Vercel). Today it is one site drawn as a GameBoy. It is becoming several portfolios with the same projects and a different world each, picked by a wheel. `README.md` covers setup; the decisions and their reasons are in `docs/adr/`: read the ones that govern an area before touching it.
 
-- **No co-author in commits.** Never add `Co-Authored-By: Claude ...` or equivalent. Commits are signed by Rémy alone.
-- **Plan → architecture → implementation.** Never skip steps. For any non-trivial change, align on the approach before touching code.
-- **No tests required** — Rémy's decision (2026-07-13). New features ship without tests; the existing suite must stay green (`pnpm test`).
-- **Commit format**: Conventional Commits (`feat:`, `fix:`, `refactor:`, `chore:`, `test:`, `style:`, `docs:`), description in French, short imperative.
-- **One PR = one plan step.** Stack if the previous PR isn't merged, otherwise branch from main.
+## Stack
 
-## Code standards
+- Next.js 16 (App Router, Turbopack), React 19, TypeScript 6 in strict mode
+- Tailwind 4, still configured through `tailwind.config.ts` (`@config` in `src/app/globals.css`)
+- next-intl 4: `en` by default without a prefix, `fr` under `/fr`. Next 16 calls the middleware a proxy: `src/proxy.ts`
+- Zod 4, React Hook Form, Resend for the contact form, framer-motion, Sonner
+- Vitest with Testing Library, ESLint 10 (flat config)
+- Node 22, fixed by `engines` in `package.json`, which Vercel follows. pnpm only, never npm or yarn
 
-This project follows the Software Craft principles detailed in `.claude/skills/`:
+Versions here are majors: `package.json` is the reference. This Next.js may differ from what you remember, so check its docs before using an API.
 
-- [`clean-code.md`](.claude/skills/clean-code.md) — Clean Code, SOLID, SRP, Law of Demeter, no Primitive Obsession, zero duplication
-- [`naming.md`](.claude/skills/naming.md) — Naming matters: verbs for actions, intent-revealing names, no `Helper`/`Utils`/`Data`/`Manager`
-- [`git-workflow.md`](.claude/skills/git-workflow.md) — Commits, stacked PRs, branches
+## Architecture
 
-These skills are not decorative. A refactor or feature that violates them gets rejected in review.
+- `src/app/[locale]/`: routes, thin. `src/app/api/contact/send/`: the only API route.
+- `src/components/gameboy/`: the console itself. `src/components/PageParts/`: what its screen (`Top`) and its lower half (`Bottom`) show for each page.
+- `src/content/*.json`: projects and timeline, with both languages side by side. `messages/*.json`: every other string.
+- `src/lib/`: logic without React. `src/hooks/`, `src/schemas/`, `src/types/`: what their names say.
 
-## Tech stack
+Where it is going, decided but not built yet:
 
-- Next.js 15 App Router, React 19, TypeScript strict
-- Tailwind 3 (Tailwind 4 migration deferred)
-- Zod for validation (env, API, forms)
-- React Hook Form + `@hookform/resolvers/zod`
-- Resend 6 for email (contact form)
-- Sonner 2 for toasts
-- Vitest + @testing-library/react for tests
-- ESLint 8 (flat-config ESLint 10 migration planned)
+- One repository, one sealed folder per portfolio (ADR 0001).
+- A cookie picks the portfolio, URLs never change (ADR 0002).
+- Facts are shared, copy belongs to each portfolio (ADR 0003).
+
+A new architectural decision gets its own ADR, next number, same shape as the others: the decision as title, a paragraph, `## Considered Options`, then `## Consequences` when there are some.
+
+## Working
+
+- **Plan, then architecture, then code.** Agree on the approach before any change that is not trivial.
+- **TDD is mandatory on the domain** (ADR 0004): red, green, refactor, in short cycles. It is a way to design, not a rule about which file comes first. The method is in `.claude/skills/tdd.md`.
+- The domain is what the site decides: the choice of a portfolio, the content in both languages, the contact rules, the state behind a scene. It is plain TypeScript, without React or three.js. Rendering, 3D and animation are checked by eye: no end-to-end suite, no test on how things look.
+- A bug in the domain starts with a test that reproduces it.
+- Tests run real code. A mock only stands at a boundary the test cannot cross: the network, the clock, Resend. Assert what the user or the caller gets, not how the code got there.
+- **Done means all of these pass**: `pnpm lint`, `pnpm exec tsc --noEmit`, `pnpm test`, `pnpm build`. The build needs no secret.
+- If `pnpm build` crashes inside Turbopack for no clear reason, delete `.next` and try again: a stale cache does that.
+
+## Code
+
+The standards are in `.claude/skills/`, and a change that breaks them is sent back in review:
+
+- [`clean-code.md`](.claude/skills/clean-code.md): one responsibility per unit, no duplication, no dead code
+- [`naming.md`](.claude/skills/naming.md): names that say the intent, no `Helper`, `Utils`, `Data` or `Manager`
+- [`git-workflow.md`](.claude/skills/git-workflow.md): commits, branches, pull requests
+
+Also:
+
+- No `any`, `as unknown` or `@ts-ignore` without a comment that justifies it.
+- No `src/utils/` or `src/helpers/` folder.
+- Comment why, never what. A comment that restates the code is removed.
 
 ## Areas that demand rigor
 
-- **Contact form + API route** (`src/app/contact/api/send/route.tsx`): Zod env validation at boot, in-memory rate limiting, honeypot, never log sensitive data.
-- **Metadata / SEO** (`src/app/*/page.tsx`): every route defines its own `title`, `description`, `canonical`. No generic fallback.
-- **A11y**: `aria-hidden` on decorative elements, `alt=""` on decorative images, one semantic `<h1>` per page.
+- **Contact form** (`src/app/api/contact/send/route.tsx`): Zod on the input, a honeypot (`company`), an in-memory rate limit, environment variables checked by `src/lib/env.ts` on the first send. Never log what a visitor wrote.
+- **SEO**: every page sets its own description and canonical, in both languages.
+- **Languages**: a string added in one language is added in the other in the same change. Tests hold both the messages and the content to that.
+- **Accessibility**: one `<h1>` per page, `aria-hidden` and `alt=""` on decoration, everything reachable from the keyboard, `prefers-reduced-motion` respected.
+- **Sound on phones**: audio only starts from a user gesture. `src/lib/audioUnlock.ts` and `src/lib/audioUnlockScript.ts` explain why; check any change there on a real iPhone.
 
-## Things NOT to do
+## Git
 
-- Mock the DB or external APIs in integration tests — we test real behavior.
-- Use `any`, `as unknown`, or `@ts-ignore` without a justifying comment.
-- Create files in `src/utils/` or `src/helpers/` — those folders are banned (see `naming.md`).
-- Commit without `npm run build` and `npm test` passing locally.
-- Create "WIP" or "fix typo" commits mid-PR — squash or amend.
-- Add comments that explain **what** the code does (redundancy). Only `// Why:` comments on non-obvious invariants are acceptable.
+- Conventional Commits, description in French, imperative, under 70 characters.
+- Branches are named `<type>/<slug>`. One pull request per plan step.
+- No `Co-Authored-By` and no AI attribution, in commits or pull requests.
+- Commit and push only when Rémy asks.
+- A pull request fills `.github/PULL_REQUEST_TEMPLATE.md`.
+- **This repository is public.** Nothing confidential about a client goes in code, commits, pull requests or screenshots. When in doubt, ask.
+
+<!-- BEGIN:nextjs-agent-rules -->
+
+# This is NOT the Next.js you know
+
+This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
+
+This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
+
+<!-- END:nextjs-agent-rules -->
