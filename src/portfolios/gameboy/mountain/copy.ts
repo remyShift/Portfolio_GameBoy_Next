@@ -1,6 +1,6 @@
 import { AVAILABLE_FROM, CAREER, EMAIL_ADDRESS, type Period } from '@/content/facts';
 import type { Locale } from '@/types/locale';
-import type { MenuChoice, ShownProject, ReadablePlace } from './mountainScreen';
+import { type MenuChoice, type ReadablePlace, SHOWN_PROJECTS, type ShownProject } from './mountainScreen';
 import { type Page, pagesOf } from './pages';
 import { type CareerStep, TRAIL } from './trail';
 import en from './words/en.json';
@@ -18,6 +18,8 @@ export interface MountainCopy {
   years: Record<CareerStep | 'summit', string>;
   menu: Record<MenuChoice | 'title', string>;
   projects: Record<ShownProject | 'title', string>;
+  /** What each project says once its cartridge is in. */
+  cartridges: Record<ShownProject, Page[]>;
   signs: Words['signs'];
 }
 
@@ -32,7 +34,7 @@ export function mountainCopyIn(locale: Locale, availableFrom = AVAILABLE_FROM): 
   const availability = longDateIn(locale, availableFrom);
   const entryOf = (place: ReadablePlace): Entry => ({
     title: words.entries[place].title,
-    subtitle: subtitleOf(place, availability, words),
+    subtitle: subtitleOf(place, availability),
     pages: pagesOf(words.entries[place].text.replace('{date}', availability)),
   });
 
@@ -41,19 +43,19 @@ export function mountainCopyIn(locale: Locale, availableFrom = AVAILABLE_FROM): 
     years: { ...recordOf(CAREER_STEPS, (step) => yearOf(CAREER[step].from)), summit: yearOf(availableFrom) },
     menu: words.menu,
     projects: words.projects,
+    cartridges: recordOf(SHOWN_PROJECTS, (project) => pagesOf(words.cartridges[project])),
     signs: words.signs,
   };
 }
 
-function subtitleOf(place: ReadablePlace, availability: string, words: Words): string {
+function subtitleOf(place: ReadablePlace, availability: string): string {
   if (place === 'summit') return availability;
   if (place === 'tent') return 'Rémy Cassagne';
   if (place === 'radio') return EMAIL_ADDRESS;
-  return periodOf(CAREER[place], words);
+  return periodOf(CAREER[place]);
 }
 
-function periodOf({ from, until }: Period, words: Words): string {
-  if (until === 'now') return words.since.replace('{month}', monthOf(from));
+function periodOf({ from, until }: Period): string {
   return until ? `${monthOf(from)} - ${monthOf(until)}` : monthOf(from);
 }
 
