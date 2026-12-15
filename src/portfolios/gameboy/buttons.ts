@@ -14,8 +14,8 @@ export interface Press {
 export interface Buttons {
   /** The buttons down, the last one pressed at the end. */
   held: Observed<readonly Button[]>;
-  /** A source is whatever holds a button: one finger, one key. It holds one button at a time. */
-  hold: (source: string, button: Button) => void;
+  /** A source is whatever holds a button: one finger, one key. It holds one button at a time, or none between two. */
+  hold: (source: string, button: Button | null) => void;
   release: (source: string) => void;
   /** Holds a button just long enough to see it go down. */
   tap: (button: Button) => void;
@@ -38,17 +38,18 @@ export function createButtons(): Buttons {
     repeat(held.get().findLast(isDirection));
   };
 
-  const hold = (source: string, button: Button) => {
+  const release = (source: string) => {
+    buttonsBySource.delete(source);
+    updateHeld();
+  };
+  const hold = (source: string, button: Button | null) => {
+    if (button === null) return release(source);
     if (buttonsBySource.get(source) === button) return;
     const wasHeld = held.get().includes(button);
     buttonsBySource.delete(source);
     buttonsBySource.set(source, button);
     updateHeld();
     if (!wasHeld) press(button);
-  };
-  const release = (source: string) => {
-    buttonsBySource.delete(source);
-    updateHeld();
   };
 
   return {
@@ -85,7 +86,7 @@ function createPresses() {
   };
 }
 
-function isDirection(button: Button): button is Direction {
+export function isDirection(button: Button): button is Direction {
   return DIRECTIONS.some((direction) => direction === button);
 }
 

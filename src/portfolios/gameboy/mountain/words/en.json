@@ -1,0 +1,79 @@
+{
+  "since": "Since {month}",
+  "entries": {
+    "summit": {
+      "title": "Available",
+      "text": "Open to a new mission from {date}. To talk about it, the radio is at the camp, just below."
+    },
+    "tent": {
+      "title": "About me",
+      "text": "Passionate about technology and naturally curious, I constantly seek new challenges. My creativity, adaptability, and diverse experiences enrich every project I contribute to."
+    },
+    "radio": {
+      "title": "Contact",
+      "text": "A mission to offer, a question? My address is just above."
+    },
+    "talk": {
+      "title": "Speaker, Lyon Craft 2026",
+      "text": "First public talk, given on May 12th 2026 at Lyon Craft, the software craftsmanship conference run by the Software Crafters Lyon community. A 45-minute experience report, \"Développeur par obstination\", on my career switch: from selling frozen food door to door to shipping production code, through two rejections at 42's piscine, a school I walked away from and six months without a mission. The point: what shapes a developer is not the training they followed but the culture they build along the way."
+    },
+    "e-commerce": {
+      "title": "E-commerce mission",
+      "text": "Maintaining and developing an e-commerce site with a team of developers. From a legacy code base (React, JavaScript, Node.js, Express, MongoDB), we migrate to a new CMS and to Next.js, and the server moves from JavaScript to TypeScript."
+    },
+    "spash": {
+      "title": "Developer, Spash",
+      "text": "6-month mission: building a debugging tool to visualize the data returned by an AI that analyzes padel matches. Features developed according to the team's needs. Stack: Next.js, TailwindCSS, Zustand, Docker."
+    },
+    "le-wagon": {
+      "title": "Training, Le Wagon",
+      "text": "The Le Wagon web bootcamp is an immersive web development training, focused on building and deploying modern web apps in an intensive, collaborative setting."
+    },
+    "ada": {
+      "title": "Ada Tech School",
+      "text": "Fullstack development training with a project-based, hands-on teaching approach."
+    },
+    "second-piscine": {
+      "title": "42 School, piscine 2",
+      "text": "Algorithm problem solving in C and team work over 4 intensive weeks."
+    },
+    "first-piscine": {
+      "title": "42 School, piscine 1",
+      "text": "Algorithm problem solving in C and team work over 4 intensive weeks."
+    },
+    "maximo": {
+      "title": "Sales rep, Maximo",
+      "text": "Managing a client portfolio and door-to-door prospecting, for sales of frozen foods and groceries."
+    }
+  },
+  "menu": {
+    "title": "Menu",
+    "projects": "PROJECTS",
+    "career": "CAREER",
+    "about": "ABOUT ME",
+    "contact": "CONTACT",
+    "language": "FRANÇAIS",
+    "back": "BACK"
+  },
+  "projects": {
+    "title": "Projects",
+    "e-commerce": "E-commerce mission",
+    "kasten": "Kasten",
+    "kicksfolio": "KicksFolio",
+    "drumn-learn": "Drum'n Learn",
+    "enigma": "Enigma"
+  },
+  "signs": {
+    "camp": "The camp",
+    "tent": "ME",
+    "radio": "CONTACT",
+    "trail": "CAREER",
+    "menu": "START: MENU",
+    "steps": "steps",
+    "next": "next",
+    "close": "close",
+    "watch": "video",
+    "write": "write",
+    "scroll": "Scroll down"
+  }
+}

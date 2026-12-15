@@ -32,6 +32,17 @@ describe('holding the buttons', () => {
     expect(buttons.held.get()).toEqual(['up']);
   });
 
+  it('releases the button of a thumb that goes back between two of them without lifting', () => {
+    const buttons = createButtons();
+
+    buttons.hold('thumb', 'right');
+    buttons.hold('thumb', null);
+    expect(buttons.held.get()).toEqual([]);
+
+    buttons.hold('thumb', 'up');
+    expect(buttons.held.get()).toEqual(['up']);
+  });
+
   it('keeps a button down while one of the two that hold it remains', () => {
     const buttons = createButtons();
 

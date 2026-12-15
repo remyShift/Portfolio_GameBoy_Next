@@ -6,7 +6,7 @@ import { followArrows } from '@/scene/followArrows';
 import { followDrag } from '@/scene/followDrag';
 import { followKeys } from '@/scene/followKeys';
 import type { Buttons } from '../buttons';
-import { type ConsoleMotion, followVisitor, turnConsole, type Visitor } from '../consoleMotion';
+import { consoleAt, type ConsoleMotion, followVisitor, turnConsole, type Visitor } from '../consoleMotion';
 import { canPlayAt } from '../journey';
 import { buttonUnder } from '../keys';
 
@@ -18,7 +18,7 @@ interface FollowedVisitor {
 /** Listens to the scroll, the pointer and the keyboard, and asks for a drawing when the visitor does something. */
 export function useConsoleMotion(buttons: Buttons): FollowedVisitor {
   const visitorRef = useRef<Visitor>({ scrolled: 0, isHolding: false, steering: 0, prefersLessMotion: false });
-  const motionRef = useRef<ConsoleMotion>({ scrolled: 0, turn: { sideways: 0, tilt: 0 } });
+  const motionRef = useRef<ConsoleMotion>(consoleAt(0));
   const canvas = useThree((state) => state.gl.domElement);
   const screenHeight = useThree((state) => state.size.height);
   const invalidate = useThree((state) => state.invalidate);
@@ -69,7 +69,8 @@ function useConsoleKeys({ buttons, motionRef, updateVisitor }: ConsoleKeys) {
   useEffect(
     () =>
       followArrows({
-        canSteer: () => !canPlayAt(motionRef.current.scrolled),
+        // Why: turned away, the console takes its buttons out of reach, and the focus with them.
+        canSteer: () => !canPlayAt(motionRef.current.scrolled) && document.activeElement === document.body,
         onSteer: (steering) => updateVisitor({ steering }),
       }),
     [motionRef, updateVisitor],
@@ -79,10 +80,7 @@ function useConsoleKeys({ buttons, motionRef, updateVisitor }: ConsoleKeys) {
     const pressedWith = (key: string) => buttonUnder(key, motionRef.current.scrolled);
     return followKeys({
       isUsed: (key) => pressedWith(key) !== null,
-      onPress: (key) => {
-        const button = pressedWith(key);
-        if (button) buttons.hold(key, button);
-      },
+      onPress: (key) => buttons.hold(key, pressedWith(key)),
       onRelease: buttons.release,
     });
   }, [motionRef, buttons]);

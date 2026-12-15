@@ -1,5 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { JOURNEY_LENGTH, blendAt, canPlayAt, closestStopTo, poseAt } from './journey';
+import {
+  JOURNEY_LENGTH,
+  blendAt,
+  canPlayAt,
+  canSeeScreenAt,
+  closestStopTo,
+  poseAt,
+  shouldInviteToScrollAt,
+} from './journey';
 
 const SCROLLS = Array.from({ length: 101 }, (_, step) => (step / 100) * JOURNEY_LENGTH);
 
@@ -69,5 +77,24 @@ describe('what each framing sets, along the journey', () => {
     expect(openingAt(0.5)).toBe(0.5);
     expect(openingAt(0.1)).toBeLessThan(0.1);
     expect(openingAt(0.9)).toBeGreaterThan(0.9);
+  });
+});
+
+describe('when the screen of the console can be seen', () => {
+  it('is as soon as the lid starts to open, and until the end', () => {
+    const opening = SCROLLS.findIndex((scrolled) => poseAt(scrolled).to !== 'closed');
+
+    expect(SCROLLS.slice(0, opening).some(canSeeScreenAt)).toBe(false);
+    expect(SCROLLS.slice(opening).every(canSeeScreenAt)).toBe(true);
+  });
+});
+
+describe('the invitation to scroll', () => {
+  it('stays until the visitor leaves the first view of the open console', () => {
+    const lastInvited = SCROLLS.findLast(shouldInviteToScrollAt) ?? 0;
+
+    expect(shouldInviteToScrollAt(0)).toBe(true);
+    expect(poseAt(lastInvited).to).toBe('threeQuarter');
+    expect(SCROLLS.filter((scrolled) => scrolled > lastInvited).some(shouldInviteToScrollAt)).toBe(false);
   });
 });

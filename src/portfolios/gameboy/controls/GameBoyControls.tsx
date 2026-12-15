@@ -17,7 +17,7 @@ interface GameBoyControlsProps {
   labels: ControlLabels;
 }
 
-/** Real buttons, transparent, laid over those of the console for as long as it is shown to be played. */
+/** Real buttons, transparent, laid over those of the console for as long as they can be reached. */
 export default function GameBoyControls({ gameBoy, labels }: GameBoyControlsProps) {
   const zones = useObservable(gameBoy.touchZones);
   return zones && <ControlsIn zones={zones} gameBoy={gameBoy} labels={labels} />;
@@ -26,31 +26,36 @@ export default function GameBoyControls({ gameBoy, labels }: GameBoyControlsProp
 function ControlsIn({ zones, gameBoy, labels }: GameBoyControlsProps & { zones: TouchZones }) {
   const { buttons, volumeWheel } = gameBoy;
   const { isLit } = useObservable(gameBoy.screen);
-  useReleaseInTime(buttons);
+  const isReadyToPlay = useObservable(gameBoy.isReadyToPlay);
+  const pressed = { buttons, isReadyToPlay };
+  useReleaseInTime(pressed);
   useClickSound(buttons);
 
   return (
-    <div role="group" aria-label={labels.console}>
-      <DPad buttons={buttons} labels={labels} style={zones.dpad} />
-      <PushButton button="a" buttons={buttons} label={labels.a} style={zones.a} />
-      <PushButton button="b" buttons={buttons} label={labels.b} style={zones.b} />
-      <PushButton button="start" buttons={buttons} label={labels.start} style={zones.start} />
-      <PushButton button="select" buttons={buttons} label={labels.select} style={zones.select} />
-      <PushButton button="light" buttons={buttons} label={labels.light} style={zones.light} isOn={isLit} />
-      <VolumeWheel wheel={volumeWheel} label={labels.volume} style={zones.volumeWheel} />
+    <div role="group" aria-label={labels.console} className="pointer-events-none absolute inset-0 overflow-clip">
+      {zones.dpad && <DPad {...pressed} labels={labels} style={zones.dpad} />}
+      {zones.a && <PushButton button="a" {...pressed} label={labels.a} style={zones.a} />}
+      {zones.b && <PushButton button="b" {...pressed} label={labels.b} style={zones.b} />}
+      {zones.start && <PushButton button="start" {...pressed} label={labels.start} style={zones.start} />}
+      {zones.select && <PushButton button="select" {...pressed} label={labels.select} style={zones.select} />}
+      {zones.light && <PushButton button="light" {...pressed} label={labels.light} style={zones.light} isOn={isLit} />}
+      {/* Only where one plays: it is dragged up and down, like the page is scrolled on the way there. */}
+      {isReadyToPlay && zones.volumeWheel && (
+        <VolumeWheel wheel={volumeWheel} label={labels.volume} style={zones.volumeWheel} />
+      )}
     </div>
   );
 }
 
 /** No button stays down when the visitor looks elsewhere, or scrolls away from the console. */
-function useReleaseInTime(buttons: Buttons) {
+function useReleaseInTime({ buttons, isReadyToPlay }: { buttons: Buttons; isReadyToPlay: boolean }) {
   useEffect(() => {
     const stopFollowing = followAbsence(buttons.releaseAll);
     return () => {
       stopFollowing();
       buttons.releaseAll();
     };
-  }, [buttons]);
+  }, [buttons, isReadyToPlay]);
 }
 
 function useClickSound(buttons: Buttons) {

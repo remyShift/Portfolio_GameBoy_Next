@@ -1,6 +1,6 @@
 import { Euler, Quaternion, Vector3 } from 'three';
 import { fitShot, type Reach, type Shot } from '@/scene/fitShot';
-import type { Turn } from '../consoleMotion';
+import { SIDEWAYS_LIMITS, TILT_LIMITS, type Turn } from '../consoleMotion';
 import type { Framing } from '../journey';
 
 const UP = new Vector3(0, 1, 0);
@@ -40,31 +40,80 @@ const THREE_QUARTER: View = { points: OPEN_CONSOLE, azimuth: 0.4, elevation: 0.7
 const PLAY: View = { points: OPEN_CONSOLE, azimuth: 0, elevation: 1.01 };
 const SCREEN: View = { points: onLid(SCREEN_GLASS, LID_OPEN), azimuth: 0, elevation: -LID_OPEN };
 
-/** How to see the console at each stop, whole even when turned, in a view this wide and this high. */
-export function shotsIn(halfWidth: number, halfHeight: number, turn: Turn): Record<Framing, Shot> {
+type Shots = Record<Framing, Shot>;
+
+/** How to see the whole console at each stop: from close when it is in place, from further away when it is turned. */
+export interface Framings {
+  inPlace: Shots;
+  turned: Shots;
+}
+
+const VIEWS: Record<Framing, View> = { closed: CLOSED, threeQuarter: THREE_QUARTER, play: PLAY, screen: SCREEN };
+// The middle of the open console, lid included: turned around anything else, it would swing from side to side.
+const PIVOT = new Vector3(0, 0, -0.45);
+// Turned, a corner may leave the view a little: better than a console that shrinks under the finger.
+const ROOM_TO_TURN = 1.14;
+// Turned this far, or to the limit of its stop, the console is seen from as far as it ever is.
+const WIDEST_TURN = 0.8;
+const SWEEP = Array.from({ length: 13 }, (_, step) => step / 6 - 1);
+
+/** The framings in a view this wide and this high. They never depend on how the console is turned: the camera keeps still. */
+export function framingsIn(halfWidth: number, halfHeight: number): Framings {
   const side = halfWidth * (1 - 2 * MARGIN);
   const edge = halfHeight * (1 - 2 * MARGIN);
   const reach: Reach = { top: edge, bottom: edge, side };
   const reachUnderTheTitle: Reach = { ...reach, top: halfHeight * (1 - 2 * ROOM_FOR_THE_TITLE) };
+  const shotOf = (framing: Framing, turns: readonly Turn[], room: Reach = reach) =>
+    fitShot(pointsTurned(VIEWS[framing], turns), VIEWS[framing], framing === 'closed' ? reachUnderTheTitle : room);
+  const inPlace = shotsOf((framing) => shotOf(framing, [{ sideways: 0, tilt: 0 }]));
+  const roomToTurn = { top: edge * ROOM_TO_TURN, bottom: edge * ROOM_TO_TURN, side: side * ROOM_TO_TURN };
 
   return {
-    closed: shotOf(CLOSED, turn, reachUnderTheTitle),
-    threeQuarter: shotOf(THREE_QUARTER, turn, reach),
-    play: shotOf(PLAY, turn, reach),
-    screen: shotOf(SCREEN, turn, reach),
+    inPlace,
+    // Only where it turns all the way round: where one plays, it barely moves.
+    turned: { ...inPlace, threeQuarter: shotOf('threeQuarter', turnsAt('threeQuarter'), roomToTurn) },
   };
 }
 
-function shotOf({ points, ...angles }: View, turn: Turn, reach: Reach): Shot {
-  const rotation = rotationOf(turn, angles.azimuth);
-  const turnedPoints = points.map((point) => point.clone().applyQuaternion(rotation));
-  return fitShot(turnedPoints, angles, reach);
+/** From 0 for the camera in place to 1 for the one that leaves room to turn. */
+export function stepBackFor({ sideways, tilt }: Turn, limits: Turn): number {
+  const partOf = (angle: number, limit: number) => (limit > 0 ? Math.min(Math.abs(angle) / limit, 1) : 0);
+  const part = Math.max(partOf(sideways, Math.min(limits.sideways, WIDEST_TURN)), partOf(tilt, limits.tilt));
+  return part * part * (3 - 2 * part);
+}
+
+function shotsOf(shotOf: (framing: Framing) => Shot): Shots {
+  return {
+    closed: shotOf('closed'),
+    threeQuarter: shotOf('threeQuarter'),
+    play: shotOf('play'),
+    screen: shotOf('screen'),
+  };
+}
+
+function turnsAt(framing: Framing): Turn[] {
+  return SWEEP.flatMap((part) =>
+    [-1, 1].map((lean) => ({ sideways: part * SIDEWAYS_LIMITS[framing], tilt: lean * TILT_LIMITS[framing] })),
+  );
+}
+
+function pointsTurned({ points, azimuth }: View, turns: readonly Turn[]): Vector3[] {
+  return turns.flatMap((turn) => {
+    const rotation = rotationOf(turn, azimuth);
+    const place = placeOf(rotation);
+    return points.map((point) => point.clone().applyQuaternion(rotation).add(place));
+  });
 }
 
 /** Sideways around the console itself, and leaning towards a camera that looks from this azimuth. */
 export function rotationOf({ sideways, tilt }: Turn, azimuth: number): Quaternion {
   const leaningAxis = new Vector3(1, 0, 0).applyAxisAngle(UP, azimuth);
   return new Quaternion().setFromAxisAngle(leaningAxis, tilt).multiply(new Quaternion().setFromAxisAngle(UP, sideways));
+}
+
+/** Where the console goes so that it turns around its middle. */
+export function placeOf(rotation: Quaternion): Vector3 {
+  return PIVOT.clone().sub(PIVOT.clone().applyQuaternion(rotation));
 }
 
 function onLid(points: Vector3[], angle: number): Vector3[] {

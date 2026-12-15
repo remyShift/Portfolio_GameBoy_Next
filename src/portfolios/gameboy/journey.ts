@@ -33,10 +33,21 @@ export function poseAt(scrolled: number): Pose {
   return { from: left.framing, to: reached.framing, travel: (scrolled - left.end) / (reached.start - left.end) };
 }
 
-/** Whether the buttons of the console can be pressed. Anywhere else, the arrows scroll the page and turn the console. */
+/** Whether the console stands still to be played, with the keyboard too. Anywhere else, the arrows scroll the page and turn the console. */
 export function canPlayAt(scrolled: number): boolean {
   const { from, to } = poseAt(scrolled);
   return from === 'play' && to === 'play';
+}
+
+/** Whether to tell the visitor that the page goes on: from then on, they have scrolled through a whole view. */
+export function shouldInviteToScrollAt(scrolled: number): boolean {
+  const { to } = poseAt(scrolled);
+  return to === 'closed' || to === 'threeQuarter';
+}
+
+/** Whether the lid is open, even a little: nothing is drawn on a screen that nobody sees. */
+export function canSeeScreenAt(scrolled: number): boolean {
+  return poseAt(scrolled).to !== 'closed';
 }
 
 /** The scroll to show instead of this one when the console must not travel between two stops. */

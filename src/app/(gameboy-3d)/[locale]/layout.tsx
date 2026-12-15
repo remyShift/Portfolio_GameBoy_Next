@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from 'next';
+import { NextIntlClientProvider } from 'next-intl';
 import { setRequestLocale } from 'next-intl/server';
 import { routing } from '@/i18n/routing';
 import { SITE_URL } from '@/lib/siteUrls';
@@ -37,7 +38,10 @@ export default async function RootLayout({
 
   return (
     <html lang={locale} className={`${pressStart2P.variable} font-pixel`}>
-      <body className="bg-[#b9b1ab] text-[#2b1216]">{children}</body>
+      <body className="bg-[#b9b1ab] text-[#2b1216]">
+        {/* The language only: each page hands its words over, so that the others are not sent. */}
+        <NextIntlClientProvider messages={null}>{children}</NextIntlClientProvider>
+      </body>
     </html>
   );
 }

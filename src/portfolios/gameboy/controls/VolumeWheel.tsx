@@ -2,8 +2,8 @@ import { type PointerEvent, useRef } from 'react';
 import { playNavClickBlip, unlockAudioContext } from '@/lib/retroAudio';
 import { useObservable } from '@/scene/useObservable';
 import { LOUDEST_NOTCH, type VolumeWheel as Wheel } from '../volumeWheel';
-import { WITHOUT_FOCUS_NOR_MENU } from './holdWithPointer';
-import { TOUCH_ZONE } from './styles';
+import { HELD, TOUCH_ZONE } from './styles';
+import { WITHOUT_FOCUS_NOR_MENU } from './usePointerPress';
 
 // A thumb goes from silence to the loudest without leaving the console.
 const PIXELS_PER_NOTCH = 12;
@@ -37,7 +37,7 @@ export default function VolumeWheel({ wheel, label, style }: VolumeWheelProps) {
 
   return (
     <div
-      className={`${TOUCH_ZONE} cursor-ns-resize has-focus-visible:ring-2 has-focus-visible:ring-[#fff4e6] has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-[#2b1216]`}
+      className={`${TOUCH_ZONE} ${HELD} cursor-ns-resize has-focus-visible:ring-2 has-focus-visible:ring-[#fff4e6] has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-[#2b1216]`}
       style={style}
       onPointerDown={grip}
       onPointerMove={turn}
