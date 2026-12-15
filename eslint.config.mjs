@@ -14,7 +14,7 @@ const TEST_AND_TOOLING_FILES = ['**/*.test.ts', '**/*.test.tsx', '**/*.config.*'
 // A scene draws, it decides nothing (ADR 0004): positions, angles and colours have no better name than their value.
 const SCENE_FILES = ['**/scene/**'];
 
-const GAMEBOY_3D_FILES = ['src/portfolios/gameboy/**', 'src/app/(gameboy-3d)/**'];
+const GAMEBOY_3D_FILES = ['src/portfolios/gameboy/**', 'src/scene/**', 'src/app/(gameboy-3d)/**'];
 const GAMEBOY_2D_CODE = '^@/(app|components|constants|hooks)(/|$)';
 const IMPORT_LEAVING_THE_FOLDER = '^(\\./)?\\.\\./\\.\\.(/|$)';
 
