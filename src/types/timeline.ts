@@ -17,5 +17,5 @@ export type TimelineItem = {
   title: string;
   date: string;
   description: string;
-  videoUrl?: string;
+  videoUrl?: string | undefined;
 };

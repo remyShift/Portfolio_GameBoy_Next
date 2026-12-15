@@ -31,7 +31,7 @@ export default function PixelCursor() {
   const [isPointer, setIsPointer] = useState(false);
 
   useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- the pointer type is only known in the browser
     setHasPointer(window.matchMedia('(pointer: fine)').matches);
   }, []);
 

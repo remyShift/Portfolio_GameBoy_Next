@@ -23,7 +23,8 @@ Everything works without configuration except sending a message. For that, copy 
 
 ```bash
 pnpm lint
-pnpm exec tsc --noEmit
+pnpm format:check
+pnpm typecheck
 pnpm test
 pnpm build
 ```

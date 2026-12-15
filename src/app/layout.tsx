@@ -58,9 +58,7 @@ export default async function RootLayout({
     <html lang={locale} className={`${pressStart2P.variable} ${gillSans.variable} h-dvh font-gillSans`}>
       <Analytics />
       <body className="h-full w-full">
-        {/* Why: contenu litteral du depot, aucune donnee externe — seul moyen
-				    d'executer du code avant le bundle, cf. audioUnlockScript.ts */}
-        {/* eslint-disable-next-line @eslint-react/dom-no-dangerously-set-innerhtml */}
+        {/* eslint-disable-next-line @eslint-react/dom-no-dangerously-set-innerhtml -- our own script, it must run before the bundle (audioUnlockScript.ts) */}
         <script dangerouslySetInnerHTML={{ __html: EARLY_AUDIO_UNLOCK_SCRIPT }} />
         {children}
         <Toaster position="top-center" richColors />
