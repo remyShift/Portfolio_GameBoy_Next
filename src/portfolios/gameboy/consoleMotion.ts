@@ -1,4 +1,5 @@
 import { approach } from '@/scene/approach';
+import type { Steering } from '@/scene/followArrows';
 import type { Drag } from '@/scene/followDrag';
 import { blendAt, closestStopTo, type Framing, poseAt } from './journey';
 
@@ -18,11 +19,14 @@ export interface Visitor {
   /** How far the page is scrolled, in screens. */
   scrolled: number;
   isHolding: boolean;
+  /** Where the arrow keys turn the console. */
+  steering: Steering;
   prefersLessMotion: boolean;
 }
 
 // Half a turn takes a thumb most of the width of a phone.
 const RADIANS_PER_PIXEL = 0.01;
+const RADIANS_PER_SECOND = 2.2;
 
 // Half a turn shows the back of the console. Where one plays, the buttons stay in sight.
 const SIDEWAYS_LIMITS: Record<Framing, number> = { closed: Math.PI, threeQuarter: Math.PI, play: 0.25, screen: 0 };
@@ -42,13 +46,21 @@ export function turnConsole({ scrolled, turn }: ConsoleMotion, drag: Drag): Cons
 export function followVisitor(motion: ConsoleMotion, visitor: Visitor, elapsed: number): ConsoleMotion {
   const delay = visitor.prefersLessMotion ? Infinity : elapsed;
   const scrolled = approach(motion.scrolled, scrollToShow(visitor), delay);
-  const turn = visitor.isHolding ? motion.turn : returnInPlace(motion.turn, delay);
+  if (visitor.isHolding) return { scrolled, turn: limitTurn(motion.turn, scrolled) };
+
+  const turn = visitor.steering
+    ? steer(motion.turn, visitor.steering * RADIANS_PER_SECOND * elapsed)
+    : returnInPlace(motion.turn, delay);
   return { scrolled, turn: limitTurn(turn, scrolled) };
+}
+
+function steer({ sideways, tilt }: Turn, angle: number): Turn {
+  return { sideways: sideways + angle, tilt };
 }
 
 /** Nothing moves until the visitor does something: the scene can stop drawing. */
 export function isAtRest({ scrolled, turn }: ConsoleMotion, visitor: Visitor): boolean {
-  const isInPlace = turn.sideways === 0 && turn.tilt === 0;
+  const isInPlace = turn.sideways === 0 && turn.tilt === 0 && visitor.steering === 0;
   return scrolled === scrollToShow(visitor) && (visitor.isHolding || isInPlace);
 }
 

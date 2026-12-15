@@ -63,6 +63,7 @@ describe('following the visitor', () => {
   const visitorAt = (framing: Framing, wishes: Partial<Visitor> = {}): Visitor => ({
     scrolled: scrollTo(framing),
     isHolding: false,
+    steering: 0,
     prefersLessMotion: false,
     ...wishes,
   });
@@ -102,6 +103,22 @@ describe('following the visitor', () => {
     const held = turnConsole(stoppedAt('closed'), HUGE_DRAG);
 
     expect(framesLater(held, visitor, 180).turn).toEqual({ sideways: 0, tilt: 0 });
+  });
+
+  it('turns for as long as an arrow key is down, then comes back', () => {
+    const steered = framesLater(stoppedAt('closed'), visitorAt('closed', { steering: 1 }), 10);
+    const steeredLonger = framesLater(steered, visitorAt('closed', { steering: 1 }), 10);
+
+    expect(steered.turn.sideways).toBeGreaterThan(0);
+    expect(steeredLonger.turn.sideways).toBeGreaterThan(steered.turn.sideways);
+    expect(isAtRest(steered, visitorAt('closed', { steering: 1 }))).toBe(false);
+    expect(framesLater(steeredLonger, visitorAt('closed'), 180)).toEqual(stoppedAt('closed'));
+  });
+
+  it('shows its back from the keyboard too, on either side', () => {
+    const steered = framesLater(stoppedAt('threeQuarter'), visitorAt('threeQuarter', { steering: -1 }), 180);
+
+    expect(steered.turn.sideways).toBeCloseTo(-Math.PI);
   });
 
   describe('who prefers less motion', () => {

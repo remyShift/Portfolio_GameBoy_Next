@@ -27,7 +27,7 @@ export default function GameBoyStage({ unavailableMessage }: { unavailableMessag
 
   return (
     <div aria-hidden="true" style={{ height: `calc(${JOURNEY_LENGTH + 1} * 100svh)` }}>
-      <div className="sticky top-0 h-svh cursor-grab touch-pan-y select-none active:cursor-grabbing">
+      <div className="sticky top-0 h-svh cursor-grab touch-pan-y touch-pinch-zoom select-none active:cursor-grabbing">
         <GameBoyScene onFailure={giveUp} />
       </div>
     </div>
