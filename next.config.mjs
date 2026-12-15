@@ -33,6 +33,8 @@ const securityHeaders = [
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: true,
+  // Why: each portfolio has its own root layout, so an unknown address has none to render in (ADR 0001).
+  experimental: { globalNotFound: true },
   async headers() {
     return [
       {

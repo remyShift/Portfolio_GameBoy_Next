@@ -69,7 +69,6 @@
     "description": "Something broke. Try again or go back to home.",
     "retry": "Try again"
   },
-  "notFound": "404 - Page not found",
   "about": {
     "title": "Get to know me ...",
     "text": "Passionate about technology and naturally curious, I constantly seek new challenges.",

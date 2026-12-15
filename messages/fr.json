@@ -69,7 +69,6 @@
     "description": "Quelque chose a cassé. Réessaie ou reviens sur l'accueil.",
     "retry": "Réessayer"
   },
-  "notFound": "404 - Page non trouvée",
   "about": {
     "title": "Apprenez à me connaître ...",
     "text": "Passionné de technologie et naturellement curieux, je suis constamment à la recherche de nouveaux défis.",

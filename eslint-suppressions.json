@@ -1,9 +1,4 @@
 {
-  "src/app/[locale]/layout.tsx": {
-    "sonarjs/no-duplicate-string": {
-      "count": 1
-    }
-  },
   "src/app/api/contact/send/route.tsx": {
     "@typescript-eslint/no-magic-numbers": {
       "count": 3
