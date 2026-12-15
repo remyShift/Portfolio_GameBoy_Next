@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Button } from '../buttons';
-import { type MountainScreen, MOUNTAIN_AT_START, type Outcome, outcomeOf, PROJECTS } from './mountainScreen';
+import { type MountainScreen, MOUNTAIN_AT_START, type Outcome, outcomeOf, SHOWN_PROJECTS } from './mountainScreen';
 
 const TWO_PAGES = () => 2;
 
@@ -122,19 +122,19 @@ describe('the projects', () => {
   const LISTED = press(['start', 'a']).screen;
 
   it('are two presses away, the first one chosen', () => {
-    expect(LISTED.view).toEqual({ kind: 'projects', choice: PROJECTS[0] });
+    expect(LISTED.view).toEqual({ kind: 'projects', choice: SHOWN_PROJECTS[0] });
   });
 
   it('are five, one under the other', () => {
-    expect(PROJECTS).toHaveLength(5);
-    expect(press(['down', 'down'], LISTED).screen.view).toEqual({ kind: 'projects', choice: PROJECTS[2] });
-    expect(press(['up'], LISTED).screen.view).toEqual({ kind: 'projects', choice: PROJECTS[4] });
+    expect(SHOWN_PROJECTS).toHaveLength(5);
+    expect(press(['down', 'down'], LISTED).screen.view).toEqual({ kind: 'projects', choice: SHOWN_PROJECTS[2] });
+    expect(press(['up'], LISTED).screen.view).toEqual({ kind: 'projects', choice: SHOWN_PROJECTS[4] });
   });
 
   it('are opened with A', () => {
     expect(press(['down', 'a'], LISTED)).toEqual({
       screen: MOUNTAIN_AT_START,
-      request: { kind: 'open-project', project: PROJECTS[1] },
+      request: { kind: 'open-project', project: SHOWN_PROJECTS[1] },
     });
   });
 
