@@ -4,6 +4,7 @@ import { extend } from '@react-three/fiber';
 import { DirectionalLight, Euler } from 'three';
 import SceneCanvas from '@/scene/SceneCanvas';
 import { useModel } from '@/scene/useModel';
+import type { GameBoy } from '../gameBoy';
 import GameBoyModel from './GameBoyModel';
 import StudioReflections from './StudioReflections';
 
@@ -16,17 +17,18 @@ const SCENE_OPTIONS = {
 };
 
 interface GameBoySceneProps {
+  gameBoy: GameBoy;
   onFailure: (reason: unknown) => void;
 }
 
-export default function GameBoyScene({ onFailure }: GameBoySceneProps) {
+export default function GameBoyScene({ gameBoy, onFailure }: GameBoySceneProps) {
   const model = useModel('/models/gameboy.glb', onFailure);
 
   return (
     <SceneCanvas options={SCENE_OPTIONS} onUnavailable={onFailure}>
       <StudioReflections />
       <directionalLight position={[-4, 8, 6]} intensity={1.4} />
-      {model && <GameBoyModel model={model} />}
+      {model && <GameBoyModel model={model} gameBoy={gameBoy} />}
     </SceneCanvas>
   );
 }

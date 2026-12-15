@@ -26,7 +26,22 @@ export default async function GameBoy3dPage({ params }: { params: Params }) {
       <h1 className="absolute inset-x-0 top-0 px-6 pt-8 text-center text-base leading-relaxed sm:text-xl">
         {t('title')}
       </h1>
-      <GameBoyStage unavailableMessage={t('unavailable')} />
+      <GameBoyStage
+        unavailableMessage={t('unavailable')}
+        controlLabels={{
+          console: t('controls.console'),
+          up: t('controls.up'),
+          down: t('controls.down'),
+          left: t('controls.left'),
+          right: t('controls.right'),
+          a: t('controls.a'),
+          b: t('controls.b'),
+          start: t('controls.start'),
+          select: t('controls.select'),
+          light: t('controls.light'),
+          volume: t('controls.volume'),
+        }}
+      />
     </main>
   );
 }
