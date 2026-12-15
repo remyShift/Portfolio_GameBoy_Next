@@ -1,3 +1,4 @@
+import { createListeners } from '@/scene/listeners';
 import { createObservable, type Observed } from '@/scene/observable';
 import { isDirection, type Press } from '../buttons';
 import { type Climber, climberAfter, climberAt, hasReached } from './climber';
@@ -23,7 +24,7 @@ export interface Mountain {
 export function createMountain(pageCount: (place: ReadablePlace) => number): Mountain {
   const screen = createObservable(MOUNTAIN_AT_START);
   const climber = createObservable(climberAt(MOUNTAIN_AT_START.place));
-  const listeners = new Set<(request: MountainRequest) => void>();
+  const requests = createListeners<MountainRequest>();
 
   return {
     screen,
@@ -32,13 +33,10 @@ export function createMountain(pageCount: (place: ReadablePlace) => number): Mou
       if (isAheadOfTheClimber(press, screen.get(), climber.get())) return;
       const outcome = outcomeOf(screen.get(), press.button, pageCount);
       screen.set(outcome.screen);
-      if (outcome.request) for (const listener of listeners) listener(outcome.request);
+      if (outcome.request) requests.tell(outcome.request);
     },
     advance: (elapsed) => climber.set(climberAfter(climber.get(), screen.get().place, elapsed)),
-    onRequest: (listener) => {
-      listeners.add(listener);
-      return () => listeners.delete(listener);
-    },
+    onRequest: requests.listen,
   };
 }
 
