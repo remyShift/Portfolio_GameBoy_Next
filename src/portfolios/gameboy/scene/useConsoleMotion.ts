@@ -4,15 +4,19 @@ import { type RefObject, useCallback, useEffect, useRef } from 'react';
 import { useThree } from '@react-three/fiber';
 import { followArrows } from '@/scene/followArrows';
 import { followDrag } from '@/scene/followDrag';
+import { followKeys } from '@/scene/followKeys';
+import type { Buttons } from '../buttons';
 import { type ConsoleMotion, followVisitor, turnConsole, type Visitor } from '../consoleMotion';
+import { canPlayAt } from '../journey';
+import { buttonUnder } from '../keys';
 
 interface FollowedVisitor {
   visitorRef: RefObject<Visitor>;
   motionRef: RefObject<ConsoleMotion>;
 }
 
-/** Listens to the scroll, the pointer and the arrow keys, and asks for a drawing when the visitor does something. */
-export function useConsoleMotion(): FollowedVisitor {
+/** Listens to the scroll, the pointer and the keyboard, and asks for a drawing when the visitor does something. */
+export function useConsoleMotion(buttons: Buttons): FollowedVisitor {
   const visitorRef = useRef<Visitor>({ scrolled: 0, isHolding: false, steering: 0, prefersLessMotion: false });
   const motionRef = useRef<ConsoleMotion>({ scrolled: 0, turn: { sideways: 0, tilt: 0 } });
   const canvas = useThree((state) => state.gl.domElement);
@@ -36,7 +40,7 @@ export function useConsoleMotion(): FollowedVisitor {
     return stopFollowing;
   }, [screenHeight, updateVisitor]);
 
-  useEffect(() => followArrows((steering) => updateVisitor({ steering })), [updateVisitor]);
+  useConsoleKeys({ buttons, motionRef, updateVisitor });
 
   useEffect(
     () =>
@@ -52,6 +56,36 @@ export function useConsoleMotion(): FollowedVisitor {
   );
 
   return { visitorRef, motionRef };
+}
+
+interface ConsoleKeys {
+  buttons: Buttons;
+  motionRef: RefObject<ConsoleMotion>;
+  updateVisitor: (change: Partial<Visitor>) => void;
+}
+
+/** The keyboard presses the buttons where one plays, and its arrows turn the console anywhere else. */
+function useConsoleKeys({ buttons, motionRef, updateVisitor }: ConsoleKeys) {
+  useEffect(
+    () =>
+      followArrows({
+        canSteer: () => !canPlayAt(motionRef.current.scrolled),
+        onSteer: (steering) => updateVisitor({ steering }),
+      }),
+    [motionRef, updateVisitor],
+  );
+
+  useEffect(() => {
+    const pressedWith = (key: string) => buttonUnder(key, motionRef.current.scrolled);
+    return followKeys({
+      isUsed: (key) => pressedWith(key) !== null,
+      onPress: (key) => {
+        const button = pressedWith(key);
+        if (button) buttons.hold(key, button);
+      },
+      onRelease: buttons.release,
+    });
+  }, [motionRef, buttons]);
 }
 
 /** Tells where the page is scrolled, now and at each change, and whether the visitor asked for less motion. */

@@ -3,19 +3,24 @@ import { followArrows, type Steering } from './followArrows';
 
 describe('following the arrow keys', () => {
   let steering: Steering = 0;
+  let canSteer = true;
   let stopFollowing: () => void;
 
   beforeEach(() => {
     steering = 0;
-    stopFollowing = followArrows((next) => {
-      steering = next;
+    canSteer = true;
+    stopFollowing = followArrows({
+      canSteer: () => canSteer,
+      onSteer: (next) => {
+        steering = next;
+      },
     });
   });
 
   afterEach(() => stopFollowing());
 
-  const press = (key: string) => window.dispatchEvent(new KeyboardEvent('keydown', { key }));
-  const release = (key: string) => window.dispatchEvent(new KeyboardEvent('keyup', { key }));
+  const press = (key: string) => window.dispatchEvent(new KeyboardEvent('keydown', { key, code: key }));
+  const release = (key: string) => window.dispatchEvent(new KeyboardEvent('keyup', { key, code: key }));
 
   it('steers for as long as an arrow is down', () => {
     press('ArrowRight');
@@ -45,6 +50,16 @@ describe('following the arrow keys', () => {
     press('ArrowRight');
     release('Meta');
 
+    expect(steering).toBe(0);
+  });
+
+  it('keeps steering until the arrow is released, even where it could not start', () => {
+    press('ArrowRight');
+    canSteer = false;
+    expect(steering).toBe(1);
+
+    release('ArrowRight');
+    press('ArrowRight');
     expect(steering).toBe(0);
   });
 });

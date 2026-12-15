@@ -67,7 +67,20 @@
   "gameboy3d": {
     "title": "remyShift in 3D",
     "description": "The 3D GameBoy of Rémy Cassagne's portfolio, under construction.",
-    "unavailable": "The 3D GameBoy cannot be shown in this browser."
+    "unavailable": "The 3D GameBoy cannot be shown in this browser.",
+    "controls": {
+      "console": "GameBoy buttons",
+      "up": "Up",
+      "down": "Down",
+      "left": "Left",
+      "right": "Right",
+      "a": "A",
+      "b": "B",
+      "start": "Start",
+      "select": "Select, changes the colours of the screen",
+      "light": "Screen light",
+      "volume": "Volume"
+    }
   },
   "error": {
     "title": "Oops, an error",

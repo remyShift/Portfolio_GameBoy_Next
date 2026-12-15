@@ -5,16 +5,28 @@ import { useFrame } from '@react-three/fiber';
 import { type Camera, MathUtils, type Object3D, PerspectiveCamera, Vector3 } from 'three';
 import { type Shot, turnOf } from '@/scene/fitShot';
 import { followVisitor, isAtRest } from '../consoleMotion';
-import { blendAt, type Framing, poseAt } from '../journey';
+import type { GameBoy, TouchZones } from '../gameBoy';
+import { blendAt, canPlayAt, type Framing, poseAt } from '../journey';
 import { LID_ANGLES, rotationOf, shotsIn } from './framings';
+import { nodeOf } from './nodes';
+import { touchZonesIn } from './touchZones';
 import { useConsoleMotion } from './useConsoleMotion';
+import { usePressedButtons } from './usePressedButtons';
+import { useTestCard } from './useTestCard';
 
 // Why: the first frame after a rest counts all the time spent without drawing.
 const LONGEST_FRAME = 1 / 20;
 
-/** The console, with the cartridge in its slot, seen and turned as the visitor asks. */
-export default function GameBoyModel({ model }: { model: Object3D }) {
-  const { visitorRef, motionRef } = useConsoleMotion();
+interface GameBoyModelProps {
+  model: Object3D;
+  gameBoy: GameBoy;
+}
+
+/** The console, with the cartridge in its slot, seen, turned and played as the visitor asks. */
+export default function GameBoyModel({ model, gameBoy }: GameBoyModelProps) {
+  const { visitorRef, motionRef } = useConsoleMotion(gameBoy.buttons);
+  usePressedButtons(model, gameBoy);
+  useTestCard(model, gameBoy);
 
   useLayoutEffect(() => {
     const cartridge = nodeOf(model, 'Cartridge');
@@ -31,10 +43,19 @@ export default function GameBoyModel({ model }: { model: Object3D }) {
     placeCamera(camera, shot);
     moveLid(model, blendAt(poseAt(motion.scrolled), LID_ANGLES));
     model.quaternion.copy(rotationOf(motion.turn, shot.azimuth));
+    moveTouchZones(
+      gameBoy,
+      canPlayAt(motion.scrolled) ? touchZonesIn(model, { camera, ...size, elevation: shot.elevation }) : null,
+    );
     if (!isAtRest(motion, visitorRef.current)) invalidate();
   });
 
   return <primitive object={model} />;
+}
+
+function moveTouchZones({ touchZones }: GameBoy, zones: TouchZones | null) {
+  // Why: the controls are laid out again at each change, and the console mostly moves without moving them.
+  if (JSON.stringify(zones) !== JSON.stringify(touchZones.get())) touchZones.set(zones);
 }
 
 /** Half the height of the view, one unit away from the camera. */
@@ -76,10 +97,4 @@ function moveLid(model: Object3D, angle: number) {
   nodeOf(model, 'Lid').rotation.x = angle;
   // The charm hangs from the lid, whatever its angle.
   nodeOf(model, 'Charm').rotation.x = -angle;
-}
-
-function nodeOf(model: Object3D, name: string): Object3D {
-  const node = model.getObjectByName(name);
-  if (!node) throw new Error(`The GameBoy model has no node named ${name}`);
-  return node;
 }
