@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { PROJECTS } from '@/content/facts';
 import { routing } from '@/i18n/routing';
 import { mountainCopyIn } from './copy';
 import { SHOWN_PROJECTS } from './mountainScreen';
@@ -28,6 +29,18 @@ describe.each(routing.locales)('the copy of the mountain in %s', (locale) => {
 
     expect(lines.join('')).toBeTruthy();
     for (const line of lines) expect(line.length).toBeLessThanOrEqual(LINE_LENGTH);
+  });
+
+  it.each(SHOWN_PROJECTS)('tells on one line what %s is made of', (project) => {
+    expect(copy.stacks[project]).toBeTruthy();
+    expect(copy.stacks[project].length).toBeLessThanOrEqual(LINE_LENGTH);
+  });
+
+  it('has a word for the link of each project that has one, and for no other', () => {
+    const linked = SHOWN_PROJECTS.filter((project) => PROJECTS[project].link);
+
+    expect(Object.keys(copy.links).toSorted()).toEqual(linked.toSorted());
+    expect(Object.values(copy.links).every(Boolean)).toBe(true);
   });
 
   it('never turns a page for a single word', () => {

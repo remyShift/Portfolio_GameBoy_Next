@@ -22,11 +22,11 @@
     },
     "e-commerce": {
       "title": "E-commerce platform",
-      "text": "Freelance work in a team of developers. We were rebuilding an online store while it stayed open, and from the outside almost nothing was meant to change. The rest is on the cartridge."
+      "text": "Freelance work in a team of developers. We were rebuilding an online store while it stayed open, and from the outside almost nothing was meant to change. The cartridge tells the rest."
     },
     "kicksfolio": {
       "title": "KicksFolio",
-      "text": "Between two jobs, I finished the app I wanted for my own sneakers. I took it to the App Store on my own. The rest is on the cartridge."
+      "text": "Between two jobs, I finished the app I wanted for my own sneakers. I took it to the App Store on my own. Put its cartridge in to see more."
     },
     "spash": {
       "title": "Developer at Spash",
@@ -77,6 +77,11 @@
     "drumn-learn": "An online drum machine to learn rhythms by style of music and share your own. It was our final project at Le Wagon, built by four of us in two weeks. With a teammate, I coded the drum machine itself. Four days before the end, we moved the whole app from mobile to desktop.",
     "enigma": "An adventure game on Pico-8, a retro console that only exists as software. Three of us wrote it in Lua at Ada Tech School. Red goblins have kidnapped a grandpa, and getting him back takes some work: a maze in the fog, lava and an island in the sky."
   },
+  "links": {
+    "kasten": "code",
+    "drumn-learn": "code",
+    "enigma": "play"
+  },
   "signs": {
     "camp": "The camp",
     "tent": "ME",
@@ -84,6 +89,8 @@
     "trail": "CAREER",
     "menu": "START: MENU",
     "steps": "steps",
+    "cartridge": "Cartridge",
+    "read": "read",
     "next": "next",
     "close": "close",
     "watch": "video",

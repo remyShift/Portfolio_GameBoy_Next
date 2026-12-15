@@ -1,4 +1,4 @@
-import { AVAILABLE_FROM, CAREER, EMAIL_ADDRESS, type Period } from '@/content/facts';
+import { AVAILABLE_FROM, CAREER, EMAIL_ADDRESS, type Period, PROJECTS, type Stack } from '@/content/facts';
 import type { Locale } from '@/types/locale';
 import { type MenuChoice, type ReadablePlace, SHOWN_PROJECTS, type ShownProject } from './mountainScreen';
 import { type Page, pagesOf } from './pages';
@@ -20,12 +20,29 @@ export interface MountainCopy {
   projects: Record<ShownProject | 'title', string>;
   /** What each project says once its cartridge is in. */
   cartridges: Record<ShownProject, Page[]>;
+  /** What each project is made of, on one line. */
+  stacks: Record<ShownProject, string>;
+  /** Where the link of a project goes, in a word. Some have none. */
+  links: Partial<Record<ShownProject, string>>;
   signs: Words['signs'];
 }
 
 type Words = typeof en;
 
 const WORDS: Record<Locale, Words> = { en, fr };
+const STACK_NAMES: Record<Stack, string> = {
+  css: 'CSS',
+  html: 'HTML',
+  js: 'JS',
+  lua: 'Lua',
+  next: 'Next.js',
+  rails: 'Rails',
+  react: 'React',
+  'react-native': 'React Native',
+  sql: 'SQL',
+  supabase: 'Supabase',
+  ts: 'TypeScript',
+};
 const CAREER_STEPS = TRAIL.filter((stop) => stop !== 'summit' && stop !== 'camp');
 const READABLE_PLACES: readonly ReadablePlace[] = ['summit', 'tent', 'radio', ...CAREER_STEPS];
 
@@ -44,6 +61,10 @@ export function mountainCopyIn(locale: Locale, availableFrom = AVAILABLE_FROM): 
     menu: words.menu,
     projects: words.projects,
     cartridges: recordOf(SHOWN_PROJECTS, (project) => pagesOf(words.cartridges[project])),
+    stacks: recordOf(SHOWN_PROJECTS, (project) =>
+      PROJECTS[project].stacks.map((stack) => STACK_NAMES[stack]).join(', '),
+    ),
+    links: words.links,
     signs: words.signs,
   };
 }

@@ -15,15 +15,13 @@ interface Stop {
 
 // In screens scrolled. A stop lasts long enough to land on it without aiming, and longest where one plays.
 const ARRIVAL: Stop = { framing: 'closed', start: 0, end: 0.2 };
+const PLAY_STOP: Stop = { framing: 'play', start: 2.6, end: 3.6 };
 const LAST_STOP: Stop = { framing: 'screen', start: 4.6, end: 5 };
-const STOPS: Stop[] = [
-  ARRIVAL,
-  { framing: 'threeQuarter', start: 1.2, end: 1.6 },
-  { framing: 'play', start: 2.6, end: 3.6 },
-  LAST_STOP,
-];
+const STOPS: Stop[] = [ARRIVAL, { framing: 'threeQuarter', start: 1.2, end: 1.6 }, PLAY_STOP, LAST_STOP];
 
 export const JOURNEY_LENGTH = LAST_STOP.end;
+// Why: a browser rounds the scroll to a pixel, which could fall just short of the stop.
+const SAFELY_IN_THE_STOP = 0.1;
 
 export function poseAt(scrolled: number): Pose {
   const left = STOPS.findLast(({ start }) => start <= scrolled) ?? ARRIVAL;
@@ -37,6 +35,17 @@ export function poseAt(scrolled: number): Pose {
 export function canPlayAt(scrolled: number): boolean {
   const { from, to } = poseAt(scrolled);
   return from === 'play' && to === 'play';
+}
+
+/** Whether the cartridges float around the console, in reach: they come once it is open, and leave when its screen fills the view. */
+export function canReachCartridgesAt(scrolled: number): boolean {
+  const { from, to } = poseAt(scrolled);
+  return from !== 'closed' && to !== 'screen';
+}
+
+/** The scroll from which to play a cartridge: the same when the visitor can already play. */
+export function scrollToPlayFrom(scrolled: number): number {
+  return canPlayAt(scrolled) ? scrolled : PLAY_STOP.start + SAFELY_IN_THE_STOP;
 }
 
 /** Whether to tell the visitor that the page goes on: from then on, they have scrolled through a whole view. */
