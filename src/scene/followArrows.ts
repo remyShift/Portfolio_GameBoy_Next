@@ -8,18 +8,26 @@ export function followArrows(onSteer: (steering: Steering) => void): () => void 
   const listening = new AbortController();
   const { signal } = listening;
 
+  let heldKeys: string[] = [];
+
+  const hold = (keys: string[]) => {
+    heldKeys = keys;
+    onSteer(STEERING_OF_KEYS[heldKeys.at(-1) ?? ''] ?? 0);
+  };
   const press = ({ key, repeat, altKey, ctrlKey, metaKey }: KeyboardEvent) => {
-    const steering = STEERING_OF_KEYS[key];
     // With another key, an arrow belongs to the browser: going back, for example.
-    if (steering && !repeat && !altKey && !ctrlKey && !metaKey) onSteer(steering);
+    if (!STEERING_OF_KEYS[key] || repeat || altKey || ctrlKey || metaKey) return;
+    hold([...heldKeys, key]);
   };
   const release = ({ key }: KeyboardEvent) => {
-    if (STEERING_OF_KEYS[key]) onSteer(0);
+    // Why: a Mac does not tell that an arrow is released while the Command key is down.
+    if (key === 'Meta') hold([]);
+    else if (STEERING_OF_KEYS[key]) hold(heldKeys.filter((heldKey) => heldKey !== key));
   };
 
   window.addEventListener('keydown', press, { signal });
   window.addEventListener('keyup', release, { signal });
   // A key released in another window is never heard here.
-  window.addEventListener('blur', () => onSteer(0), { signal });
+  window.addEventListener('blur', () => hold([]), { signal });
   return () => listening.abort();
 }
