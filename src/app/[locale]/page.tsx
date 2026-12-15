@@ -1,6 +1,7 @@
 import WelcomePage from '@/components/PageParts/Top/Welcome';
 import type { Metadata } from 'next';
 import { setRequestLocale, getTranslations } from 'next-intl/server';
+import { pageUrl } from '@/lib/siteUrls';
 
 type Params = Promise<{ locale: string }>;
 
@@ -10,7 +11,7 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
 
   return {
     description: t('home.description'),
-    alternates: { canonical: '/' },
+    alternates: { canonical: pageUrl('/', locale) },
   };
 }
 

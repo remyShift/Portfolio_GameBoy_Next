@@ -4,6 +4,7 @@ import MusicPlayer from '@/components/MusicPlayer';
 import { setRequestLocale, getTranslations, getMessages } from 'next-intl/server';
 import { NextIntlClientProvider } from 'next-intl';
 import { routing } from '@/i18n/routing';
+import { SITE_URL } from '@/lib/siteUrls';
 
 type Params = Promise<{ locale: string }>;
 
@@ -12,7 +13,7 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
   const t = await getTranslations({ locale, namespace: 'metadata' });
 
   return {
-    metadataBase: new URL('https://remy-shift.dev'),
+    metadataBase: new URL(SITE_URL),
     title: {
       default: 'Portfolio remyShift',
       template: '%s | Portfolio remyShift',
@@ -24,7 +25,6 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
     openGraph: {
       title: 'Portfolio remyShift',
       description: t('ogDescription'),
-      url: 'https://remy-shift.dev',
       siteName: 'remyshift',
       images: [
         {
@@ -44,7 +44,6 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
       images: ['/assets/img/thumbnail-og.png'],
     },
     keywords: ['portfolio', 'dev', 'developer', 'développeur', 'remyshift'],
-    alternates: { canonical: '/' },
   };
 }
 

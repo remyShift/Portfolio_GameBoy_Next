@@ -7,4 +7,4 @@ Allow: /
 User-agent: Twitterbot
 Allow: /
 
-Sitemap: https://remy-shift.dev/sitemap.xml 
+Sitemap: https://www.remy-shift.dev/sitemap.xml
