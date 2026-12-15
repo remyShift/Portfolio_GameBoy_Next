@@ -1,3 +1,5 @@
+@AGENTS.md
+
 # Portfolio
 
 Rémy's personal portfolio, live on `remy-shift.dev` (Vercel). Today it is one site drawn as a GameBoy. It is becoming several portfolios with the same projects and a different world each, picked by a wheel. `README.md` covers setup; the decisions and their reasons are in `docs/adr/`: read the ones that govern an area before touching it.
@@ -9,7 +11,7 @@ Rémy's personal portfolio, live on `remy-shift.dev` (Vercel). Today it is one s
 - next-intl 4: `en` by default without a prefix, `fr` under `/fr`. Next 16 calls the middleware a proxy: `src/proxy.ts`
 - Zod 4, React Hook Form, Resend for the contact form, framer-motion, Sonner
 - Vitest with Testing Library, ESLint 10 (flat config)
-- pnpm only, never npm or yarn
+- Node 22, fixed by `engines` in `package.json`, which Vercel follows. pnpm only, never npm or yarn
 
 Versions here are majors: `package.json` is the reference. This Next.js may differ from what you remember, so check its docs before using an API.
 
@@ -31,7 +33,9 @@ A new architectural decision gets its own ADR, next number, same shape as the ot
 ## Working
 
 - **Plan, then architecture, then code.** Agree on the approach before any change that is not trivial.
-- **Test first** (ADR 0004): the test comes before the code, next to the file (`*.test.ts(x)`). A bug fix starts with a test that reproduces the bug. Details in `.claude/skills/tdd.md`.
+- **TDD is mandatory on the domain** (ADR 0004): red, green, refactor, in short cycles. It is a way to design, not a rule about which file comes first. The method is in `.claude/skills/tdd.md`.
+- The domain is what the site decides: the choice of a portfolio, the content in both languages, the contact rules, the state behind a scene. It is plain TypeScript, without React or three.js. Rendering, 3D and animation are checked by eye: no end-to-end suite, no test on how things look.
+- A bug in the domain starts with a test that reproduces it.
 - Tests run real code. A mock only stands at a boundary the test cannot cross: the network, the clock, Resend. Assert what the user or the caller gets, not how the code got there.
 - **Done means all of these pass**: `pnpm lint`, `pnpm exec tsc --noEmit`, `pnpm test`, `pnpm build`. The build needs no secret.
 - If `pnpm build` crashes inside Turbopack for no clear reason, delete `.next` and try again: a stale cache does that.

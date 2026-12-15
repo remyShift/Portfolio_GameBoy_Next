@@ -6,7 +6,7 @@ Every page has its own music, the site speaks French and English, and the contac
 
 ## Run it
 
-You need Node 22 or later and [pnpm](https://pnpm.io/installation).
+You need Node 22 and [pnpm](https://pnpm.io/installation).
 
 ```bash
 git clone https://github.com/remyShift/Portfolio_GameBoy_Next.git

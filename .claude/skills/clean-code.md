@@ -103,5 +103,5 @@ Strict TypeScript is there to be used. If you are tempted to reach for any of th
 - [ ] No function over 30 lines (otherwise extract)
 - [ ] No hard-coded string that should live in `constants/` or a type
 - [ ] No obvious duplication (same Tailwind classes, same logic)
-- [ ] Tests written first, for new behavior as for fixes
+- [ ] Domain code built with TDD (see `tdd.md`), and no decision left inside a component or a scene
 - [ ] Every check listed in `CLAUDE.md` green locally
