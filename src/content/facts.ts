@@ -13,8 +13,11 @@ export const EMAIL_ADDRESS = 'contact@remy-shift.dev';
 export const TALK_VIDEO_URL = 'https://youtu.be/ByUHoqpBp6Q';
 
 export const CAREER = {
+  // Kasten and KicksFolio stand at the month they came out.
+  kasten: { from: '2026-12' },
   talk: { from: '2026-05' },
   'e-commerce': { from: '2025-09', until: '2026-12' },
+  kicksfolio: { from: '2025-09' },
   spash: { from: '2025-01', until: '2025-06' },
   'le-wagon': { from: '2024-10', until: '2024-12' },
   ada: { from: '2023-10', until: '2024-02' },

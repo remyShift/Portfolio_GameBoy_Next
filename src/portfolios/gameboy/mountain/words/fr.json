@@ -12,6 +12,10 @@
       "title": "Contact",
       "text": "Une mission, une question, un avis sur le site ? Écris-moi, l'adresse est juste au-dessus."
     },
+    "kasten": {
+      "title": "Kasten",
+      "text": "Mes notes Obsidian, rangées comme un vieux fichier de bibliothèque, avec un archiviste qui répond à mes questions. Je l'ai faite pour moi, puis ouverte à tout le monde. La suite est dans la cartouche."
+    },
     "talk": {
       "title": "Speaker à Lyon Craft",
       "text": "Mon premier talk : « Développeur par obstination, ou comment les galères valent mieux que les filières ». En 45 minutes, je raconte mon passage du porte à porte au code en production, avec deux refus à l'école 42, une école quittée et six mois sans mission. J'en retiens que la culture qu'on se construit en route compte plus que la formation qu'on a suivie."
@@ -19,6 +23,10 @@
     "e-commerce": {
       "title": "Mission e-commerce",
       "text": "Une mission freelance dans une équipe de développeurs. On reconstruisait un site e-commerce pendant qu'il tournait, et de l'extérieur presque rien ne devait changer. La suite est dans la cartouche."
+    },
+    "kicksfolio": {
+      "title": "KicksFolio",
+      "text": "Entre deux missions, j'ai fini l'app que je cherchais pour gérer mes sneakers. Je l'ai menée seul jusqu'à l'App Store. La suite est dans la cartouche."
     },
     "spash": {
       "title": "Développeur chez Spash",

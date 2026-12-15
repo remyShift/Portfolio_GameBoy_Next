@@ -33,8 +33,8 @@ const MEADOW: Ground = {
   sunnyRock: '#86b35c',
   shadedRock: '#457a4b',
 };
-const ROCK_TOP = 415;
-const MEADOW_TOP = 585;
+const ROCK_TOP = 583;
+const MEADOW_TOP = 753;
 const MOUNTAIN_TOP = 26;
 const PIXELS_BETWEEN_ROCKS = 8;
 

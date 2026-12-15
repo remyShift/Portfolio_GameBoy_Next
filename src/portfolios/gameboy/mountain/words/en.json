@@ -12,6 +12,10 @@
       "title": "Contact",
       "text": "Some work, a question, a thought about this site? Write to me, the address is just above."
     },
+    "kasten": {
+      "title": "Kasten",
+      "text": "My Obsidian notes, filed like an old library card catalogue, with an archivist who answers my questions. I built it for myself, then opened it to everyone. The rest is on the cartridge."
+    },
     "talk": {
       "title": "Speaker at Lyon Craft",
       "text": "My first talk, in French: \"Développeur par obstination\", or how I became a developer by sheer stubbornness. In 45 minutes, I go from selling door to door to shipping code to production, by way of two rejections from 42, a school I left and six months without work. What I took from it: the culture you build along the way matters more than the training you had."
@@ -19,6 +23,10 @@
     "e-commerce": {
       "title": "E-commerce platform",
       "text": "Freelance work in a team of developers. We were rebuilding an online store while it stayed open, and from the outside almost nothing was meant to change. The rest is on the cartridge."
+    },
+    "kicksfolio": {
+      "title": "KicksFolio",
+      "text": "Between two jobs, I finished the app I wanted for my own sneakers. I took it to the App Store on my own. The rest is on the cartridge."
     },
     "spash": {
       "title": "Developer at Spash",

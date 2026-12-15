@@ -1,5 +1,5 @@
 import type { CareerStep } from '@/portfolios/gameboy/mountain/trail';
-import { INK, LAMP, RED, WHITE } from './colors';
+import { INK, LAMP, RED, SUN, WHITE } from './colors';
 import { CAREER_POINTS, STOP_POINTS } from './geography';
 import type { Pixels, Point, Shape } from './pixels';
 
@@ -24,7 +24,17 @@ const POOL: Landmark = {
   ],
 };
 
+const DRAWERS = [-21, -14, -7].flatMap((y) => [-12, 1].map((x) => [x, y] as const));
+
 const LANDMARKS: Record<CareerStep, Landmark> = {
+  kasten: {
+    shapes: [[-15, -24, 30, 24, DOOR, 1]],
+    details: DRAWERS.flatMap(([x, y]): Shape[] => [
+      [x, y, 11, 6, '#c98f55'],
+      [x + 3, y + 1, 5, 2, WHITE],
+      [x + 5, y + 4, 1, 1, INK],
+    ]),
+  },
   talk: {
     shapes: [
       [-15, -26, 30, 18, WHITE],
@@ -45,6 +55,20 @@ const LANDMARKS: Record<CareerStep, Landmark> = {
       [-16, -25, 33, 1, INK],
       [-10, -12, 10, 8, '#9cd0ec'],
       [4, -12, 7, 12, DOOR],
+    ],
+  },
+  kicksfolio: {
+    shapes: [
+      [-11, -27, 8, 8, RED, 1],
+      [-11, -22, 22, 6, RED, 1],
+      [-12, -17, 24, 3, WHITE, 1],
+      [-15, -11, 30, 11, SUN],
+      [-17, -14, 34, 4, '#e0902a'],
+    ],
+    details: [
+      [-2, -22, 2, 2, WHITE],
+      [2, -21, 2, 2, WHITE],
+      [-5, -8, 10, 4, WHITE],
     ],
   },
   spash: {
