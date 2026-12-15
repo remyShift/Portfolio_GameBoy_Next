@@ -22,8 +22,10 @@ export default async function GameBoy3dPage({ params }: { params: Params }) {
   const t = await getTranslations({ locale, namespace: 'gameboy3d' });
 
   return (
-    <main className="flex h-dvh flex-col">
-      <h1 className="px-6 pt-8 text-center text-base leading-relaxed sm:text-xl">{t('title')}</h1>
+    <main className="relative">
+      <h1 className="absolute inset-x-0 top-0 px-6 pt-8 text-center text-base leading-relaxed sm:text-xl">
+        {t('title')}
+      </h1>
       <GameBoyStage unavailableMessage={t('unavailable')} />
     </main>
   );

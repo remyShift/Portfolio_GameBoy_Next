@@ -2,6 +2,7 @@
 
 import { useCallback, useState } from 'react';
 import dynamic from 'next/dynamic';
+import { JOURNEY_LENGTH } from './journey';
 
 // Why: three.js and the model come after the text of the page, which never waits for them.
 const GameBoyScene = dynamic(() => import('./scene/GameBoyScene'), { ssr: false });
@@ -16,15 +17,19 @@ export default function GameBoyStage({ unavailableMessage }: { unavailableMessag
 
   if (isUnavailable) {
     return (
-      <p role="status" className="m-auto max-w-prose px-6 text-center text-sm leading-relaxed">
-        {unavailableMessage}
-      </p>
+      <div className="flex h-svh items-center justify-center">
+        <p role="status" className="max-w-prose px-6 text-center text-sm leading-relaxed">
+          {unavailableMessage}
+        </p>
+      </div>
     );
   }
 
   return (
-    <div aria-hidden="true" className="min-h-0 flex-1">
-      <GameBoyScene onFailure={giveUp} />
+    <div aria-hidden="true" style={{ height: `calc(${JOURNEY_LENGTH + 1} * 100svh)` }}>
+      <div className="sticky top-0 h-svh cursor-grab touch-pan-y select-none active:cursor-grabbing">
+        <GameBoyScene onFailure={giveUp} />
+      </div>
     </div>
   );
 }
