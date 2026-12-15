@@ -7,7 +7,8 @@ export function spokenTextOf({ place, view }: MountainScreen, copy: MountainCopy
   if (view.kind === 'menu') return `${copy.menu.title}: ${copy.menu[view.choice].toLowerCase()}`;
   if (view.kind === 'projects') return `${copy.projects.title}: ${copy.projects[view.choice]}`;
   if (place === 'camp') return copy.signs.camp;
-  return view.kind === 'reading' ? pageOf(place, view.page, copy) : nameOf(place, copy);
+  if (view.kind === 'trail') return nameOf(place, copy);
+  return view.isAddressCopied ? copy.signs.copied : pageOf(place, view.page, copy);
 }
 
 /** What the A button does on a page, in a word. */

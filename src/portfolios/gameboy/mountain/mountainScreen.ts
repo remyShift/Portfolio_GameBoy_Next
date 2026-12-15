@@ -19,7 +19,7 @@ export type ReadablePlace = Exclude<Place, 'camp'>;
 
 export type View =
   | { kind: 'trail' }
-  | { kind: 'reading'; page: number }
+  | { kind: 'reading'; page: number; isAddressCopied?: boolean }
   | { kind: 'menu'; choice: MenuChoice }
   | { kind: 'projects'; choice: ShownProject };
 
@@ -91,7 +91,14 @@ function whileReading(screen: MountainScreen, page: number, { button, pageCount 
   if (isDirection(button)) return { screen: readNext(screen, button) };
   if (button !== 'a') return { screen };
   if (page + 1 < pageCount(place)) return { screen: { place, view: { kind: 'reading', page: page + 1 } } };
-  return { screen: closed, request: offerAt(place) };
+  const request = offerAt(place);
+  return { screen: request?.kind === 'write-email' ? screen : closed, request };
+}
+
+/** The radio once the address is copied. The visitor may have left it in the meantime. */
+export function withAddressCopied(screen: MountainScreen): MountainScreen {
+  if (screen.place !== 'radio' || screen.view.kind !== 'reading') return screen;
+  return { ...screen, view: { ...screen.view, isAddressCopied: true } };
 }
 
 function readNext(screen: MountainScreen, direction: Direction): MountainScreen {

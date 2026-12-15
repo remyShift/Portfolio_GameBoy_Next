@@ -18,7 +18,7 @@ export function paintProject(pixels: Pixels, { project, view }: ProjectScreen, c
     title: copy.projects[project],
     subtitle: copy.stacks[project],
     lines: pages[view.page] ?? [],
-    position: `${view.page + 1}/${pages.length}`,
+    note: `${view.page + 1}/${pages.length}`,
     action: projectActionAt({ project, view }, copy),
   });
   paintArrow(pixels, FADED_INK, { x: 50, y: 185, way: 'left' });

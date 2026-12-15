@@ -1,6 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import type { Button } from '../buttons';
-import { type MountainScreen, MOUNTAIN_AT_START, type Outcome, outcomeOf, SHOWN_PROJECTS } from './mountainScreen';
+import {
+  type MountainScreen,
+  MOUNTAIN_AT_START,
+  type Outcome,
+  outcomeOf,
+  SHOWN_PROJECTS,
+  withAddressCopied,
+} from './mountainScreen';
 
 const TWO_PAGES = () => 2;
 
@@ -75,6 +82,29 @@ describe('reading', () => {
 
   it('asks for nothing before the last page', () => {
     expect(press(['down', 'down', 'a', 'a']).request).toBeUndefined();
+  });
+});
+
+describe('the radio', () => {
+  const LAST_PAGE = press(['right', 'a', 'a']).screen;
+
+  it('stays open after A, which writes: the address is on it', () => {
+    expect(press(['a'], LAST_PAGE).screen).toEqual(LAST_PAGE);
+  });
+
+  it('tells that the address is copied, until the visitor closes it', () => {
+    const copied = withAddressCopied(LAST_PAGE);
+
+    expect(copied.view).toEqual({ kind: 'reading', page: 1, isAddressCopied: true });
+    expect(press(['b', 'a'], copied).screen.view).toEqual({ kind: 'reading', page: 0 });
+  });
+
+  it('tells nothing to a visitor who has already left it', () => {
+    const left = press(['b'], LAST_PAGE).screen;
+    const elsewhere = press(['down', 'a']).screen;
+
+    expect(withAddressCopied(left)).toBe(left);
+    expect(withAddressCopied(elsewhere)).toBe(elsewhere);
   });
 });
 
