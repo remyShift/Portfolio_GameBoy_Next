@@ -8,6 +8,7 @@ import {
   type MountainScreen,
   outcomeOf,
   type ReadablePlace,
+  withAddressCopied,
 } from './mountainScreen';
 
 /** The mountain shown on the screen of the console, climbed with its buttons. */
@@ -17,6 +18,8 @@ export interface Mountain {
   press: (press: Press) => void;
   /** Lets `elapsed` seconds pass for the climber. */
   advance: (elapsed: number) => void;
+  /** Tells the visitor that the address is copied. */
+  confirmCopy: () => void;
   /** Returns what stops listening. */
   onRequest: (listener: (request: MountainRequest) => void) => () => void;
 }
@@ -36,6 +39,7 @@ export function createMountain(pageCount: (place: ReadablePlace) => number): Mou
       if (outcome.request) requests.tell(outcome.request);
     },
     advance: (elapsed) => climber.set(climberAfter(climber.get(), screen.get().place, elapsed)),
+    confirmCopy: () => screen.set(withAddressCopied(screen.get())),
     onRequest: requests.listen,
   };
 }

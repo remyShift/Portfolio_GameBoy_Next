@@ -95,6 +95,7 @@
     "close": "close",
     "watch": "video",
     "write": "write",
+    "copied": "address copied",
     "scroll": "Scroll down"
   }
 }

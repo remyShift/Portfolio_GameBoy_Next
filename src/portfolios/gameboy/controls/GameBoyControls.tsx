@@ -61,8 +61,8 @@ function useReleaseInTime({ buttons, isReadyToPlay }: { buttons: Buttons; isRead
 function useClickSound(buttons: Buttons) {
   useEffect(
     () =>
-      buttons.onPress(({ isRepeated }) => {
-        if (!isRepeated) playNavClickBlip(unlockAudioContext());
+      buttons.onPress(({ button }) => {
+        if (button === 'a' || button === 'b') playNavClickBlip(unlockAudioContext());
       }),
     [buttons],
   );

@@ -32,7 +32,7 @@ export function paintPanel(pixels: Pixels, { place, view }: MountainScreen, copy
       SHOWN_PROJECTS.indexOf(view.choice),
     );
   }
-  if (view.kind === 'reading' && place !== 'camp') paintReading(pixels, { place, page: view.page, copy });
+  if (view.kind === 'reading' && place !== 'camp') paintReading(pixels, { ...view, place, copy });
 }
 
 function paintFrame({ fill }: Pixels, [x, y, width, height]: Box) {
@@ -60,16 +60,17 @@ function paintList(pixels: Pixels, labels: readonly string[], chosen: number) {
 interface Reading {
   place: ReadablePlace;
   page: number;
+  isAddressCopied?: boolean;
   copy: MountainCopy;
 }
 
-function paintReading(pixels: Pixels, { place, page, copy }: Reading) {
+function paintReading(pixels: Pixels, { place, page, isAddressCopied, copy }: Reading) {
   const { title, subtitle, pages } = copy.entries[place];
   paintPage(pixels, {
     title,
     subtitle,
     lines: pages[page] ?? [],
-    position: `${page + 1}/${pages.length}`,
+    note: isAddressCopied ? copy.signs.copied : `${page + 1}/${pages.length}`,
     action: actionAt(place, page, copy),
   });
   if (place !== 'tent' && place !== 'radio') paintStepsHint(pixels, copy.signs.steps);
@@ -79,14 +80,14 @@ interface PrintedPage {
   title: string;
   subtitle: string;
   lines: Page;
-  /** Which page it is, out of how many. */
-  position: string;
+  /** Which page it is, out of how many, or what just happened. */
+  note: string;
   /** What A does there. */
   action: string;
 }
 
 /** A page of text, under what is left of the picture. */
-export function paintPage(pixels: Pixels, { title, subtitle, lines, position, action }: PrintedPage) {
+export function paintPage(pixels: Pixels, { title, subtitle, lines, note, action }: PrintedPage) {
   const { fill, write } = pixels;
   paintFrame(pixels, [0, READING_TOP, SCREEN_WIDTH, SCREEN_HEIGHT - READING_TOP]);
   write(title, [MARGIN, 63], { color: RED });
@@ -95,7 +96,7 @@ export function paintPage(pixels: Pixels, { title, subtitle, lines, position, ac
   lines.forEach((line, row) => write(line, [MARGIN, 94 + row * LINE_HEIGHT], { color: INK }));
 
   fill('#e8f1f7', [6, 176, SCREEN_WIDTH - 12, 18]);
-  write(position, [MARGIN, 181], { color: FADED_INK });
+  write(note, [MARGIN, 181], { color: FADED_INK });
   paintButtonHint(pixels, { button: 'A', label: action, top: 178, color: RED });
 }
 

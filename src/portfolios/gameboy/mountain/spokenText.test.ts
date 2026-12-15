@@ -35,6 +35,10 @@ describe('what a screen reader says of the screen, which is a picture', () => {
     expect(heard('summit', { kind: 'reading', page: 0 })).toMatch(/A: close$/);
   });
 
+  it('is only that the address is copied, once it is', () => {
+    expect(heard('radio', { kind: 'reading', page: 0, isAddressCopied: true })).toBe('address copied');
+  });
+
   it('is the choice in a list, in small letters that are not spelled out', () => {
     expect(heard('camp', { kind: 'menu', choice: 'about' })).toBe('Menu: about me');
     expect(heard('camp', { kind: 'projects', choice: 'kasten' })).toBe('Projects: Kasten');
