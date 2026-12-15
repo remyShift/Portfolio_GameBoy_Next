@@ -49,3 +49,6 @@ next-env.d.ts
 # audit artifacts
 /.playwright-mcp/
 /audit-*.png
+
+# Blender backups
+*.blend1
