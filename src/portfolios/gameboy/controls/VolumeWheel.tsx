@@ -1,5 +1,4 @@
 import { type PointerEvent, useRef } from 'react';
-import { playNavClickBlip, unlockAudioContext } from '@/lib/retroAudio';
 import { useObservable } from '@/scene/useObservable';
 import { LOUDEST_NOTCH, type VolumeWheel as Wheel } from '../volumeWheel';
 import { HELD, TOUCH_ZONE } from './styles';
@@ -20,11 +19,6 @@ export default function VolumeWheel({ wheel, label, style }: VolumeWheelProps) {
   const notch = useObservable(wheel.notch);
   const gripRef = useRef({ y: 0, notch: 0 });
 
-  const turnTo = (nextNotch: number) => {
-    const before = wheel.notch.get();
-    wheel.turnTo(nextNotch);
-    if (wheel.notch.get() !== before) playNavClickBlip(unlockAudioContext());
-  };
   const grip = ({ button, currentTarget, pointerId, clientY }: PointerEvent<HTMLElement>) => {
     if (button !== 0) return;
     currentTarget.setPointerCapture(pointerId);
@@ -32,7 +26,7 @@ export default function VolumeWheel({ wheel, label, style }: VolumeWheelProps) {
   };
   const turn = ({ currentTarget, pointerId, clientY }: PointerEvent<HTMLElement>) => {
     if (!currentTarget.hasPointerCapture(pointerId)) return;
-    turnTo(gripRef.current.notch + (gripRef.current.y - clientY) / PIXELS_PER_NOTCH);
+    wheel.turnTo(gripRef.current.notch + (gripRef.current.y - clientY) / PIXELS_PER_NOTCH);
   };
 
   return (
@@ -51,7 +45,7 @@ export default function VolumeWheel({ wheel, label, style }: VolumeWheelProps) {
         aria-label={label}
         aria-valuetext={`${notch * PERCENT_PER_NOTCH}%`}
         className="pointer-events-none h-full w-full opacity-0"
-        onChange={({ target }) => turnTo(target.valueAsNumber)}
+        onChange={({ target }) => wheel.turnTo(target.valueAsNumber)}
       />
     </div>
   );
