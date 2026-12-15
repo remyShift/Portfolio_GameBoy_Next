@@ -13,6 +13,8 @@ export default defineConfig({
     environment: 'jsdom',
     globals: true,
     setupFiles: ['./vitest.setup.ts'],
+    // Why: next-intl imports next/navigation without its extension, which only a bundler resolves.
+    server: { deps: { inline: ['next-intl'] } },
     // Why: .claude/worktrees/ holds checkouts of other branches inside the repo.
     // Git ignores it, vitest does not, so their tests would run against this tree.
     exclude: [...configDefaults.exclude, '**/.claude/**'],
