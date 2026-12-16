@@ -19,15 +19,20 @@
     }
   },
   "doorToDoor": {
-    "title": "Door to door, the character",
-    "description": "The character of the next portfolio, while it is being built: make them climb, walk, turn around and ring.",
-    "unavailable": "The character cannot be shown in this browser.",
+    "title": "Door to door, the building",
+    "description": "The building of the next portfolio, while it is being built: climb its ten floors and ring at the doors.",
+    "unavailable": "The building cannot be shown in this browser.",
+    "hint": "Scroll to climb, press a door to ring",
+    "floor": "Floor {number}, {name}",
     "controls": {
-      "up": "One floor up",
-      "down": "One floor down",
-      "left": "Walk left",
-      "right": "Walk right",
-      "ring": "Ring"
+      "panel": "Floors",
+      "ring": "Ring at {name}",
+      "closeDoor": "Close the door",
+      "write": "Your place: ring to write to me"
+    },
+    "answers": {
+      "opened": "The door opens: {name}.",
+      "slammed": "{name}: the door is slammed, twice."
     },
     "floors": {
       "maximo": "Maximo",

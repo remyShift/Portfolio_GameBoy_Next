@@ -13,6 +13,8 @@ const POSES: readonly Pose[] = ['standing', 'striding', 'passing', 'ringing'];
 export interface Costume {
   layers: Record<Layer, Mesh>;
   wear: (floor: Floor, pose: Pose) => void;
+  /** Cuts a look in advance, so that putting it on does not wait for the scissors. */
+  prepare: (floor: Floor) => void;
   /** Writes on the cooler, once the font is there. */
   letterCooler: (fontFamily: string) => void;
   /** -1 in a mirror and 1 otherwise: a word is turned back, to be read all the same. */
@@ -25,12 +27,13 @@ export function createCostume(): Costume {
   const layers = createLayers();
   let word: ReturnType<typeof createLettering> | null = null;
   let worn: Floor | null = null;
+  const prepare = (floor: Floor) => POSES.forEach((pose) => eachSheet(floor, pose, sheets.sheetOf));
 
   return {
     layers,
+    prepare,
     wear: (floor, pose) => {
-      // Why: cut in advance, so that the first step does not wait for the scissors.
-      if (floor !== worn) POSES.forEach((next) => eachSheet(floor, next, sheets.sheetOf));
+      if (floor !== worn) prepare(floor);
       worn = floor;
 
       layers.neck.visible = false;

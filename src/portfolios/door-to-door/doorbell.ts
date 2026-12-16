@@ -1,0 +1,71 @@
+import { createObservable, type Observed } from '@/scene/observable';
+import { CLOSED_DOORS, type Doors, doorsAfter } from './doors';
+import type { Floor } from './looks';
+import { visitAfter, type VisitedFloor } from './visit';
+
+/** How a visit ended: in front of an open door, or of one that was slammed. */
+export interface Answer {
+  floor: VisitedFloor;
+  isOpen: boolean;
+}
+
+/** The bells of the building, and the doors that open when they ring. */
+export interface Doorbell {
+  answer: Observed<Answer | null>;
+  /** Rings at a door as soon as the character is there. Closes it when it is already open. */
+  ring: (floor: VisitedFloor) => void;
+  /** Lets go of the door, or of the idea to ring, unless the character stays at it. There is no door on the stairs. */
+  leaveUnless: (door: Floor | null) => void;
+  isRinging: () => boolean;
+  openingOf: (floor: Floor) => number;
+  /** Lets some seconds go by. */
+  advance: (elapsed: number, canRingAt: (floor: VisitedFloor) => boolean) => void;
+  isAtRest: () => boolean;
+}
+
+/** A visit from the moment it is asked for. It starts once the character is at the door. */
+interface Errand {
+  floor: VisitedFloor;
+  seconds: number;
+  hasStarted: boolean;
+}
+
+export function createDoorbell(): Doorbell {
+  const answer = createObservable<Answer | null>(null);
+  let doors: Doors = CLOSED_DOORS;
+  let errand: Errand | null = null;
+
+  const visit = () => (errand?.hasStarted ? visitAfter(errand.seconds, errand.floor) : null);
+  const startOver = (next: Errand | null) => {
+    errand = next;
+    answer.set(null);
+  };
+
+  return {
+    answer,
+    ring: (floor) => {
+      const isAsked = errand?.floor === floor;
+      const answered = answer.get();
+      if (isAsked && !answered) return;
+      startOver(isAsked && answered?.isOpen ? null : { floor, seconds: 0, hasStarted: false });
+    },
+    leaveUnless: (door) => {
+      if (errand && errand.floor !== door) startOver(null);
+    },
+    isRinging: () => visit()?.isRinging ?? false,
+    openingOf: (floor) => doors.get(floor) ?? 0,
+    advance: (elapsed, canRingAt) => {
+      if (errand) errand = errandAfter(errand, elapsed, canRingAt);
+      const current = visit();
+      if (errand && current?.isOver && !answer.get()) answer.set({ floor: errand.floor, isOpen: current.opening > 0 });
+      doors = doorsAfter(doors, errand && current && { floor: errand.floor, opening: current.opening }, elapsed);
+    },
+    isAtRest: () =>
+      (errand === null || answer.get() !== null) && [...doors.keys()].every((open) => open === errand?.floor),
+  };
+}
+
+function errandAfter(errand: Errand, elapsed: number, canRingAt: (floor: VisitedFloor) => boolean): Errand {
+  if (errand.hasStarted) return { ...errand, seconds: errand.seconds + elapsed };
+  return { ...errand, hasStarted: canRingAt(errand.floor) };
+}

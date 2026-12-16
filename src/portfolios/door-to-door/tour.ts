@@ -1,19 +1,35 @@
-import type { Steering } from '@/scene/followArrows';
 import { createListeners } from '@/scene/listeners';
 import { createObservable, type Observed } from '@/scene/observable';
-import { type Character, characterAfter, characterOn, isAtRest, ringBell, type Wish } from './character';
+import {
+  type Character,
+  characterAfter,
+  characterAt,
+  doorAt,
+  floorAt,
+  isAtDoor,
+  isAtRest,
+  type Wish,
+} from './character';
+import { createDoorbell, type Doorbell } from './doorbell';
 import { type Floor, FLOORS } from './looks';
-
-const [FIRST_FLOOR] = FLOORS;
+import { positionAt, scrollToDoorOf } from './pageScroll';
+import type { VisitedFloor } from './visit';
 
 /** The character in the building, and what the visitor asks of them. */
-export interface Tour {
+export interface Tour extends Pick<Doorbell, 'answer' | 'isRinging' | 'openingOf'> {
+  /** Where the visitor wants the character to be, even when they are still on their way. */
   floor: Observed<Floor>;
+  /** Whether the visitor has already climbed or rung: they know what can be done here. */
+  hasExplored: Observed<boolean>;
   character: () => Character;
+  /** The page is scrolled this far, in screens. */
+  followScroll: (scrolled: number) => void;
+  goTo: (floor: Floor) => void;
+  /** To the next door above, from a door or from the stairs. */
   goUp: () => void;
   goDown: () => void;
-  steer: (steering: Steering) => void;
-  ring: () => void;
+  /** Takes the character to a door to ring there. Closes it when it is open. */
+  ring: (floor: VisitedFloor) => void;
   prefersLessMotion: () => boolean;
   preferLessMotion: (prefersLessMotion: boolean) => void;
   /** Lets some seconds go by. */
@@ -21,40 +37,73 @@ export interface Tour {
   isAtRest: () => boolean;
   /** Calls back each time the visitor asks for something. Returns what stops it. */
   onRequest: (listener: () => void) => () => void;
+  /** Calls back with how far to scroll the page, in screens, for it to be where the visitor wants to go. */
+  onScrollRequest: (listener: (scrolled: number) => void) => () => void;
 }
 
+const [FIRST_FLOOR] = FLOORS;
+
 export function createTour(): Tour {
-  const floor = createObservable<Floor>(FIRST_FLOOR);
+  const doorbell = createDoorbell();
+  const hasExplored = createObservable(false);
   const requests = createListeners<void>();
-  let character = characterOn(FIRST_FLOOR);
-  let wish: Wish = { floor: FIRST_FLOOR, steering: 0, prefersLessMotion: false };
+  const { wish, ask, ...itinerary } = createItinerary(({ position }) => {
+    doorbell.leaveUnless(doorAt(position));
+    if (floorAt(position) !== FIRST_FLOOR) hasExplored.set(true);
+    requests.tell();
+  });
+  let character = characterAt(FIRST_FLOOR);
+
+  return {
+    ...itinerary,
+    answer: doorbell.answer,
+    hasExplored,
+    character: () => character,
+    isRinging: doorbell.isRinging,
+    openingOf: doorbell.openingOf,
+    followScroll: (scrolled) => ask({ position: positionAt(scrolled) }),
+    ring: (visited) => {
+      itinerary.goTo(visited);
+      doorbell.ring(visited);
+      hasExplored.set(true);
+      requests.tell();
+    },
+    prefersLessMotion: () => wish().prefersLessMotion,
+    preferLessMotion: (prefersLessMotion) => ask({ prefersLessMotion }),
+    advance: (elapsed) => {
+      character = characterAfter(character, wish(), elapsed);
+      const passed = wish().prefersLessMotion ? Infinity : elapsed;
+      doorbell.advance(passed, (visited) => isAtDoor(character, visited));
+    },
+    isAtRest: () => isAtRest(character, wish()) && doorbell.isAtRest(),
+    onRequest: requests.listen,
+  };
+}
+
+/** Where the visitor wants to go, whether they scroll the page or ask for a floor. */
+function createItinerary(onChange: (wish: Wish) => void) {
+  const floor = createObservable<Floor>(FIRST_FLOOR);
+  const scrollRequests = createListeners<number>();
+  let wish: Wish = { position: 0, prefersLessMotion: false };
 
   const ask = (change: Partial<Wish>) => {
     wish = { ...wish, ...change };
-    floor.set(wish.floor);
-    requests.tell();
+    floor.set(floorAt(wish.position));
+    onChange(wish);
   };
-  const climb = (floors: number) => {
-    const next = FLOORS[FLOORS.indexOf(wish.floor) + floors];
-    if (next) ask({ floor: next });
+  const goTo = (destination: Floor | undefined) => {
+    if (!destination || doorAt(wish.position) === destination) return;
+    ask({ position: FLOORS.indexOf(destination) });
+    scrollRequests.tell(scrollToDoorOf(destination));
   };
 
   return {
+    wish: () => wish,
+    ask,
     floor,
-    character: () => character,
-    goUp: () => climb(1),
-    goDown: () => climb(-1),
-    steer: (steering) => ask({ steering }),
-    ring: () => {
-      character = ringBell(character);
-      requests.tell();
-    },
-    prefersLessMotion: () => wish.prefersLessMotion,
-    preferLessMotion: (prefersLessMotion) => ask({ prefersLessMotion }),
-    advance: (elapsed) => {
-      character = characterAfter(character, wish, elapsed);
-    },
-    isAtRest: () => isAtRest(character, wish),
-    onRequest: requests.listen,
+    goTo,
+    goUp: () => goTo(FLOORS[Math.floor(wish.position) + 1]),
+    goDown: () => goTo(FLOORS[Math.ceil(wish.position) - 1]),
+    onScrollRequest: scrollRequests.listen,
   };
 }

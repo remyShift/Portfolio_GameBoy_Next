@@ -2,17 +2,20 @@ import { describe, expect, it } from 'vitest';
 import {
   type Character,
   characterAfter,
-  characterOn,
+  characterAt,
   foldOf,
+  isAtDoor,
   isAtRest,
   poseOf,
-  ringBell,
+  stepsMadeBy,
   type Wish,
 } from './character';
 
 const FRAME = 1 / 60;
-const STANDING: Wish = { floor: 'maximo', steering: 0, prefersLessMotion: false };
-const WALKING_RIGHT: Wish = { ...STANDING, steering: 1 };
+
+function wishFor(position: number): Wish {
+  return { position, prefersLessMotion: false };
+}
 
 /** Every state the character goes through, one per frame. */
 function film(character: Character, wish: Wish, seconds: number): Character[] {
@@ -25,112 +28,125 @@ function film(character: Character, wish: Wish, seconds: number): Character[] {
   return frames;
 }
 
-const last = (frames: Character[]) => frames.at(-1) ?? characterOn('maximo');
-const posesOf = (frames: Character[]) => frames.map(poseOf).filter((pose, index, poses) => pose !== poses[index - 1]);
+const last = (frames: Character[]) => frames.at(-1) ?? characterAt('maximo');
+const posesOf = (frames: Character[]) =>
+  frames.map((frame) => poseOf(frame)).filter((pose, index, poses) => pose !== poses[index - 1]);
+const sidesOf = (frames: Character[]) =>
+  frames.map((frame) => foldOf(frame).side).filter((side, index, sides) => side !== sides[index - 1]);
 
-describe('a character who walks', () => {
-  it('stands still until asked to go somewhere', () => {
-    expect(film(characterOn('maximo'), STANDING, 1).map(poseOf)).not.toContain('striding');
+describe('a character at a door', () => {
+  it('stands there, turned to the bell on their left, until asked to go somewhere', () => {
+    const frames = film(characterAt('ada'), wishFor(2), 1);
+
+    expect(posesOf(frames)).toEqual(['standing']);
+    expect(foldOf(last(frames))).toEqual({ side: 'left', angle: 0 });
+    expect(isAtDoor(last(frames), 'ada')).toBe(true);
+    expect(isAtDoor(last(frames), 'maximo')).toBe(false);
   });
 
-  it('puts one foot in front of the other', () => {
-    expect(posesOf(film(characterOn('maximo'), WALKING_RIGHT, 0.6)).slice(0, 3)).toEqual([
-      'striding',
-      'passing',
-      'striding',
-    ]);
+  it('raises a finger when they ring', () => {
+    expect(poseOf(characterAt('ada'), { isRinging: true })).toBe('ringing');
+  });
+});
+
+describe('a character who climbs', () => {
+  const climb = film(characterAt('maximo'), wishFor(1), 5);
+
+  it('puts one foot in front of the other, then stands at the next door', () => {
+    expect(posesOf(climb).slice(0, 3)).toEqual(['striding', 'passing', 'striding']);
+    expect(posesOf(climb).at(-1)).toBe('standing');
+    expect(isAtDoor(last(climb), 'school-42')).toBe(true);
   });
 
-  it('stands again as soon as they stop', () => {
-    const walked = last(film(characterOn('maximo'), WALKING_RIGHT, 0.5));
+  it('takes long enough to be seen, but does not keep the visitor waiting', () => {
+    const seconds = climb.findIndex((frame) => isAtDoor(frame, 'school-42')) * FRAME;
 
-    expect(poseOf(characterAfter(walked, STANDING, FRAME))).toBe('standing');
+    expect(seconds).toBeGreaterThan(1.2);
+    expect(seconds).toBeLessThan(3);
   });
 
-  it('stops at the end of the landing, and stands there', () => {
-    const [before, after] = film(characterOn('maximo'), WALKING_RIGHT, 10).slice(-2);
+  it('never moves their legs too fast to be seen', () => {
+    const paces = climb
+      .slice(1)
+      .map((frame, index) => stepsMadeBy(frame) - stepsMadeBy(climb[index] ?? frame))
+      .filter((pace) => pace > 0);
 
-    expect(after?.place).toBe(before?.place);
-    expect(after && poseOf(after)).toBe('standing');
+    expect(Math.max(...paces)).toBeLessThanOrEqual(10 * FRAME);
+  });
+
+  it('is never more than a floor away from where the page is', () => {
+    expect(characterAfter(characterAt('maximo'), wishFor(7), FRAME).position).toBeGreaterThanOrEqual(6);
+    expect(characterAfter(characterAt('kasten'), wishFor(2), FRAME).position).toBeLessThanOrEqual(3);
+  });
+
+  it('stands on the stairs when the visitor stops halfway', () => {
+    const stopped = last(film(characterAt('maximo'), wishFor(0.3), 4));
+
+    expect(stopped.position).toBe(0.3);
+    expect(poseOf(stopped)).toBe('standing');
   });
 });
 
 describe('a character made of paper', () => {
-  const WALKING_LEFT: Wish = { ...STANDING, steering: -1 };
-  const ON_THE_NEXT_FLOOR: Wish = { ...STANDING, floor: 'school-42' };
+  const up = film(characterAt('maximo'), wishFor(1), 5);
+  const down = film(characterAt('school-42'), wishFor(0), 5);
 
-  it('flips like a card to go the other way', () => {
-    expect(foldOf(characterOn('maximo'))).toEqual({ side: 'right', angle: 0 });
-    expect(foldOf(last(film(characterOn('maximo'), WALKING_LEFT, 2)))).toEqual({ side: 'left', angle: 0 });
+  it('flips like a card to go to the stairs, and once more to come back by the second flight', () => {
+    expect(sidesOf(up)).toEqual(['left', 'right', 'left']);
+    expect(sidesOf(down)).toEqual(['left', 'right', 'left']);
   });
 
   it('only shows its other side once seen from the edge', () => {
-    const folds = film(characterOn('maximo'), WALKING_LEFT, 2).map(foldOf);
-    const flip = folds.findIndex(({ side }) => side === 'left');
+    const folds = up.map(foldOf);
+    const flip = folds.findIndex(({ side }) => side === 'right');
 
-    expect(folds[flip - 1]?.angle).toBeGreaterThan(Math.PI / 3);
-    expect(folds[flip]?.angle).toBeLessThan(-Math.PI / 3);
+    expect(Math.abs(folds[flip - 1]?.angle ?? 0)).toBeGreaterThan(Math.PI / 3);
+    expect(Math.abs(folds[flip]?.angle ?? 0)).toBeGreaterThan(Math.PI / 3);
   });
 
-  it('stays turned the way they went', () => {
-    const gone = last(film(characterOn('maximo'), WALKING_LEFT, 1));
+  it.each([
+    ['up', up, 'school-42'],
+    ['down', down, 'maximo'],
+  ] as const)(
+    'changes clothes in the middle of the stairs on the way %s, while seen from the edge',
+    (_, way, floor) => {
+      const change = way.findIndex(({ wears }) => wears === floor);
+      const { position } = way[change] ?? last(way);
 
-    expect(foldOf(last(film(gone, STANDING, 1))).side).toBe('left');
-  });
+      expect(Math.abs(foldOf(way[change] ?? last(way)).angle)).toBeGreaterThan(Math.PI / 3);
+      expect(position).toBeGreaterThan(0.1);
+      expect(position).toBeLessThan(0.9);
+    },
+  );
 
-  it('changes clothes while seen from the edge, and ends up on the same side', () => {
-    const frames = film(characterOn('maximo'), ON_THE_NEXT_FLOOR, 2);
-    const change = frames.findIndex(({ wears }) => wears === 'school-42');
+  it('wears the clothes of the floor they end up on, when many are crossed at once', () => {
+    const hurried = last(film(characterAt('maximo'), wishFor(3), 0.25));
 
-    expect(Math.abs(foldOf(frames[change] ?? last(frames)).angle)).toBeGreaterThan(Math.PI / 3);
-    expect(foldOf(last(frames))).toEqual({ side: 'right', angle: 0 });
-  });
-
-  it('wears the clothes of the last floor asked for, when many are crossed at once', () => {
-    const turning = last(film(characterOn('maximo'), ON_THE_NEXT_FLOOR, 0.25));
-
-    expect(last(film(turning, { ...STANDING, floor: 'spash' }, 2)).wears).toBe('spash');
-  });
-
-  it('turns and changes at once for a visitor who prefers less motion', () => {
-    const wish: Wish = { floor: 'ada', steering: -1, prefersLessMotion: true };
-    const character = characterAfter(characterOn('maximo'), wish, FRAME);
-
-    expect(character.wears).toBe('ada');
-    expect(foldOf(character)).toEqual({ side: 'left', angle: 0 });
+    expect(last(film(hurried, wishFor(8), 5)).wears).toBe('kasten');
   });
 });
 
-describe('a character who rings', () => {
-  it('raises a finger to the bell, then stands', () => {
-    const poses = posesOf(film(ringBell(characterOn('maximo')), STANDING, 2));
+describe('a character whose visitor prefers less motion', () => {
+  const wish: Wish = { position: 2.3, prefersLessMotion: true };
 
-    expect(poses).toEqual(['ringing', 'standing']);
-  });
+  it('is at the closest door at once, dressed for it', () => {
+    const character = characterAfter(characterAt('maximo'), wish, FRAME);
 
-  it('walks away at once when asked to', () => {
-    const leaving = characterAfter(ringBell(characterOn('maximo')), WALKING_RIGHT, FRAME);
-
-    expect(poseOf(leaving)).toBe('striding');
-    expect(poseOf(characterAfter(leaving, STANDING, FRAME))).toBe('standing');
+    expect(isAtDoor(character, 'ada')).toBe(true);
+    expect(character.wears).toBe('ada');
+    expect(poseOf(character)).toBe('standing');
+    expect(isAtRest(character, wish)).toBe(true);
   });
 });
 
 describe('a character at rest', () => {
   it('needs no drawing until the visitor asks for something', () => {
-    expect(isAtRest(characterOn('maximo'), STANDING)).toBe(true);
-    expect(isAtRest(characterOn('maximo'), WALKING_RIGHT)).toBe(false);
-    expect(isAtRest(characterOn('maximo'), { ...STANDING, floor: 'ada' })).toBe(false);
-    expect(isAtRest(ringBell(characterOn('maximo')), STANDING)).toBe(false);
+    expect(isAtRest(characterAt('maximo'), wishFor(0))).toBe(true);
+    expect(isAtRest(characterAt('maximo'), wishFor(0.2))).toBe(false);
   });
 
-  it('rests again once everything is done', () => {
-    const wish: Wish = { ...STANDING, floor: 'ada' };
-
-    expect(isAtRest(last(film(ringBell(characterOn('maximo')), wish, 3)), wish)).toBe(true);
-  });
-
-  it('rests at the end of the landing, even when pushed further', () => {
-    expect(isAtRest(last(film(characterOn('maximo'), WALKING_RIGHT, 5)), WALKING_RIGHT)).toBe(true);
+  it('rests again once arrived and turned', () => {
+    expect(isAtRest(last(film(characterAt('maximo'), wishFor(1), 5)), wishFor(1))).toBe(true);
+    expect(isAtRest(last(film(characterAt('maximo'), wishFor(0.6), 5)), wishFor(0.6))).toBe(true);
   });
 });
