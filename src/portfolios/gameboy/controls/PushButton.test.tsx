@@ -45,6 +45,34 @@ describe('pressing a button laid over the console', () => {
     expect(presses).toEqual(['a']);
   });
 
+  it('answers a finger that follows another too closely for Safari to send a click', () => {
+    render(buttonWhen('travelling'));
+
+    fingerDown();
+    fireEvent.pointerUp(screen.getByRole('button'), { pointerId: 1 });
+
+    expect(presses).toEqual(['a']);
+  });
+
+  it('leaves the finger that the browser takes to scroll the page', () => {
+    render(buttonWhen('travelling'));
+
+    fingerDown();
+    fireEvent.pointerCancel(screen.getByRole('button'), { pointerId: 1 });
+    fireEvent.pointerUp(screen.getByRole('button'), { pointerId: 1 });
+
+    expect(presses).toEqual([]);
+  });
+
+  it('leaves the finger that slides away', () => {
+    render(buttonWhen('travelling'));
+
+    fingerDown();
+    fireEvent.pointerUp(screen.getByRole('button'), { pointerId: 1, clientX: 80 });
+
+    expect(presses).toEqual([]);
+  });
+
   it.each([
     ['playing', 'travelling'],
     ['travelling', 'playing'],
