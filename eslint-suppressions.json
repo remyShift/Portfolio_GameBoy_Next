@@ -32,17 +32,9 @@
       "count": 1
     }
   },
-  "src/lib/retroAudio.test.ts": {
-    "id-length": {
-      "count": 1
-    }
-  },
   "src/lib/retroAudio.ts": {
     "@typescript-eslint/no-magic-numbers": {
-      "count": 6
-    },
-    "id-length": {
-      "count": 2
+      "count": 5
     }
   },
   "src/schemas/contactForm.ts": {

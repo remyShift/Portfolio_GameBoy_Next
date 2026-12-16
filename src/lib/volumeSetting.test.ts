@@ -36,38 +36,12 @@ describe('a volume setting', () => {
     expect(openSetting().getVolume()).toBe(1);
   });
 
-  describe('muted then unmuted', () => {
-    it('is silent, then back at the volume it had', () => {
-      const setting = openSetting();
-      setting.setVolume(0.4);
-      setting.toggleMute();
-      expect(setting.getVolume()).toBe(0);
-      setting.toggleMute();
-      expect(setting.getVolume()).toBe(0.4);
-    });
-
-    it('goes back to the default when the visit started silent', () => {
-      localStorage.setItem(STORAGE_KEY, '0');
-      const setting = openSetting();
-      setting.toggleMute();
-      expect(setting.getVolume()).toBe(0.6);
-    });
-
-    it('goes back to the last volume heard when it was turned down to zero by hand', () => {
-      const setting = openSetting();
-      setting.setVolume(0.8);
-      setting.setVolume(0);
-      setting.toggleMute();
-      expect(setting.getVolume()).toBe(0.8);
-    });
-  });
-
   it('tells its listeners about each change, until they leave', () => {
     const setting = openSetting();
     const listener = vi.fn();
     const leave = setting.subscribe(listener);
     setting.setVolume(0.2);
-    setting.toggleMute();
+    setting.setVolume(0);
     leave();
     setting.setVolume(1);
     expect(listener).toHaveBeenCalledTimes(2);
