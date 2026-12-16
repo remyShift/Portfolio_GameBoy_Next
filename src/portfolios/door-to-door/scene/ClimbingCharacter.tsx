@@ -23,16 +23,20 @@ const MILLISECONDS_BEFORE_CUTTING = 500;
 // upright, over the bar of its browser, and on the side of a wider screen.
 const TITLE_HEIGHT = 52;
 const PANEL = { height: 170, width: 130 };
+// The address at the last door, on two lines over the panel or on one beside it.
+const INVITATION = { upright: 76, wide: 64 };
 
 export interface ClimbingCharacterProps {
   tour: Tour;
   floors: FloorsCopy;
+  /** What is heard each time a door is slammed. */
+  refusal: string;
   /** Told where the doors are on the screen each time the camera moves. */
   onDoorsMove: (zones: DoorZones) => void;
 }
 
 /** The building and the character who climbs it. Drawn again while something moves, and for the lines to tremble. */
-export default function ClimbingCharacter({ tour, floors, onDoorsMove }: ClimbingCharacterProps) {
+export default function ClimbingCharacter({ tour, floors, refusal, onDoorsMove }: ClimbingCharacterProps) {
   const [puppet] = useState(createPuppet);
   const [building] = useState(createBuilding);
   const showFromTheCamera = useTourCamera(tour, onDoorsMove);
@@ -42,7 +46,7 @@ export default function ClimbingCharacter({ tour, floors, onDoorsMove }: Climbin
 
   useTremblingLines(building);
   useLooksInAdvance(puppet, tour);
-  useLettering({ puppet, building, floors });
+  useLettering({ puppet, building, floors, refusal });
 
   useEffect(
     () => () => {
@@ -55,9 +59,16 @@ export default function ClimbingCharacter({ tour, floors, onDoorsMove }: Climbin
   useFrame((_, elapsed) => {
     tour.advance(Math.min(elapsed, LONGEST_FRAME));
     const character = tour.character();
-    const pose = poseOf(character, { isRinging: tour.isRinging() });
-    puppet.play(character, { pose, prefersLessMotion: tour.prefersLessMotion() });
+    const floor = floorAt(character.position);
+    const [isRinging, jolt] = [tour.isRinging(), tour.jolt()];
+    puppet.play(character, {
+      pose: poseOf(character, { isRinging }),
+      jolt,
+      prefersLessMotion: tour.prefersLessMotion(),
+    });
+    if (isRinging) building.furnish(floor);
     building.openDoors(tour.openingOf);
+    building.refuse(floor, { refusals: tour.refusals.get(), jolt });
     showFromTheCamera();
     if (!tour.isAtRest()) invalidate();
   });
@@ -97,17 +108,22 @@ function useLooksInAdvance(puppet: Puppet, tour: Tour) {
   }, [puppet, tour]);
 }
 
+interface Lettered extends Pick<ClimbingCharacterProps, 'floors' | 'refusal'> {
+  puppet: Puppet;
+  building: Building;
+}
+
 /** Writes on the cooler and on the plates as soon as the font is there. */
-function useLettering({ puppet, building, floors }: { puppet: Puppet; building: Building; floors: FloorsCopy }) {
+function useLettering({ puppet, building, floors, refusal }: Lettered) {
   const invalidate = useThree((state) => state.invalidate);
   const fontFamily = useHandFont();
 
   useEffect(() => {
     if (!fontFamily) return;
     puppet.letterCooler(fontFamily);
-    building.nameFloors(floors, fontFamily);
+    building.letter({ floors, refusal }, fontFamily);
     invalidate();
-  }, [puppet, building, fontFamily, floors, invalidate]);
+  }, [puppet, building, fontFamily, floors, refusal, invalidate]);
 }
 
 /** Returns what moves the camera to where the character is. */
@@ -121,6 +137,7 @@ function useTourCamera(tour: Tour, onDoorsMove: (zones: DoorZones) => void): () 
       top: TITLE_HEIGHT / height,
       bottom: isWide ? 0.03 : PANEL.height / height,
       side: isWide ? PANEL.width / width : 0,
+      invitation: (isWide ? INVITATION.wide : INVITATION.upright) / height,
     };
     return camera instanceof PerspectiveCamera ? shotsIn({ fov: camera.fov, aspect: width / height }, covered) : null;
   }, [camera, size]);

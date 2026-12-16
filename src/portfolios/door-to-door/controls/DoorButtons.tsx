@@ -1,12 +1,10 @@
 import { type RefCallback, useEffect, useRef } from 'react';
-import { EMAIL_ADDRESS } from '@/content/facts';
 import type { Listeners } from '@/scene/listeners';
 import { useObservable } from '@/scene/useObservable';
 import type { FloorsCopy } from '../floorCopy';
 import { type Floor, FLOORS } from '../looks';
 import type { DoorZones } from '../scene/doorZones';
 import type { Tour } from '../tour';
-import type { VisitedFloor } from '../visit';
 
 interface DoorButtonsProps {
   tour: Tour;
@@ -18,7 +16,7 @@ interface DoorButtonsProps {
 const DOOR =
   'pointer-events-auto invisible absolute top-0 left-0 block cursor-pointer touch-manipulation focus-visible:outline-4 focus-visible:outline-ink [-webkit-tap-highlight-color:transparent]';
 
-/** Real buttons, transparent, laid over the doors in view. At the last one, the visitor rings: it writes to Rémy. */
+/** Real buttons, transparent, laid over the doors in view. */
 export default function DoorButtons({ tour, floors, closeLabel, doorZones }: DoorButtonsProps) {
   const doorsRef = useRef(new Map<Floor, HTMLElement>());
   const answer = useObservable(tour.answer);
@@ -38,28 +36,18 @@ export default function DoorButtons({ tour, floors, closeLabel, doorZones }: Doo
       if (door) doorsRef.current.set(floor, door);
       else doorsRef.current.delete(floor);
     };
-  const isOpenAt = (floor: VisitedFloor) => answer?.floor === floor && answer.isOpen;
+  const isOpenAt = (floor: Floor) => answer?.floor === floor && answer.isOpen;
 
-  return FLOORS.map((floor) =>
-    floor === 'your-place' ? (
-      <a
-        key={floor}
-        ref={refOf(floor)}
-        href={`mailto:${EMAIL_ADDRESS}`}
-        aria-label={floors[floor].ring}
-        className={DOOR}
-      />
-    ) : (
-      <button
-        key={floor}
-        ref={refOf(floor)}
-        type="button"
-        aria-label={isOpenAt(floor) ? closeLabel : floors[floor].ring}
-        className={DOOR}
-        onClick={() => tour.ring(floor)}
-      />
-    ),
-  );
+  return FLOORS.map((floor) => (
+    <button
+      key={floor}
+      ref={refOf(floor)}
+      type="button"
+      aria-label={isOpenAt(floor) ? closeLabel : floors[floor].ring}
+      className={DOOR}
+      onClick={() => tour.ring(floor)}
+    />
+  ));
 }
 
 function placeOver({ style }: HTMLElement, zone: ReturnType<DoorZones['get']>) {

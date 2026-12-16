@@ -1,16 +1,16 @@
 import { INK, type Mark, PAPER, ACCENT } from './marks';
 import { ovalPath } from './paths';
 
-const SKULL: Mark = {
+export const SKULL: Mark = {
   path: 'M108 92 Q106 46 152 44 Q194 46 196 84 L213 111 Q212 120 197 119 Q197 150 170 154 Q122 156 108 92 Z',
   fill: PAPER,
   line: 6,
 };
-const EAR: Mark[] = [
+export const BARE_EAR: Mark[] = [
   { path: ovalPath({ x: 134, y: 108, width: 18, height: 26 }), fill: PAPER, line: 4.5 },
   { path: 'M132 103 Q138 104 136 112', line: 3 },
 ];
-const FACE: Mark[] = [
+export const FACE: Mark[] = [
   { path: ovalPath({ x: 184, y: 102, width: 9, height: 14 }), fill: INK },
   { path: 'M172 135 Q182 142 193 134', line: 4 },
 ];
@@ -24,7 +24,7 @@ export const BARE_HEAD: Mark[] = [
     line: 4,
   },
   { path: 'M124 58 Q134 46 150 45 M162 46 Q172 44 181 49', line: 3.5, ink: PAPER },
-  ...EAR,
+  ...BARE_EAR,
   { path: 'M175 85 Q183 80 191 85', line: 4 },
   ...FACE,
 ];
@@ -32,7 +32,7 @@ export const BARE_HEAD: Mark[] = [
 export const CAPPED_HEAD: Mark[] = [
   SKULL,
   { path: 'M106 84 Q100 120 127 136 L126 102 L139 98 L143 80 Z', fill: INK },
-  ...EAR,
+  ...BARE_EAR,
   ...FACE,
   {
     path: 'M102 82 Q98 25 152 25 Q196 27 199 73 L245 83 Q248 94 233 96 Q170 88 102 84 Z',

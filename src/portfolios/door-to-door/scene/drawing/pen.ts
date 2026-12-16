@@ -1,10 +1,10 @@
-import { type Lettering, type Mark, PAPER, strokesOf, type Tint } from './marks';
+import { type Mark, PAPER, strokesOf, type Tint } from './marks';
 
 // The paper left around a drawing when it is cut out: it keeps two black clothes apart.
 const CUT_MARGIN = 3.5;
 
 /** Which part of the figure a canvas shows, and how many pixels each of its units takes. */
-interface View {
+export interface View {
   left: number;
   top: number;
   scale: number;
@@ -36,11 +36,6 @@ export function createPen(canvas: HTMLCanvasElement, view: View) {
       for (const mark of marks) stroke(new Path2D(mark.path), reachOf(mark) * 2, PAPER);
       marks.forEach(draw);
     },
-    write: ({ text, size, x, y, ink }: Lettering, fontFamily: string) => {
-      context.font = `900 ${size}px ${fontFamily}`;
-      context.fillStyle = ink;
-      context.fillText(text, x, y);
-    },
     /** Keeps the rest of the drawing inside an outline. */
     stayWithin: (outline: string) => context.clip(new Path2D(outline)),
     /** Makes white what is still empty, behind the drawing. */
@@ -54,7 +49,7 @@ export function createPen(canvas: HTMLCanvasElement, view: View) {
   };
 }
 
-function openView(canvas: HTMLCanvasElement, { left, top, scale }: View): CanvasRenderingContext2D {
+export function openView(canvas: HTMLCanvasElement, { left, top, scale }: View): CanvasRenderingContext2D {
   const context = canvas.getContext('2d', { willReadFrequently: true });
   if (!context) throw new Error('This browser draws nothing on a canvas');
   context.scale(scale, scale);

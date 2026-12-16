@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
+import { EMAIL_ADDRESS } from '@/content/facts';
 import { pageUrl } from '@/lib/siteUrls';
 import DoorToDoorStage from '@/portfolios/door-to-door/DoorToDoorStage';
 import { writeEachFloor } from '@/portfolios/door-to-door/floorCopy';
@@ -24,12 +25,13 @@ export default async function DoorToDoorPage({ params }: { params: Params }) {
 
   const floors = writeEachFloor((floor, number) => {
     const name = t(`floors.${floor}`);
+    const isYourPlace = floor === 'your-place';
     return {
       name,
       fullName: t('floor', { number, name }),
-      ring: floor === 'your-place' ? t('controls.write') : t('controls.ring', { name }),
-      opened: t('answers.opened', { name }),
-      slammed: t('answers.slammed', { name }),
+      ring: isYourPlace ? t('controls.ringAtYourPlace') : t('controls.ring', { name }),
+      opened: isYourPlace ? t('answers.invited', { address: EMAIL_ADDRESS }) : t('answers.opened', { name }),
+      slammed: t('answers.slammed', { name, refusal: t('refusal') }),
     };
   });
 
@@ -38,7 +40,13 @@ export default async function DoorToDoorPage({ params }: { params: Params }) {
       title={t('title')}
       unavailableMessage={t('unavailable')}
       floors={floors}
-      labels={{ panel: t('controls.panel'), closeDoor: t('controls.closeDoor'), hint: t('hint') }}
+      labels={{
+        panel: t('controls.panel'),
+        closeDoor: t('controls.closeDoor'),
+        hint: t('hint'),
+        refusal: t('refusal'),
+        invitation: { write: t('invitation.write'), copy: t('invitation.copy'), copied: t('invitation.copied') },
+      }}
     />
   );
 }

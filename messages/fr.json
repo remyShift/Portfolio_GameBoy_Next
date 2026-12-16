@@ -28,12 +28,15 @@
       "panel": "Étages",
       "ring": "Sonner chez {name}",
       "closeDoor": "Fermer la porte",
-      "write": "Chez vous : sonner pour m'écrire"
+      "ringAtYourPlace": "Sonner chez vous"
     },
     "answers": {
       "opened": "La porte s'ouvre : {name}.",
-      "slammed": "{name} : la porte claque, deux fois."
+      "invited": "La porte s'ouvre : chez vous. Dans le bureau de votre équipe, une place est libre. Pour m'écrire : {address}.",
+      "slammed": "{name} : la porte claque. {refusal} Je resonne, elle claque encore. {refusal}"
     },
+    "refusal": "Non.",
+    "invitation": { "write": "M'écrire", "copy": "Copier", "copied": "Copiée" },
     "floors": {
       "maximo": "Maximo",
       "school-42": "École 42",

@@ -150,6 +150,29 @@ describe('ringing at a door', () => {
     expect(tour.answer.get()).toEqual({ floor: 'school-42', isOpen: false });
   });
 
+  it('opens the last one too, like any other', () => {
+    const tour = createVisitedTour();
+    tour.ring('your-place');
+    wait(tour, 8);
+
+    expect(tour.openingOf('your-place')).toBe(1);
+    expect(tour.answer.get()).toEqual({ floor: 'your-place', isOpen: true });
+  });
+
+  it('is refused twice at School 42, until the character leaves or rings again', () => {
+    const tour = createVisitedTour();
+    tour.ring('school-42');
+    expect(tour.refusals.get()).toBe(0);
+    wait(tour, 12);
+    expect(tour.refusals.get()).toBe(2);
+
+    tour.ring('school-42');
+    expect(tour.refusals.get()).toBe(0);
+    wait(tour, 12);
+    tour.goUp();
+    expect(tour.refusals.get()).toBe(0);
+  });
+
   it('changes nothing when the visitor insists before the answer', () => {
     const tour = createVisitedTour();
     tour.ring('maximo');
@@ -222,5 +245,18 @@ describe('a visitor who prefers less motion', () => {
     tour.advance(FRAME);
     expect(tour.openingOf('ada')).toBe(0);
     expect(tour.answer.get()).toEqual({ floor: 'school-42', isOpen: false });
+  });
+
+  it('is told both refusals of School 42 at once, without any shock', () => {
+    const tour = createVisitedTour();
+    tour.preferLessMotion(true);
+    tour.ring('school-42');
+    const jolts = [1, 2, 3].map(() => {
+      tour.advance(FRAME);
+      return tour.jolt();
+    });
+
+    expect(tour.refusals.get()).toBe(2);
+    expect(jolts).toEqual([0, 0, 0]);
   });
 });
