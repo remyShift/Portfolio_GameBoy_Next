@@ -21,6 +21,7 @@ This is the fourth version of this decision. In the first, every portfolio answe
 - **One URL per portfolio** (`/gameboy/projects`): rejected. The same content on several URLs competes with itself in search results, and the current URLs would need redirects.
 - **Turning the wheel on arrival and at each reload:** rejected. It stands between a visitor in a hurry and the work, and a browser gives a page no way to tell a hard refresh from a normal one.
 - **Sending a shared link to the bare home page once the cookie is set:** rejected. The robots of social networks keep no cookie: they would show the GameBoy for every link.
+- **A `noindex` on the other portfolios:** rejected for now. Next to a canonical address that points at the home page, it says two opposite things about the one page that has to stay in search results.
 - **Choosing in the browser:** rejected. The visitor would see one portfolio flash before another, and every portfolio would be downloaded.
 
 ## Consequences
@@ -33,4 +34,5 @@ This is the fourth version of this decision. In the first, every portfolio answe
 - The address that a shared portfolio gives to social networks (`og:url`) carries the parameter, unlike its canonical address. Some networks read that address again to find the image.
 - The GameBoy answers on the route of the home page itself, so nothing is rewritten for a first visit. The pages of another portfolio are on an inner route, `/door-to-door`, that redirects to the home page with this portfolio. They cannot be reached or indexed on their own, and the hidden address where one was built keeps working.
 - The pages stay static. The proxy runs before the cache of Vercel, which keeps one page for each inner route, and browsers check with the server before they show a page again. Neither can give the portfolio of somebody else, or the previous one after a change.
+- A canonical address is a hint. A search engine that finds a public link with the parameter may still list that address by itself.
 - A visitor whose browser refuses cookies gets the GameBoy back when they change the language.
