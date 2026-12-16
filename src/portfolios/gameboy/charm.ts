@@ -28,13 +28,13 @@ export const LINK_COUNT = 8;
 const LENGTH = 1.71;
 export const LINK_LENGTH = LENGTH / LINK_COUNT;
 
-// Chosen by eye, for a light thing that swings about twice per second and calms down in three.
-const GRAVITY = 260;
+// Chosen by eye, for a light thing that swings a little less than twice per second and calms down in three.
+const GRAVITY = 190;
 const AIR_RESISTANCE = 2.8;
 // How heavy the end of the chain is, next to one of its links. Heavier, it keeps the chain straight. Lighter, it whips.
-const WEIGHT_OF_THE_END = 12;
+const WEIGHT_OF_THE_END = 4;
 // The part of each move of its hook that the charm makes at once. Why: a lid opened by a flick of the page would whirl it.
-const CARRIED = 0.4;
+const CARRIED = 0.3;
 // More than any screen draws: the swing is the same whatever the screen, and it stays stable.
 const STEPS_PER_SECOND = 240;
 // How many times the links share what pulls on them, at each step. The more, the better the end holds back the top.
@@ -60,7 +60,7 @@ export function swingCharm(charm: Charm, hook: Hook, elapsed: number): Charm {
   if (elapsed === Infinity) return hangCharm(hook);
   if (elapsed === 0) return charm;
 
-  const stepCount = Math.ceil(elapsed * STEPS_PER_SECOND);
+  const stepCount = Math.max(Math.round(elapsed * STEPS_PER_SECOND), 1);
   const move = scale(subtract(hook.at, charm.hook.at), 1 / stepCount);
   const swung = Array.from({ length: stepCount }).reduce<Charm>(
     (before) => stepOf(before, { ...hook, at: add(before.hook.at, move) }, elapsed / stepCount),

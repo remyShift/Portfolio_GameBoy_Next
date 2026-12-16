@@ -15,8 +15,8 @@ function hookAfter(seconds: number): Hook {
 
 function swingFor(seconds: number, frame = FRAME): Charm[] {
   const swings: Charm[] = [hangCharm(HOOK)];
-  for (let time = frame; time <= seconds; time += frame) {
-    swings.push(swingCharm(swings.at(-1) ?? hangCharm(HOOK), hookAfter(time), frame));
+  for (let count = 1; count <= Math.round(seconds / frame); count += 1) {
+    swings.push(swingCharm(swings.at(-1) ?? hangCharm(HOOK), hookAfter(count * frame), frame));
   }
   return swings;
 }
@@ -97,7 +97,7 @@ describe('the charm', () => {
     const slow = swingFor(0.5, 1 / 20).at(-1) ?? hangCharm(HOOK);
     const fast = swingFor(0.5, 1 / 120).at(-1) ?? hangCharm(HOOK);
 
-    expect(depthOf(slow)).toBeCloseTo(depthOf(fast), 1);
+    expect(depthOf(slow)).toBeCloseTo(depthOf(fast), 2);
   });
 
   it('never goes through the side of a console shaken in every direction', () => {
