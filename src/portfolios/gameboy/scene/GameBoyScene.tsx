@@ -18,17 +18,19 @@ const SCENE_OPTIONS = {
 
 interface GameBoySceneProps {
   gameBoy: GameBoy;
+  /** What the visitor drags to turn the console. */
+  stage: HTMLElement;
   onFailure: (reason: unknown) => void;
 }
 
-export default function GameBoyScene({ gameBoy, onFailure }: GameBoySceneProps) {
+export default function GameBoyScene({ gameBoy, stage, onFailure }: GameBoySceneProps) {
   const model = useModel('/models/gameboy.glb', onFailure);
 
   return (
     <SceneCanvas options={SCENE_OPTIONS} onUnavailable={onFailure}>
       <StudioReflections />
       <directionalLight position={[-4, 8, 6]} intensity={1.4} />
-      {model && <GameBoyModel model={model} gameBoy={gameBoy} />}
+      {model && <GameBoyModel model={model} gameBoy={gameBoy} stage={stage} />}
     </SceneCanvas>
   );
 }

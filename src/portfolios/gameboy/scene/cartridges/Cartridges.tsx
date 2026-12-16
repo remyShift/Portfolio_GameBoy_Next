@@ -44,7 +44,7 @@ export default function Cartridges({ model, gameBoy, pictures, visitorRef, motio
   useEffect(() => cartridges.deck.subscribe(invalidate), [cartridges, invalidate]);
 
   useFrame(({ camera }, elapsed) => {
-    const { prefersLessMotion } = visitorRef.current;
+    const { prefersLessMotion, isHolding } = visitorRef.current;
     const passed = Math.min(elapsed, LONGEST_FRAME);
     cartridges.advance(prefersLessMotion ? Infinity : passed);
     if (!prefersLessMotion) secondsRef.current += passed;
@@ -67,7 +67,9 @@ export default function Cartridges({ model, gameBoy, pictures, visitorRef, motio
     const zones = canReachCartridgesAt(scrolled)
       ? cartridgeZonesIn({ camera, ...size }, { homes, travels: deck.travels, slotInReach })
       : null;
-    if (JSON.stringify(zones) !== JSON.stringify(cartridgeZones.get())) cartridgeZones.set(zones);
+    // Why: the pointer that drags the console may come from one of them.
+    const areChanged = JSON.stringify(zones) !== JSON.stringify(cartridgeZones.get());
+    if (areChanged && !isHolding) cartridgeZones.set(zones);
     if (!isDeckStill(deck)) invalidate();
   });
 

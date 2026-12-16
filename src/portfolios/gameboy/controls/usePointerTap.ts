@@ -1,29 +1,38 @@
 import { type MouseEvent, type PointerEvent, useEffect, useRef } from 'react';
+import { FURTHEST_MOVE_OF_A_TAP } from '@/scene/followDrag';
 
-// In pixels. A finger that taps always moves a little.
-const FURTHEST_MOVE_OF_A_TAP = 10;
 // A page that glides tells it at nearly every frame.
 const MILLISECONDS_TO_STAND_STILL = 100;
 
 /**
- * What an element listens to so that a tap presses it once, and a finger that scrolls does not.
+ * What an element listens to so that a tap presses it once, and a pointer that scrolls the page or turns the console does not.
  * Why: Safari sends no click for a tap that follows another one closely. The finger that goes up tells it as well.
  */
 export function usePointerTap(onTap: (event: MouseEvent<HTMLElement>) => void) {
   const downAtRef = useRef<{ x: number; y: number } | null>(null);
   const isAnsweredRef = useRef(false);
+  const hasSlidRef = useRef(false);
   const isPageGliding = usePageGliding();
+
+  const noteSlide = ({ clientX, clientY }: PointerEvent<HTMLElement>) => {
+    const downAt = downAtRef.current;
+    if (downAt && Math.hypot(clientX - downAt.x, clientY - downAt.y) > FURTHEST_MOVE_OF_A_TAP)
+      hasSlidRef.current = true;
+  };
 
   return {
     onPointerDown: ({ button, clientX, clientY }: PointerEvent<HTMLElement>) => {
       // Why: Android tells of the finger that only stops a page still gliding after a flick. It sends no click for it.
       downAtRef.current = button === 0 && !isPageGliding() ? { x: clientX, y: clientY } : null;
       isAnsweredRef.current = false;
+      hasSlidRef.current = false;
     },
+    onPointerMove: noteSlide,
     onPointerUp: (event: PointerEvent<HTMLElement>) => {
-      const downAt = downAtRef.current;
+      noteSlide(event);
+      const isTap = downAtRef.current !== null && !hasSlidRef.current;
       downAtRef.current = null;
-      if (!downAt || Math.hypot(event.clientX - downAt.x, event.clientY - downAt.y) > FURTHEST_MOVE_OF_A_TAP) return;
+      if (!isTap) return;
       isAnsweredRef.current = true;
       onTap(event);
     },
@@ -33,7 +42,7 @@ export function usePointerTap(onTap: (event: MouseEvent<HTMLElement>) => void) {
     },
     onClick: (event: MouseEvent<HTMLElement>) => {
       const isFromPointer = event.detail > 0;
-      if (isFromPointer && !isAnsweredRef.current) onTap(event);
+      if (isFromPointer && !isAnsweredRef.current && !hasSlidRef.current) onTap(event);
       isAnsweredRef.current = false;
     },
   };

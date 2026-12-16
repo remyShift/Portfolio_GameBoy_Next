@@ -1,4 +1,5 @@
 import { type PointerEvent, useRef } from 'react';
+import { KEEPS_POINTER } from '@/scene/followDrag';
 import { useObservable } from '@/scene/useObservable';
 import { LOUDEST_NOTCH, type VolumeWheel as Wheel } from '../volumeWheel';
 import { HELD, TOUCH_ZONE } from './styles';
@@ -36,6 +37,7 @@ export default function VolumeWheel({ wheel, label, style }: VolumeWheelProps) {
       onPointerDown={grip}
       onPointerMove={turn}
       {...WITHOUT_FOCUS_NOR_MENU}
+      {...KEEPS_POINTER}
     >
       <input
         type="range"

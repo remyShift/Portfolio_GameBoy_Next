@@ -59,15 +59,20 @@ interface ConsoleProps {
 
 function Console({ copy, labels, onFailure }: ConsoleProps) {
   const [gameBoy] = useState(() => createGameBoy(copy));
+  // The controls are laid over the scene, and the console turns from there too.
+  const [stage, setStage] = useState<HTMLElement | null>(null);
   useRequests(gameBoy);
   useMusic(gameBoy);
 
   return (
     <div className="noscript:hidden" style={{ height: `calc(${JOURNEY_LENGTH + 1} * 100svh)` }}>
-      <div className="sticky top-0 h-svh touch-pan-y touch-pinch-zoom select-none">
-        <div aria-hidden="true" className="h-full active:[&_.cursor-grab]:cursor-grabbing">
+      <div
+        ref={setStage}
+        className="sticky top-0 h-svh touch-pan-y touch-pinch-zoom select-none [&.cursor-grab]:active:cursor-grabbing"
+      >
+        <div aria-hidden="true" className="h-full">
           <SceneBoundary onFailure={onFailure}>
-            <GameBoyScene gameBoy={gameBoy} onFailure={onFailure} />
+            {stage && <GameBoyScene gameBoy={gameBoy} stage={stage} onFailure={onFailure} />}
           </SceneBoundary>
         </div>
         <GameBoyControls gameBoy={gameBoy} labels={labels} />
