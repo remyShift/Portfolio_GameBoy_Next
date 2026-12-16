@@ -11,6 +11,7 @@ import { useRequests } from './controls/useRequests';
 import { createGameBoy } from './gameBoy';
 import { JOURNEY_LENGTH } from './journey';
 import type { MountainCopy } from './mountain/copy';
+import { useMusic } from './music/useMusic';
 import TextVersion from './TextVersion';
 
 // Why: three.js and the model come after the text of the page, which never waits for them.
@@ -61,6 +62,7 @@ function Console({ copy, labels, onFailure }: ConsoleProps) {
   // The controls are laid over the scene, and the console turns from there too.
   const [stage, setStage] = useState<HTMLElement | null>(null);
   useRequests(gameBoy);
+  useMusic(gameBoy);
 
   return (
     <div className="noscript:hidden" style={{ height: `calc(${JOURNEY_LENGTH + 1} * 100svh)` }}>

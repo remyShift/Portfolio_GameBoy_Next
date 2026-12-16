@@ -9,10 +9,10 @@ import {
   withAddressCopied,
 } from './mountainScreen';
 
-const TWO_PAGES = () => 2;
+const CONSOLE = { pageCount: () => 2, isMusicOn: () => true };
 
-function press(buttons: Button[], from: MountainScreen = MOUNTAIN_AT_START): Outcome {
-  return buttons.reduce<Outcome>(({ screen }, button) => outcomeOf(screen, button, TWO_PAGES), { screen: from });
+function press(buttons: Button[], from: MountainScreen = MOUNTAIN_AT_START, console = CONSOLE): Outcome {
+  return buttons.reduce<Outcome>(({ screen }, button) => outcomeOf(screen, button, console), { screen: from });
 }
 
 const TRAIL_VIEW = { kind: 'trail' };
@@ -110,7 +110,7 @@ describe('the radio', () => {
 
 describe('the menu', () => {
   it('opens with Start from anywhere, on the projects', () => {
-    const onTheProjects = { kind: 'menu', choice: 'projects' };
+    const onTheProjects = { kind: 'menu', choice: 'projects', isMusicOn: true };
 
     expect(press(['start']).screen.view).toEqual(onTheProjects);
     expect(press(['down', 'a', 'start']).screen.view).toEqual(onTheProjects);
@@ -121,8 +121,8 @@ describe('the menu', () => {
   });
 
   it('goes round in both directions', () => {
-    expect(press(['start', 'up']).screen.view).toEqual({ kind: 'menu', choice: 'back' });
-    expect(press(['start', 'up', 'down']).screen.view).toEqual({ kind: 'menu', choice: 'projects' });
+    expect(press(['start', 'up']).screen.view).toMatchObject({ kind: 'menu', choice: 'back' });
+    expect(press(['start', 'up', 'down']).screen.view).toMatchObject({ kind: 'menu', choice: 'projects' });
   });
 
   const choose = (choice: string) => {
@@ -141,6 +141,23 @@ describe('the menu', () => {
 
   it('asks for the other language, and closes', () => {
     expect(choose('language')).toEqual({ screen: MOUNTAIN_AT_START, request: { kind: 'change-language' } });
+  });
+
+  it('tells whether the music is on, as it is when the menu opens', () => {
+    const silent = { ...CONSOLE, isMusicOn: () => false };
+
+    expect(press(['start'], MOUNTAIN_AT_START, silent).screen.view).toMatchObject({ isMusicOn: false });
+    expect(press(['start', 'a', 'b'], MOUNTAIN_AT_START, silent).screen.view).toMatchObject({ isMusicOn: false });
+  });
+
+  it('turns the music off then on again, without closing', () => {
+    const off = choose('music');
+    expect(off.request).toEqual({ kind: 'switch-music', isOn: false });
+    expect(off.screen.view).toEqual({ kind: 'menu', choice: 'music', isMusicOn: false });
+
+    const on = press(['a'], off.screen);
+    expect(on.request).toEqual({ kind: 'switch-music', isOn: true });
+    expect(on.screen.view).toEqual({ kind: 'menu', choice: 'music', isMusicOn: true });
   });
 
   it('goes back to the mountain', () => {
@@ -169,7 +186,7 @@ describe('the projects', () => {
   });
 
   it('go back to the menu with B, and to the mountain with Start', () => {
-    expect(press(['b'], LISTED).screen.view).toEqual({ kind: 'menu', choice: 'projects' });
+    expect(press(['b'], LISTED).screen.view).toMatchObject({ kind: 'menu', choice: 'projects' });
     expect(press(['start'], LISTED).screen.view).toEqual(TRAIL_VIEW);
   });
 });
