@@ -1,16 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { act, render, screen } from '@testing-library/react';
-import { writeEachFloor } from '../floorCopy';
+import { FLOORS_COPY } from '../floorCopy.fixture';
 import { createTour } from '../tour';
 import SpokenTour from './SpokenTour';
-
-const FLOORS_COPY = writeEachFloor((floor, number) => ({
-  name: floor,
-  fullName: `Floor ${number}, ${floor}`,
-  ring: `Ring at ${floor}`,
-  opened: `${floor} opens`,
-  slammed: `${floor} is slammed`,
-}));
 
 describe('SpokenTour', () => {
   it.each([

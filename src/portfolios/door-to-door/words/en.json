@@ -1,0 +1,88 @@
+{
+  "floors": {
+    "maximo": {
+      "hook": "That cooler is full of frozen food. I sold it door to door: it taught me to ring without shaking, and to listen before I sell.",
+      "story": [
+        "I sold frozen food door to door. That's where I learned to sell: ring a stranger's bell, take a no, ask the right questions, and understand what people need before I talk about the product."
+      ]
+    },
+    "school-42": {
+      "hook": "Two tries, two rejections, zero explanations. In between, I had taught myself C.",
+      "story": [
+        "In 2022, four intensive weeks of C to get into the school. I discover code, it clicks right away, and the door shuts with no explanation. I go back to sales, and learn C on the side.",
+        "A year later, I ring again. I'm faster, more organized, and it's still a no. I decided to keep going anyway."
+      ]
+    },
+    "ada": {
+      "hook": "Three of us coded Enigma here: goblins kidnap a grandpa, and you have to get him back. The school wasn't right for me, so I carried on alone.",
+      "story": [
+        "The basics of the web, my first projects in a team and my first developer meetups.",
+        "Three of us wrote Enigma here, in Lua, on Pico-8, a retro console that only exists as software. Goblins kidnap a grandpa, and getting him back takes a maze in the fog, some lava and an island in the sky.",
+        "The school wasn't right for me: I left before the end and carried on alone."
+      ]
+    },
+    "le-wagon": {
+      "hook": "An intensive bootcamp, with Drum'n Learn at the end of it: an online drum machine, built by four of us in two weeks.",
+      "story": [
+        "I walk in after six months of teaching myself TypeScript, React and Next.js. I walk out with Ruby on Rails, some structure, and Drum'n Learn, our final project: an online drum machine to learn rhythms by style and share your own.",
+        "There were four of us, and we had two weeks. I coded the drum machine with a teammate, and four days before the end we moved the whole app from mobile to desktop."
+      ]
+    },
+    "spash": {
+      "hook": "They film padel matches, and an AI analyzes them. I built the tool that shows what it sees, and what it misses.",
+      "story": [
+        "Spash films padel matches and has an AI analyze them. Someone still has to check that it sees straight.",
+        "I built the team's debugging tool: it draws what the AI spotted over the video, like the ball or the players. From the first week, it helped find bugs.",
+        "I had put care into its interface, so the sales team used it too, to sell the product. It's still in use today."
+      ]
+    },
+    "kicksfolio": {
+      "hook": "I wanted an app to keep track of my sneakers, so I built it. Over a hundred downloads on its first weekend.",
+      "story": [
+        "I wanted a simple app to keep track of my sneakers, so I built it. Scan the barcode on the box, the pair is added and the app estimates what it's worth. You can follow other collectors, or show your collection with a simple link, even to someone with no account.",
+        "I took it to the App Store on my own. It passed a hundred downloads on its first weekend, then averaged around 200 active users."
+      ]
+    },
+    "olis-lab": {
+      "hook": "An online store to rebuild as a team, without ever closing up shop. If the customers didn't notice a thing, we did it right.",
+      "story": [
+        "Rebuilding a cosmetics store while people are shopping in it. As a team, we were replacing older React and Express code, bit by bit, with Next.js, TypeScript and a new CMS. From the outside, almost nothing was meant to change.",
+        "I led the way on the new CMS, from the first prototype to building it with the team, and worked on search, the cart and checkout. We also set up the automated tests, to change the code of a live store without crossing our fingers."
+      ]
+    },
+    "lyon-craft": {
+      "hook": "My first talk, in French: how I became a developer by sheer stubbornness. 45 minutes on slammed doors, and what you make of them.",
+      "story": [
+        "My first talk, in French: \"Développeur par obstination\", or how I became a developer by sheer stubbornness. In 45 minutes, I tell the story of this building: selling door to door, two rejections from 42, a school I left, six months without work.",
+        "What I took from it: the culture you build along the way matters more than the training you had."
+      ]
+    },
+    "kasten": {
+      "hook": "My notes, filed like an old library, with an archivist who answers and cites its sources. Built for myself, then opened to everyone.",
+      "story": [
+        "My Obsidian notes, filed like an old library card catalogue: index cards, drawers, a corkboard for the links. You can ask the archivist: it searches the notes and answers with its sources.",
+        "I built it for myself, then released it as open source on npm. Anyone can write a plugin and submit it to the catalogue. I wrote the first two: a job application tracker and a timetable."
+      ]
+    },
+    "your-place": {
+      "hook": "I'm looking for a full-time job or contract from {date}, front end or full stack, in Lyon or remote. I've rung the bell, now it's your turn to open.",
+      "story": []
+    }
+  },
+  "links": {
+    "ada": "Play Enigma",
+    "le-wagon": "See the code of Drum'n Learn",
+    "olis-lab": "Visit Oli's Lab",
+    "lyon-craft": "Watch the talk, in French",
+    "kasten": "See the code of Kasten"
+  },
+  "pictures": {
+    "ada": "Enigma: a pixel game, with a bridge over a river and bushes all around.",
+    "le-wagon": "The home page of Drum'n Learn: music styles to pick from, and a search box.",
+    "kicksfolio": "KicksFolio on a phone: a profile with a pair of sneakers and what it's worth.",
+    "olis-lab": "The home page of Oli's Lab: a large photo, and cosmetics for sale."
+  },
+  "videos": {
+    "kasten": "The demo of Kasten, without sound: the desk, the search for a card, the corkboard, a project, the plugins and a question for the archivist."
+  }
+}

@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from 'next';
+import { NextIntlClientProvider } from 'next-intl';
 import { setRequestLocale } from 'next-intl/server';
 import { routing } from '@/i18n/routing';
 import { SITE_URL } from '@/lib/siteUrls';
@@ -36,8 +37,11 @@ export default async function RootLayout({
   setRequestLocale(locale);
 
   return (
-    <html lang={locale} className={`${londrinaSolid.variable} font-hand`}>
-      <body className="text-ink bg-white">{children}</body>
+    <html lang={locale} className={`${londrinaSolid.variable} font-hand font-black`}>
+      <body className="text-ink bg-white">
+        {/* Every word comes with the page, and the links only need to know the language. */}
+        <NextIntlClientProvider messages={null}>{children}</NextIntlClientProvider>
+      </body>
     </html>
   );
 }

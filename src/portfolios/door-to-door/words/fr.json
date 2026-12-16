@@ -1,0 +1,88 @@
+{
+  "floors": {
+    "maximo": {
+      "hook": "Je vendais des surgelés en porte à porte. J'y ai appris à sonner sans trembler, et à écouter avant de vendre.",
+      "story": [
+        "Je vendais des surgelés en porte à porte. J'y ai appris à vendre : sonner chez des inconnus, encaisser les refus, poser les bonnes questions et cerner le besoin avant de parler du produit."
+      ]
+    },
+    "school-42": {
+      "hook": "Deux essais, deux refus, aucune explication. Entre les deux, j'avais appris le C tout seul.",
+      "story": [
+        "En 2022, quatre semaines intensives de C pour entrer à l'école. Je découvre le code, j'accroche tout de suite, et la porte se ferme sans explication. Je retourne vendre, en apprenant le C à côté.",
+        "Un an après, je resonne. Je suis plus rapide, plus structuré, et c'est encore non. J'ai décidé de continuer quand même."
+      ]
+    },
+    "ada": {
+      "hook": "On y a codé Enigma à trois : des gobelins enlèvent un papi, à toi de le sauver. L'école ne me correspondait pas, j'ai continué seul.",
+      "story": [
+        "Les bases du web, mes premiers projets en équipe et mes premiers meetups entre devs.",
+        "On y a écrit Enigma à trois, en Lua, sur Pico-8, une console rétro qui n'existe qu'en logiciel. Des gobelins enlèvent un papi, et il faut traverser un labyrinthe dans la brume, de la lave et une île dans le ciel pour le sauver.",
+        "L'école ne me correspondait pas : je suis parti avant la fin et j'ai continué seul."
+      ]
+    },
+    "le-wagon": {
+      "hook": "Un bootcamp intensif, et Drum'n Learn à la fin. Une boîte à rythmes en ligne, faite à quatre en deux semaines.",
+      "story": [
+        "J'arrive après six mois à apprendre seul TypeScript, React et Next.js. J'y gagne Ruby on Rails, un cadre, et Drum'n Learn, notre projet de fin : une boîte à rythmes en ligne pour apprendre des rythmes par style et partager les siens.",
+        "On était quatre, on avait deux semaines. J'ai codé la boîte à rythmes avec une camarade, et à quatre jours de la fin on est passés du mobile à l'ordinateur."
+      ]
+    },
+    "spash": {
+      "hook": "Une IA y analyse des matchs de padel filmés. J'ai codé l'outil qui montre ce qu'elle voit, et ce qu'elle rate.",
+      "story": [
+        "Spash filme des matchs de padel et les fait analyser par une IA. Encore faut-il savoir si elle voit juste.",
+        "J'ai codé l'outil de debug de l'équipe : il affiche sur la vidéo ce que l'IA a repéré, comme la balle ou les joueurs. Dès la première semaine, il a aidé à trouver des bugs.",
+        "J'en avais soigné l'interface, alors les commerciaux s'en sont servis aussi, pour vendre la solution. Il est toujours utilisé aujourd'hui."
+      ]
+    },
+    "kicksfolio": {
+      "hook": "Je cherchais une app pour gérer mes sneakers, alors je l'ai codée. Plus de cent téléchargements le premier week-end.",
+      "story": [
+        "Je cherchais une app simple pour gérer mes sneakers, alors je l'ai codée. On scanne le code-barres de la boîte, la paire s'ajoute et l'app estime sa valeur. On peut suivre d'autres passionnés, ou montrer sa collection avec un simple lien, même à quelqu'un sans compte.",
+        "Je l'ai menée seul jusqu'à l'App Store, avec plus de cent téléchargements le premier week-end, puis environ 200 utilisateurs actifs en moyenne."
+      ]
+    },
+    "olis-lab": {
+      "hook": "Une boutique en ligne à reconstruire en équipe, sans jamais baisser le rideau. Si les clients n'ont rien remarqué, c'est réussi.",
+      "story": [
+        "Refaire une boutique de cosmétiques pendant que les clients achètent. En équipe, on remplaçait petit à petit un ancien code React et Express par Next.js, TypeScript et un nouveau CMS. De l'extérieur, presque rien ne devait changer.",
+        "J'ai porté le nouveau CMS, du premier prototype à la mise en place avec l'équipe, et travaillé sur la recherche, le panier et la commande. On a aussi monté les tests automatisés, pour toucher au code d'une boutique ouverte sans croiser les doigts."
+      ]
+    },
+    "lyon-craft": {
+      "hook": "Mon premier talk : « Développeur par obstination ». 45 minutes sur les portes qui claquent, et sur ce qu'on en fait.",
+      "story": [
+        "Mon premier talk : « Développeur par obstination, ou comment les galères valent mieux que les filières ». En 45 minutes, je raconte l'histoire de cet immeuble : le porte à porte, les deux refus à 42, une école quittée, six mois sans mission.",
+        "J'en retiens que la culture qu'on se construit en route compte plus que la formation qu'on a suivie."
+      ]
+    },
+    "kasten": {
+      "hook": "Mes notes rangées comme une vieille bibliothèque, avec un archiviste qui répond en citant ses sources. Fait pour moi, puis ouvert à tout le monde.",
+      "story": [
+        "Mes notes Obsidian, rangées comme un vieux fichier de bibliothèque : des fiches, des tiroirs, un tableau de liège pour les liens. On peut interroger l'archiviste, il cherche dans les notes et répond en citant ses sources.",
+        "Je l'ai fait pour moi, puis publié en open source sur npm. Chacun peut écrire son plugin et le proposer au catalogue. J'ai écrit les deux premiers : un suivi de candidatures et un emploi du temps."
+      ]
+    },
+    "your-place": {
+      "hook": "Je cherche un poste ou une mission à temps plein à partir du {date}, côté front ou fullstack, à Lyon ou en télétravail. J'ai sonné, il ne reste plus qu'à m'ouvrir.",
+      "story": []
+    }
+  },
+  "links": {
+    "ada": "Jouer à Enigma",
+    "le-wagon": "Voir le code de Drum'n Learn",
+    "olis-lab": "Voir le site d'Oli's Lab",
+    "lyon-craft": "Voir le talk en vidéo",
+    "kasten": "Voir le code de Kasten"
+  },
+  "pictures": {
+    "ada": "Enigma : un jeu en pixels, avec un pont sur une rivière et des buissons tout autour.",
+    "le-wagon": "L'accueil de Drum'n Learn : des styles de musique à choisir et une recherche.",
+    "kicksfolio": "KicksFolio sur un téléphone : un profil avec une paire de sneakers et sa valeur.",
+    "olis-lab": "L'accueil d'Oli's Lab : une grande photo et des cosmétiques en vente."
+  },
+  "videos": {
+    "kasten": "La démo de Kasten, en anglais et sans le son : le bureau, la recherche d'une fiche, le tableau de liège, un projet, les plugins et une question posée à l'archiviste."
+  }
+}

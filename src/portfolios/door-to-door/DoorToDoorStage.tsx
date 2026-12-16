@@ -5,9 +5,9 @@ import dynamic from 'next/dynamic';
 import { createListeners } from '@/scene/listeners';
 import SceneBoundary from '@/scene/SceneBoundary';
 import DoorButtons from './controls/DoorButtons';
+import DoorWords from './controls/DoorWords';
 import FloorPanel from './controls/FloorPanel';
 import Hint from './controls/Hint';
-import Invitation from './controls/Invitation';
 import SpokenTour from './controls/SpokenTour';
 import { useKeys } from './controls/useKeys';
 import { useMotionPreference } from './controls/useMotionPreference';
@@ -15,6 +15,7 @@ import { useScrolledTour } from './controls/useScrolledTour';
 import type { FloorsCopy, StageLabels } from './floorCopy';
 import { PAGE_LENGTH } from './pageScroll';
 import type { DoorZones } from './scene/doorZones';
+import TextVersion from './TextVersion';
 import { createTour } from './tour';
 
 // Why: three.js comes after the text of the page, which never waits for it.
@@ -25,9 +26,21 @@ interface DoorToDoorStageProps {
   unavailableMessage: string;
   floors: FloorsCopy;
   labels: StageLabels;
+  otherLanguage: string;
 }
 
-export default function DoorToDoorStage({ title, unavailableMessage, ...building }: DoorToDoorStageProps) {
+const TITLE_ON_THE_PAGE = 'px-4 pt-8 text-center text-3xl text-balance';
+// Without JavaScript the building never comes, and the title goes back to the page.
+const TITLE_OVER_THE_BUILDING =
+  'pointer-events-none fixed top-0 left-0 z-10 px-3 pt-3 text-lg lg:px-4 lg:pt-4 lg:text-3xl noscript:static noscript:px-4 noscript:pt-8 noscript:text-center noscript:text-3xl noscript:text-balance';
+
+export default function DoorToDoorStage({
+  title,
+  unavailableMessage,
+  floors,
+  labels,
+  otherLanguage,
+}: DoorToDoorStageProps) {
   const [isUnavailable, setIsUnavailable] = useState(false);
 
   const giveUp = useCallback((reason: unknown) => {
@@ -37,15 +50,14 @@ export default function DoorToDoorStage({ title, unavailableMessage, ...building
 
   return (
     <main className="relative">
-      <h1
-        className={`px-4 pt-4 text-2xl sm:text-3xl ${isUnavailable ? 'text-center' : 'pointer-events-none fixed top-0 left-0 z-10 noscript:static'}`}
-      >
+      <h1 className={isUnavailable ? TITLE_ON_THE_PAGE : TITLE_OVER_THE_BUILDING}>
         <span className="bg-white px-2">{title}</span>
       </h1>
-      <p role="status" className={isUnavailable ? 'px-6 pt-6 text-center text-xl' : 'hidden noscript:block'}>
+      <p role="status" className={`px-6 pt-6 text-center text-xl ${isUnavailable ? '' : 'hidden noscript:block'}`}>
         {unavailableMessage}
       </p>
-      {!isUnavailable && <Building {...building} onFailure={giveUp} />}
+      <TextVersion floors={floors} otherLanguage={otherLanguage} isShown={isUnavailable} />
+      {!isUnavailable && <Building floors={floors} labels={labels} onFailure={giveUp} />}
     </main>
   );
 }
@@ -66,7 +78,7 @@ function Building({ floors, labels, onFailure }: BuildingProps) {
   return (
     <div ref={pageRef} className="noscript:hidden" style={{ height: `calc(${PAGE_LENGTH} * 100svh + 100lvh)` }}>
       {/* As high as the screen without the bars of the browser, so that nothing shows under the building when they go. */}
-      <div ref={stageRef} className="sticky top-0 h-lvh overflow-clip">
+      <div ref={stageRef} className="@container-size/stage sticky top-0 h-lvh overflow-clip">
         <div aria-hidden="true" className="h-full">
           <SceneBoundary onFailure={onFailure}>
             <TourScene
@@ -84,7 +96,7 @@ function Building({ floors, labels, onFailure }: BuildingProps) {
         </div>
         <div className="pointer-events-none absolute inset-x-0 top-0 flex h-dvh flex-col justify-end gap-2 p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] portrait:items-center landscape:items-end">
           <Hint tour={tour} text={labels.hint} />
-          <Invitation tour={tour} labels={labels.invitation} />
+          <DoorWords tour={tour} floors={floors} labels={labels} />
           <FloorPanel tour={tour} floors={floors} label={labels.panel} />
         </div>
       </div>

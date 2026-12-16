@@ -36,6 +36,8 @@ interface ProjectFacts {
   link?: string;
   /** Its path from `public/`. */
   image?: `/assets/img/${string}`;
+  /** Without sound. Its poster is what shows before it plays. */
+  video?: { file: `/assets/video/${string}`; poster: `/assets/video/${string}` };
 }
 
 export const PROJECTS: Record<ProjectId, ProjectFacts> = {
@@ -48,6 +50,7 @@ export const PROJECTS: Record<ProjectId, ProjectFacts> = {
     stacks: ['next', 'react', 'ts'],
     link: 'https://github.com/remyShift/kasten',
     image: '/assets/img/projects/kasten.webp',
+    video: { file: '/assets/video/kasten-demo.mp4', poster: '/assets/video/kasten-demo.webp' },
   },
   // Why: KicksFolio has no link, its domain no longer exists and its repository is private.
   kicksfolio: { stacks: ['react-native', 'supabase'], image: '/assets/img/projects/kicksfolio.png' },

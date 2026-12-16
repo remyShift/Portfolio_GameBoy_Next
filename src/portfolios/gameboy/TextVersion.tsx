@@ -1,8 +1,8 @@
-import { useSyncExternalStore } from 'react';
 import { useLocale } from 'next-intl';
 import { EMAIL_ADDRESS, PROJECTS, TALK_VIDEO_URL } from '@/content/facts';
 import { Link } from '@/i18n/navigation';
 import { otherLocaleThan } from '@/i18n/routing';
+import { type LinkFocus, useLinkFocus } from '@/scene/useLinkFocus';
 import type { Entry, MountainCopy } from './mountain/copy';
 import { offerAt, SHOWN_PROJECTS, type ShownProject } from './mountain/mountainScreen';
 import { textOf } from './mountain/pages';
@@ -17,13 +17,9 @@ interface TextVersionProps {
 // Without JavaScript the console never comes, and nothing can tell: the style sheet shows the text by itself.
 const HIDDEN_BY_THE_CONSOLE = 'sr-only noscript:not-sr-only';
 
-/** Why: a hidden link can still be followed by a screen reader, but Tab must not land where nothing shows. */
-type LinkFocus = { tabIndex?: -1 };
-
 /** Everything that the console tells, in the same words, without its screen. */
 export default function TextVersion({ copy, isShown }: TextVersionProps) {
-  const hasJavaScript = useHasJavaScript();
-  const focus: LinkFocus = isShown || !hasJavaScript ? {} : { tabIndex: -1 };
+  const focus = useLinkFocus({ isShown });
   const { summit, tent, radio } = copy.entries;
 
   return (
@@ -58,19 +54,6 @@ export default function TextVersion({ copy, isShown }: TextVersionProps) {
       </div>
     </div>
   );
-}
-
-/** False in the HTML that the server sends, true as soon as the page runs. */
-function useHasJavaScript(): boolean {
-  return useSyncExternalStore(
-    neverChanges,
-    () => true,
-    () => false,
-  );
-}
-
-function neverChanges() {
-  return () => undefined;
 }
 
 function Story({ subtitle, pages }: Entry) {

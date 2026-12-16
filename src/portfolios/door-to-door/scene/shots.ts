@@ -21,8 +21,10 @@ const LANDING: Frame = { left: -215, right: 575, bottom: -60, top: 740 };
 const STAIRS: Frame = { left: 330, right: 1110, bottom: -60, top: 740 };
 /** The door and the character, once it is open, with what they carry on their right. */
 const DOORWAY: Frame = { left: -190, right: 535, bottom: -50, top: 725 };
-/** The last door, once it is open: closer, because what is said there covers more of the screen. */
-const INVITATION: Frame = { ...DOORWAY, bottom: -15, top: 605 };
+/** The same without the plate, for a screen where the words of the door leave little room over them. */
+const TIGHT_DOORWAY: Frame = { ...DOORWAY, bottom: -15, top: 605 };
+// How much further the camera may stand for the plate to be in view.
+const WORTH_THE_PLATE = 1.15;
 // A screen this much wider than needed for the landing shows the whole floor instead.
 const WIDE_SCREEN = 1.1;
 
@@ -31,7 +33,7 @@ export interface Shots {
   landing: Shot;
   stairs: Shot;
   doorway: Shot;
-  /** In front of the last door, once it is open. */
+  /** In front of the last door, over its words and the address. */
   invitation: Shot;
 }
 
@@ -40,7 +42,9 @@ export interface Covered {
   top: number;
   bottom: number;
   side: number;
-  /** What the address at the last door covers, over what is at the bottom. */
+  /** What the words of a door cover, over what is at the bottom. */
+  words: number;
+  /** The same at the last door, where the address comes with them. */
   invitation: number;
 }
 
@@ -63,24 +67,30 @@ export function shotsIn({ fov, aspect }: Lens, covered: Covered): Shots {
       reach,
     );
 
+  const doorwayOver = (words: number) => {
+    const reach = reachOver(covered.bottom + words);
+    const [whole, tight] = [shotOf(DOORWAY, reach), shotOf(TIGHT_DOORWAY, reach)];
+    return words > 0 && whole.distance > tight.distance * WORTH_THE_PLATE ? tight : whole;
+  };
+
   const isWide = aspect > WIDE_SCREEN;
   return {
     landing: shotOf(isWide ? WHOLE_FLOOR : LANDING),
     stairs: shotOf(isWide ? WHOLE_FLOOR : STAIRS),
-    doorway: shotOf(DOORWAY),
-    invitation: shotOf(INVITATION, reachOver(covered.bottom + covered.invitation)),
+    doorway: doorwayOver(covered.words),
+    invitation: doorwayOver(covered.invitation),
   };
 }
 
-/** Follows the character up the building, and comes closer to a door that opens. */
-export function placeCamera(camera: PerspectiveCamera, shots: Shots, view: { position: number; opening: number }) {
+/** Follows the character up the building, and comes closer to a door that has something to say. */
+export function placeCamera(camera: PerspectiveCamera, shots: Shots, view: { position: number; closeness: number }) {
   const floor = Math.floor(view.position);
   const isAtTheLastDoor = floorAt(view.position) === FLOORS.at(-1);
   const climbed = view.position - floor;
   const shot = blend(
     blend(shots.landing, shots.stairs, Math.sin(climbed * Math.PI) ** 2),
     isAtTheLastDoor ? shots.invitation : shots.doorway,
-    ease(view.opening),
+    ease(view.closeness),
   );
   const turned = turnOf(ANGLES);
 

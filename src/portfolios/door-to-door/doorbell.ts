@@ -22,6 +22,8 @@ export interface Doorbell {
   /** How hard the wall still shakes after a door was slammed, from 1 to 0. */
   jolt: () => number;
   openingOf: (floor: Floor) => number;
+  /** How close the visitor is to a door, from 0 for the whole landing to 1 to read what is said there. */
+  closenessTo: (floor: Floor) => number;
   /** Lets some seconds go by. */
   advance: (elapsed: number, canRingAt: (floor: Floor) => boolean) => void;
   isAtRest: () => boolean;
@@ -61,13 +63,14 @@ export function createDoorbell(): Doorbell {
     },
     isRinging: () => visit()?.isRinging ?? false,
     jolt: () => visit()?.jolt ?? 0,
-    openingOf: (floor) => doors.get(floor) ?? 0,
+    openingOf: (floor) => doors.get(floor)?.opening ?? 0,
+    closenessTo: (floor) => doors.get(floor)?.closeness ?? 0,
     advance: (elapsed, canRingAt) => {
       if (errand) errand = errandAfter(errand, elapsed, canRingAt);
       const current = visit();
       if (current) refusals.set(current.refusals);
       if (errand && current?.isOver && !answer.get()) answer.set({ floor: errand.floor, isOpen: current.opening > 0 });
-      doors = doorsAfter(doors, errand && current && { floor: errand.floor, opening: current.opening }, elapsed);
+      doors = doorsAfter(doors, errand && current && { ...current, floor: errand.floor }, elapsed);
     },
     isAtRest: () =>
       (errand === null || answer.get() !== null) && [...doors.keys()].every((open) => open === errand?.floor),
