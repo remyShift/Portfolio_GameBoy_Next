@@ -36,6 +36,6 @@ Axes are those of three.js: x to the right, y up, z towards the visitor. The axl
 
 - **Number of seats:** 6 for two or three portfolios, 8 for four, 5 for five. Miniatures repeat around the wheel, so no seat is empty and each portfolio has as many as the others.
 - **Pegs:** 24 for 6 or 8 seats, 20 for 5. The first one is half a gap away from the top: the tongue then rests between two pegs when a seat is at the top.
-- **Colour of a seat:** pink `#fdd3de` for the GameBoy, ivory `#f6ead0` for the door-to-door. While the camera goes in, it turns into the background of the portfolio, `#b9b1ac` and `#eee3cf`, so that the page is already there. All the seats are one mesh, and each copy has its own colour.
+- **Colour of a seat:** pink `#f9b6ca` for the GameBoy, ivory `#f6ead0` for the door-to-door. While the camera goes in, it turns into the background of the portfolio, `#b9b1ac` and `#eee3cf`, so that the page is already there. All the seats are one mesh, and each copy has its own colour.
 - **Shadows:** only the `basic` ones of three.js. The softer ones turn all the ground dark in the iOS simulator.
 - **Enamel:** the thin ring, the pegs, the tongue and the line of the foot are `Ivory`, the cap and the bolt are `Pink`. They were gold, which looked cheap and needed reflections of its own.

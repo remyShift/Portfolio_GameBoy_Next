@@ -13,7 +13,7 @@ interface Look {
 }
 
 const LOOKS: Record<Portfolio, Look> = {
-  gameboy: { miniature: 'Miniature_GameBoy', entrance: 'GameBoy_Screen', color: '#fdd3de', pageColor: '#b9b1ac' },
+  gameboy: { miniature: 'Miniature_GameBoy', entrance: 'GameBoy_Screen', color: '#f9b6ca', pageColor: '#b9b1ac' },
   'door-to-door': {
     miniature: 'Miniature_DoorToDoor',
     entrance: 'DoorToDoor_Door',
