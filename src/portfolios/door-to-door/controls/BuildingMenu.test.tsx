@@ -7,7 +7,7 @@ import { FLOORS } from '../looks';
 import { createTour } from '../tour';
 import BuildingMenu from './BuildingMenu';
 
-const LABELS = { menu: 'Menu', otherLanguage: 'Version française' };
+const LABELS = { menu: 'Menu', otherLanguage: 'Version française', wheel: 'Spin the wheel' };
 
 function renderMenu() {
   const user = userEvent.setup();
@@ -80,7 +80,7 @@ describe('the menu of the building', () => {
     const { user, tour, button } = renderMenu();
     await user.click(button);
 
-    act(() => screen.getByRole('link').focus());
+    act(() => screen.getByRole('link', { name: 'Spin the wheel' }).focus());
     await user.tab();
 
     expect(tour.isMenuOpen.get()).toBe(false);
@@ -94,5 +94,12 @@ describe('the menu of the building', () => {
     const link = screen.getByRole('link', { name: 'Version française' });
     expect(link).toHaveAttribute('href', '/fr?portfolio=door-to-door');
     expect(link).toHaveAttribute('lang', 'fr');
+  });
+
+  it('leads to the wheel, and says which portfolio the visitor leaves', async () => {
+    const { user, button } = renderMenu();
+    await user.click(button);
+
+    expect(screen.getByRole('link', { name: 'Spin the wheel' })).toHaveAttribute('href', '?leaving=door-to-door');
   });
 });

@@ -1,14 +1,15 @@
 import { useObservable } from '@/scene/useObservable';
-import type { FloorsCopy } from '../floorCopy';
+import type { FloorsCopy, StageLabels } from '../floorCopy';
 import { type Floor, FLOORS } from '../looks';
 import type { Tour } from '../tour';
 import LanguageLink from './LanguageLink';
 import Leaflet from './Leaflet';
+import WheelLink from './WheelLink';
 
 interface MenuSheetProps {
   tour: Tour;
   floors: FloorsCopy;
-  otherLanguage: string;
+  labels: Pick<StageLabels, 'otherLanguage' | 'wheel'>;
   isOpen: boolean;
 }
 
@@ -22,8 +23,8 @@ const PARTS_OF_FLOORS = Array.from({ length: FLOORS.length / FLOORS_ON_A_PART },
 const ROW =
   'flex h-[clamp(2.5rem,(100dvh-5rem)/var(--rows),3rem)] w-full cursor-pointer touch-manipulation items-center gap-3 px-3 text-2xl select-none focus-visible:outline-4 focus-visible:-outline-offset-4 focus-visible:outline-ink';
 
-/** Where the menu leads: the floors, the lowest at the bottom like in a lift, then the other language. */
-export default function MenuSheet({ tour, floors, otherLanguage, isOpen }: MenuSheetProps) {
+/** Where the menu leads: the floors, the lowest at the bottom like in a lift, then the other language and the other portfolios. */
+export default function MenuSheet({ tour, floors, labels, isOpen }: MenuSheetProps) {
   const current = useObservable(tour.floor);
   const buttonTo = (floor: Floor) => (
     <button
@@ -40,7 +41,7 @@ export default function MenuSheet({ tour, floors, otherLanguage, isOpen }: MenuS
   );
 
   return (
-    <div className="w-56 [--rows:11] landscape:w-104 landscape:[--rows:6]">
+    <div className="w-56 [--rows:12] landscape:w-104 landscape:[--rows:6]">
       <Leaflet
         isOpen={isOpen}
         parts={[
@@ -49,12 +50,10 @@ export default function MenuSheet({ tour, floors, otherLanguage, isOpen }: MenuS
               {part.map(buttonTo)}
             </div>
           )),
-          <LanguageLink
-            key="language"
-            label={otherLanguage}
-            className={`${ROW} border-ink border-t-4`}
-            onClick={tour.foldMenu}
-          />,
+          <div key="elsewhere" className="border-ink border-t-4 landscape:flex">
+            <LanguageLink label={labels.otherLanguage} className={ROW} onClick={tour.foldMenu} />
+            <WheelLink label={labels.wheel} className={`${ROW} whitespace-nowrap`} />
+          </div>,
         ]}
       />
     </div>

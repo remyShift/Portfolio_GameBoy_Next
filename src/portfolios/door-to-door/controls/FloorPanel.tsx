@@ -3,11 +3,12 @@ import type { FloorsCopy, StageLabels } from '../floorCopy';
 import { FLOORS } from '../looks';
 import type { Tour } from '../tour';
 import LanguageLink from './LanguageLink';
+import WheelLink from './WheelLink';
 
 interface FloorPanelProps {
   tour: Tour;
   floors: FloorsCopy;
-  labels: Pick<StageLabels, 'panel' | 'otherLanguage'>;
+  labels: Pick<StageLabels, 'panel' | 'otherLanguage' | 'wheel'>;
 }
 
 const PRESSED =
@@ -36,6 +37,10 @@ export default function FloorPanel({ tour, floors, labels }: FloorPanelProps) {
       <LanguageLink
         label={labels.otherLanguage}
         className={`${PRESSED} border-ink block content-center border-t-4 text-center`}
+      />
+      <WheelLink
+        label={labels.wheel}
+        className={`${PRESSED} border-ink flex items-center justify-center gap-2 border-t-4 leading-tight text-balance`}
       />
     </div>
   );

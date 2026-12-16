@@ -15,11 +15,13 @@ export default async function HomePage({ params }: { params: Params }) {
   const { locale } = await params;
   setRequestLocale(locale);
   const t = await getTranslations({ locale, namespace: 'gameboy' });
+  const tWheel = await getTranslations({ locale, namespace: 'wheel' });
 
   return (
     <GameBoyStage
       title={t('title')}
       unavailableMessage={t('unavailable')}
+      wheelLabel={tWheel('link')}
       copy={mountainCopyIn(locale as Locale)}
       controlLabels={{
         console: t('controls.console'),

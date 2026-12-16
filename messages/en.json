@@ -56,6 +56,7 @@
     "otherLanguage": "Version française"
   },
   "wheel": {
+    "link": "Spin the wheel",
     "explanation": "A wheel of fortune draws one of my portfolios.",
     "spin": "Spin the wheel",
     "spinAgain": "Spin again",

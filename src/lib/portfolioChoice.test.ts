@@ -1,7 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import { answerTo, drawPortfolio, PORTFOLIOS } from './portfolioChoice';
 
-const FIRST_VISIT = { pathname: '/', asked: null, remembered: undefined, isSomeoneWatching: true, chance: 0 };
+const FIRST_VISIT = {
+  pathname: '/',
+  asked: null,
+  left: null,
+  remembered: undefined,
+  isSomeoneWatching: true,
+  chance: 0,
+};
 
 describe('a draw', () => {
   it('never gives the portfolio that the visitor has just had', () => {
@@ -45,6 +52,44 @@ describe('a first visit', () => {
       isToRemember: false,
       canBeKept: true,
     });
+  });
+});
+
+describe('a visitor who leaves a portfolio for the wheel', () => {
+  const LEAVING = { ...FIRST_VISIT, left: 'gameboy', remembered: 'gameboy' };
+
+  it('finds another one under the wheel, and keeps the old one until they go in', () => {
+    expect(answerTo(LEAVING)).toEqual({
+      kind: 'home',
+      portfolio: 'door-to-door',
+      innerRoute: '/en/door-to-door/wheel',
+      isToRemember: false,
+      canBeKept: false,
+    });
+  });
+
+  it.each(PORTFOLIOS)('never gets %s again at the first spin', (left) => {
+    const draws = [0, 0.3, 0.6, 0.999].map((chance) => answerTo({ ...LEAVING, left, remembered: left, chance }));
+
+    expect(draws.map((answer) => answer.kind === 'home' && answer.portfolio)).not.toContain(left);
+  });
+
+  it('keeps their language', () => {
+    expect(answerTo({ ...LEAVING, pathname: '/fr' })).toMatchObject({ innerRoute: '/fr/door-to-door/wheel' });
+  });
+
+  it('gets the wheel too when the browser remembers nothing', () => {
+    expect(answerTo({ ...LEAVING, remembered: undefined })).toMatchObject({ innerRoute: '/en/door-to-door/wheel' });
+  });
+
+  it('stays in their portfolio when what they leave does not exist', () => {
+    expect(answerTo({ ...LEAVING, left: 'village' })).toMatchObject({ portfolio: 'gameboy', innerRoute: null });
+  });
+
+  it('is not a robot that follows the link: it gets the GameBoy', () => {
+    const answer = answerTo({ ...LEAVING, remembered: undefined, isSomeoneWatching: false });
+
+    expect(answer).toMatchObject({ portfolio: 'gameboy', innerRoute: null });
   });
 });
 

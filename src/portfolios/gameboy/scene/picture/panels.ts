@@ -7,8 +7,9 @@ import {
 } from '@/portfolios/gameboy/mountain/mountainScreen';
 import type { Page } from '@/portfolios/gameboy/mountain/pages';
 import { actionAt, menuLabelOf } from '@/portfolios/gameboy/mountain/spokenText';
+import { WHEEL_ICON, WHEEL_ICON_WIDTH } from '@/portfolios/gameboy/wheelIcon';
 import { FADED_INK, INK, PALE_BLUE, RED, WHITE } from './colors';
-import { type Box, LETTER, type Pixels, SCREEN_HEIGHT, SCREEN_WIDTH } from './pixels';
+import { type Box, LETTER, type Pixels, type Point, SCREEN_HEIGHT, SCREEN_WIDTH } from './pixels';
 import { paintArrow } from './signs';
 
 export const READING_TOP = 54;
@@ -21,14 +22,14 @@ export function paintPanel(pixels: Pixels, { place, view }: MountainScreen, copy
   if (view.kind === 'menu') {
     paintList(
       pixels,
-      MENU.map((choice) => menuLabelOf(choice, view, copy)),
+      MENU.map((choice) => ({ label: menuLabelOf(choice, view, copy), hasWheel: choice === 'wheel' })),
       MENU.indexOf(view.choice),
     );
   }
   if (view.kind === 'projects') {
     paintList(
       pixels,
-      SHOWN_PROJECTS.map((project) => copy.projects[project]),
+      SHOWN_PROJECTS.map((project) => ({ label: copy.projects[project] })),
       SHOWN_PROJECTS.indexOf(view.choice),
     );
   }
@@ -41,20 +42,38 @@ function paintFrame({ fill }: Pixels, [x, y, width, height]: Box) {
   fill(WHITE, [x + 4, y + 4, width - 8, height - 8]);
 }
 
-function paintList(pixels: Pixels, labels: readonly string[], chosen: number) {
-  const width = Math.max(...labels.map((label) => label.length)) * LETTER + 30;
-  const left = SCREEN_WIDTH - width - 6;
-  paintFrame(pixels, [left, 6, width, labels.length * ROW_HEIGHT + 12]);
+interface Row {
+  label: string;
+  /** Its icon comes after the label. */
+  hasWheel?: boolean;
+}
 
-  labels.forEach((label, row) => {
-    const y = 12 + row * ROW_HEIGHT;
-    const isChosen = row === chosen;
+function widthOf({ label, hasWheel }: Row): number {
+  return label.length * LETTER + (hasWheel ? WHEEL_ICON_WIDTH + 5 : 0);
+}
+
+function paintList(pixels: Pixels, rows: readonly Row[], chosen: number) {
+  const width = Math.max(...rows.map(widthOf)) + 30;
+  const left = SCREEN_WIDTH - width - 6;
+  paintFrame(pixels, [left, 6, width, rows.length * ROW_HEIGHT + 12]);
+
+  rows.forEach(({ label, hasWheel }, index) => {
+    const y = 12 + index * ROW_HEIGHT;
+    const isChosen = index === chosen;
     if (isChosen) {
       pixels.fill(RED, [left + 5, y, width - 10, 14]);
       paintArrow(pixels, WHITE, { x: left + 15, y: y + 7, way: 'right' });
     }
     pixels.write(label, [left + 19, y + 3], { color: isChosen ? WHITE : INK });
+    if (hasWheel) paintWheel(pixels, [left + width - 10 - WHEEL_ICON_WIDTH, y], { isChosen });
   });
+}
+
+function paintWheel({ fill }: Pixels, [left, top]: Point, { isChosen }: { isChosen: boolean }) {
+  for (const { x, y, isBright } of WHEEL_ICON) {
+    const color = isBright ? RED : INK;
+    fill(isChosen ? WHITE : color, [left + x, top + y, 1, 1]);
+  }
 }
 
 interface Reading {

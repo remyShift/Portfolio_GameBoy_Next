@@ -25,6 +25,8 @@ export interface StageLabels {
   panel: string;
   /** Leads to the same building in the other language, and is written in that language. */
   otherLanguage: string;
+  /** Leads to the wheel and the other portfolios, named alike in every portfolio. */
+  wheel: string;
   closeDoor: string;
   hint: string;
   /** Opens the sheet with the whole story of a floor, and closes it. */

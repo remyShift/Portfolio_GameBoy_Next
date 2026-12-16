@@ -9,10 +9,10 @@ import { useFolding } from './useFolding';
 interface BuildingMenuProps {
   tour: Tour;
   floors: FloorsCopy;
-  labels: Pick<StageLabels, 'menu' | 'otherLanguage'>;
+  labels: Pick<StageLabels, 'menu' | 'otherLanguage' | 'wheel'>;
 }
 
-/** Its button tells the floor, and unfolds a sheet of paper with the names of the others and the other language. */
+/** Its button tells the floor, and unfolds a sheet of paper with the names of the others, the other language and the wheel. */
 export default function BuildingMenu({ tour, floors, labels }: BuildingMenuProps) {
   const isOpen = useObservable(tour.isMenuOpen);
   const current = useObservable(tour.floor);
@@ -39,9 +39,9 @@ export default function BuildingMenu({ tour, floors, labels }: BuildingMenuProps
           id={sheetId}
           aria-label={labels.menu}
           style={{ visibility: isOpen ? 'visible' : 'hidden' }}
-          className="absolute top-full right-0 -mt-1 max-h-[calc(100dvh-4.5rem)] overflow-y-auto overscroll-contain motion-safe:transition-[visibility] motion-safe:duration-(--unfolding)"
+          className="absolute top-full right-0 -mt-1 max-h-[calc(100dvh-3.75rem)] overflow-y-auto overscroll-contain motion-safe:transition-[visibility] motion-safe:duration-(--unfolding)"
         >
-          <MenuSheet tour={tour} floors={floors} otherLanguage={labels.otherLanguage} isOpen={isOpen} />
+          <MenuSheet tour={tour} floors={floors} labels={labels} isOpen={isOpen} />
         </nav>
       </div>
     </>
