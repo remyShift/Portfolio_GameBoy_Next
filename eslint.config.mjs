@@ -26,14 +26,15 @@ const IMPORT_LEAVING_THE_FOLDER = {
 /** The boundary between portfolios (ADR 0001): the only one these files may import is their own. */
 function keepOutOfOtherPortfolios(files, ownPortfolio) {
   const ownFolder = ownPortfolio ? `(?!${ownPortfolio}/)` : '';
-  const anotherPortfolio = {
-    regex: `^@/portfolios/${ownFolder}`,
-    message: 'No portfolio imports from another. Share it from src/scene, src/content or src/lib (ADR 0001).',
-  };
-  return {
-    files,
-    rules: { 'no-restricted-imports': ['error', { patterns: [IMPORT_LEAVING_THE_FOLDER, anotherPortfolio] }] },
-  };
+  const others = PORTFOLIOS.map(({ name }) => name).filter((name) => name !== ownPortfolio);
+  const message = 'No portfolio imports from another. Share it from src/scene, src/content or src/lib (ADR 0001).';
+  const patterns = [
+    IMPORT_LEAVING_THE_FOLDER,
+    { regex: `^@/portfolios/${ownFolder}`, message },
+    // One step up is enough to leave a portfolio from its first level, or `src/scene/`.
+    { regex: `^(\\./)?\\.\\./(portfolios|${others.join('|')})(/|$)`, message },
+  ];
+  return { files, rules: { 'no-restricted-imports': ['error', { patterns }] } };
 }
 
 // Inline callbacks are left out: a library dictates their signature (`onOpenChange(open: boolean)`).
