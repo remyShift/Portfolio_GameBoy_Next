@@ -77,7 +77,7 @@ jobs:
               `prefers-reduced-motion`;
             - a 3D scene whose geometries, materials, textures, listeners or frame loop outlive it;
             - audio started outside a user gesture;
-            - what a visitor wrote in the contact form ending up in a log;
+            - a value from outside (a cookie, a link, the browser's storage) used without checking it;
             - confidential information about a client in the code, the texts or the images. This
               repository and your comments are public: name the file and the line, never repeat
               the information.
