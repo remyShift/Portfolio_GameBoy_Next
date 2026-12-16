@@ -137,7 +137,7 @@
   place-items: center;
   border: 2px dashed #fffaf0;
   border-radius: 50%;
-  background: #f9b6ca;
+  background: #fccbd9;
 }
 
 .card {
@@ -180,7 +180,7 @@
 .ace {
   right: var(--side);
   width: 5.5rem;
-  background: #f9b6ca;
+  background: #fccbd9;
   rotate: 10deg;
 }
 
@@ -246,7 +246,7 @@
 }
 
 .cards .card:first-child {
-  background: #f9b6ca;
+  background: #fccbd9;
   rotate: -6deg;
 }
 
