@@ -14,3 +14,51 @@ const FEWEST_PEGS = 20;
 export function pegCountFor(seatCount: number): number {
   return seatCount * Math.ceil(FEWEST_PEGS / seatCount);
 }
+
+/** 1 is clockwise. */
+export type Direction = 1 | -1;
+
+interface TurnedSeats<Name> {
+  /** From the top and clockwise, before the wheel has turned. */
+  seats: readonly Name[];
+  /** How far the wheel has turned clockwise since then, in turns. */
+  turned: number;
+}
+
+/** Who sits at a place of the wheel, in turns and clockwise from the top. */
+export function seatAt<Name>(place: number, { seats, turned }: TurnedSeats<Name>): Name | undefined {
+  const seat = Math.round((place - turned) * seats.length);
+  return seats.at(seat % seats.length);
+}
+
+// Less than this, and the wheel hardly spins.
+const FEWEST_TURNS = 1.5;
+
+/** How far the wheel has turned when it stops with this name at the top, after a spin that looks like one. */
+export function stopAfterSpin<Name>(name: Name, wheel: TurnedSeats<Name> & { direction: Direction }): number {
+  const { turned, direction } = wheel;
+  const started = turned + FEWEST_TURNS * direction;
+  return started + direction * shortestWayTo(name, { ...wheel, turned: started });
+}
+
+/** How far the wheel has turned once this name is at the top, by the shortest way. */
+export function nearestStopOn<Name>(name: Name, wheel: TurnedSeats<Name>): number {
+  const clockwise = shortestWayTo(name, { ...wheel, direction: 1 });
+  const anticlockwise = shortestWayTo(name, { ...wheel, direction: -1 });
+  return wheel.turned + (clockwise <= anticlockwise ? clockwise : -anticlockwise);
+}
+
+function shortestWayTo<Name>(
+  name: Name,
+  { seats, turned, direction }: TurnedSeats<Name> & { direction: Direction },
+): number {
+  const ways = seats.flatMap((seated, seat) =>
+    seated === name ? [partOfATurn(direction * (-seat / seats.length - turned))] : [],
+  );
+  return Math.min(...ways);
+}
+
+/** From 0 up to 1, whatever the number of whole turns. */
+function partOfATurn(turns: number): number {
+  return turns - Math.floor(turns);
+}

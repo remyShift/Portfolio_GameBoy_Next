@@ -18,3 +18,13 @@ export function store(kind: StorageKind, key: string, value: string): void {
     // Nothing to do: the value lasts as long as the page.
   }
 }
+
+const TRIAL = 'cookie-trial=kept';
+
+/** Why not `navigator.cookieEnabled`: Chrome says yes there, then drops every cookie when its settings block them. */
+export function keepsCookies(): boolean {
+  document.cookie = `${TRIAL}; path=/; samesite=lax`;
+  const isKept = document.cookie.includes(TRIAL);
+  document.cookie = `${TRIAL}; path=/; max-age=0`;
+  return isKept;
+}

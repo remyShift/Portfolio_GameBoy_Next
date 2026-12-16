@@ -2,7 +2,7 @@
 
 # Portfolio
 
-Rémy's personal portfolio, live on `remy-shift.dev` (Vercel). Today it is one 3D GameBoy, which replaced a 2D one drawn in CSS. It is becoming several portfolios with the same projects and a different world each. On a first visit a wheel draws one of them. `README.md` covers setup; the decisions and their reasons are in `docs/adr/`: read the ones that govern an area before touching it.
+Rémy's personal portfolio, live on `remy-shift.dev` (Vercel). Today it is one 3D GameBoy, which replaced a 2D one drawn in CSS. It is becoming several portfolios with the same projects and a different world each. On a first visit the visitor spins a wheel that draws one of them. `README.md` covers setup; the decisions and their reasons are in `docs/adr/`: read the ones that govern an area before touching it.
 
 ## Stack
 
@@ -26,12 +26,12 @@ Versions here are majors: `package.json` is the reference. This Next.js may diff
 - `src/scene/`: what every 3D scene shares, with React Three Fiber (ADR 0006): the canvas, the loading of a model, the framing of the camera, the drag of the pointer, the keys of the keyboard.
 - `src/content/facts.ts`: the facts that every portfolio shares (ADR 0003): projects, career, availability, email. `messages/*.json`: titles, descriptions and labels, one namespace per portfolio. The copy of a portfolio lives with it (ADR 0003): `src/portfolios/gameboy/mountain/words/`, `src/portfolios/door-to-door/words/`.
 - `src/proxy.ts`: which portfolio answers on the home page, from a cookie, a `?portfolio=` link or a draw (ADR 0002). The rules are in `src/lib/portfolioChoice.ts`, where a new portfolio is one name, and `src/lib/audience.ts` says who gets no draw.
-- `src/wheel/`: the wheel that covers the portfolio on a first visit, while it loads (ADR 0002). It belongs to no portfolio. The draw is already made when it appears. `draw.ts` says what happens from the empty page to the portfolio, `arrival.ts` whether the wheel turns at all, `seats.ts` and `spin.ts` where it stops, and `scene/` draws it. A portfolio comes under it in `src/app/(<group>)/[locale]/<name>/wheel/`.
+- `src/wheel/`: the wheel in front of the portfolio on a first visit, until the visitor goes in (ADR 0002). It belongs to no portfolio and imports none: `src/app/fetchPortfolio.ts` knows what each one has to load. `draw.ts` says what the visitor can do, with `stages.ts` for where they are and `turning.ts` for the wheel itself, `hand.ts` what a finger does to it, `arrival.ts` whether it comes at all, `seats.ts` and `spin.ts` where it stops, and `scene/` draws it. The server makes the first draw, loaded under the wheel in `src/app/(<group>)/[locale]/<name>/wheel/`. Another portfolio is another page: `handover.ts` gives it the last image of the wheel, and `WheelView.tsx` shows it there until its scene is drawn.
 - `src/lib/`: the addresses of the site, the choice of a portfolio and the sound, without React. Storage goes through `browserStorage.ts`: a browser can refuse it, and the site must still work. `src/types/`: the languages of the site.
 
 Where it is going, decided but not built yet:
 
-- A button in each portfolio that starts the wheel again. It never draws the portfolio that is shown (ADR 0002).
+- A button in each portfolio that brings the wheel back. Its first spin never gives the portfolio that the visitor leaves (ADR 0002).
 
 A new architectural decision gets its own ADR, next number, same shape as the others: the decision as title, a paragraph, `## Considered Options`, then `## Consequences` when there are some.
 

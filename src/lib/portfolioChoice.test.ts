@@ -1,15 +1,26 @@
 import { describe, expect, it } from 'vitest';
-import { answerTo } from './portfolioChoice';
+import { answerTo, drawPortfolio, PORTFOLIOS } from './portfolioChoice';
 
 const FIRST_VISIT = { pathname: '/', asked: null, remembered: undefined, isSomeoneWatching: true, chance: 0 };
 
+describe('a draw', () => {
+  it('never gives the portfolio that the visitor has just had', () => {
+    const chances = [0, 0.3, 0.5, 0.7, 0.999];
+
+    for (const left of PORTFOLIOS) {
+      expect(chances.map((chance) => drawPortfolio(chance, left))).not.toContain(left);
+    }
+  });
+});
+
 describe('a first visit', () => {
-  it('draws a portfolio, shown under the wheel, and remembers it', () => {
+  it('draws a portfolio, shown under the wheel, and remembers nothing until the visitor goes in', () => {
     expect(answerTo(FIRST_VISIT)).toEqual({
       kind: 'home',
       portfolio: 'gameboy',
       innerRoute: '/en/gameboy/wheel',
-      isToRemember: true,
+      isToRemember: false,
+      canBeKept: false,
     });
   });
 
@@ -32,6 +43,7 @@ describe('a first visit', () => {
       portfolio: 'gameboy',
       innerRoute: null,
       isToRemember: false,
+      canBeKept: true,
     });
   });
 });
@@ -40,7 +52,7 @@ describe('the home page', () => {
   it('is the portfolio that the visitor chose before', () => {
     const answer = answerTo({ ...FIRST_VISIT, remembered: 'door-to-door' });
 
-    expect(answer).toMatchObject({ portfolio: 'door-to-door', isToRemember: false });
+    expect(answer).toMatchObject({ portfolio: 'door-to-door', isToRemember: false, canBeKept: true });
   });
 
   it.each(['', 'village', 'Door-To-Door', 'constructor', '%E0%A4%A'])(
@@ -54,7 +66,11 @@ describe('the home page', () => {
     { asked: 'door-to-door', remembered: 'gameboy' },
     { asked: 'gameboy', remembered: 'door-to-door' },
   ])('is the portfolio of the link, $asked, whatever was chosen before', ({ asked, remembered }) => {
-    expect(answerTo({ ...FIRST_VISIT, asked, remembered })).toMatchObject({ portfolio: asked, isToRemember: true });
+    expect(answerTo({ ...FIRST_VISIT, asked, remembered })).toMatchObject({
+      portfolio: asked,
+      isToRemember: true,
+      canBeKept: false,
+    });
   });
 
   it('ignores a link to a portfolio that does not exist', () => {

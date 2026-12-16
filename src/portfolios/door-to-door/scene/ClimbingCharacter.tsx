@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import { PerspectiveCamera } from 'three';
 import { followBeat } from '@/scene/followBeat';
+import { useSceneArrival } from '@/scene/sceneArrival';
 import { floorAt, poseOf } from '../character';
 import type { FloorsCopy } from '../floorCopy';
 import { type Floor, FLOORS } from '../looks';
@@ -50,6 +51,7 @@ export default function ClimbingCharacter({ tour, floors, refusal, onDoorsMove }
   useTremblingLines(building);
   useLooksInAdvance(puppet, tour);
   useLettering({ puppet, building, floors, refusal });
+  useSceneArrival();
 
   useEffect(
     () => () => {

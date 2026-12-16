@@ -1,64 +1,45 @@
 'use client';
 
-import { type CSSProperties, type MouseEvent, useCallback, useEffect, useState } from 'react';
-import type { Portfolio } from '@/lib/portfolioChoice';
+import { type CSSProperties, useCallback } from 'react';
 import SceneBoundary from '@/scene/SceneBoundary';
 import { useObservable } from '@/scene/useObservable';
 import { PATIENCE } from './arrival';
-import type { Draw } from './draw';
+import { type Draw, isOpen } from './draw';
+import { leaveFor } from './handover';
 // Why: a scene usually comes after the words of its page. Here it is the page, and nothing else has to show first.
 import WheelScene, { WHEEL_MODEL } from './scene/WheelScene';
+import { FADE_MILLISECONDS, useFade } from './useFade';
+import WheelControls, { type WheelWords } from './WheelControls';
 import styles from './wheel.module.css';
 
-export interface WheelWords {
-  explanation: string;
-  skip: string;
-}
-
-interface DrawnWheel {
+interface WheelOverlayProps {
   draw: Draw;
-  portfolio: Portfolio;
-}
-
-interface WheelOverlayProps extends DrawnWheel {
   words: WheelWords;
-  /** Where a press leads before the page can answer by itself. */
-  link: string;
 }
 
-const FADE_MILLISECONDS = 200;
-
-/** The wheel, over the whole page. A press anywhere skips it. */
-export default function WheelOverlay({ draw, portfolio, words, link }: WheelOverlayProps) {
+/** The wheel, over the whole page, and what the visitor can do with it. */
+export default function WheelOverlay({ draw, words }: WheelOverlayProps) {
   const stage = useObservable(draw.stage);
-  const isGone = useIsGone(draw);
+  const { isGone } = useFade({ isOver: stage === 'over' });
   if (isGone) return null;
 
-  const skip = (event: MouseEvent) => {
-    event.preventDefault();
-    draw.skip();
-  };
-
   return (
-    <a
-      href={link}
-      onClick={skip}
-      draggable={false}
+    <div
       data-stage={stage}
+      data-open={isOpen(draw)}
       className={styles.overlay}
       style={{ '--patience': `${PATIENCE}s`, '--fade': `${FADE_MILLISECONDS}ms` } as CSSProperties}
     >
       <div aria-hidden="true" className={styles.scene}>
-        <WheelPicture draw={draw} portfolio={portfolio} />
+        <WheelPicture draw={draw} />
       </div>
-      <span className={styles.spoken}>{words.explanation}</span>
-      <span className={styles.skip}>{words.skip}</span>
-    </a>
+      <WheelControls draw={draw} words={words} />
+    </div>
   );
 }
 
-/** The wheel itself, as soon as the page knows that it will turn. The draw goes on without it when it cannot be drawn. */
-function WheelPicture({ draw, portfolio }: DrawnWheel) {
+/** The wheel itself, as soon as the page knows that it can come. Without it, the portfolio opens. */
+function WheelPicture({ draw }: Pick<WheelOverlayProps, 'draw'>) {
   const isExpected = useObservable(draw.isWheelExpected);
   const goOnWithoutIt = useCallback(
     (reason: unknown) => {
@@ -67,6 +48,7 @@ function WheelPicture({ draw, portfolio }: DrawnWheel) {
     },
     [draw],
   );
+  const leave = useCallback((view: string) => leaveFor(draw.portfolio.get(), view), [draw]);
 
   return (
     <>
@@ -78,22 +60,8 @@ function WheelPicture({ draw, portfolio }: DrawnWheel) {
         media="(prefers-reduced-motion: no-preference)"
       />
       <SceneBoundary onFailure={goOnWithoutIt}>
-        {isExpected && <WheelScene portfolio={portfolio} draw={draw} onFailure={goOnWithoutIt} />}
+        {isExpected && <WheelScene draw={draw} onLeave={leave} onFailure={goOnWithoutIt} />}
       </SceneBoundary>
     </>
   );
-}
-
-/** Leaves the wheel the time to fade. */
-function useIsGone(draw: Draw): boolean {
-  const isOver = useObservable(draw.stage) === 'over';
-  const [isGone, setIsGone] = useState(false);
-
-  useEffect(() => {
-    if (!isOver) return;
-    const timer = setTimeout(() => setIsGone(true), FADE_MILLISECONDS);
-    return () => clearTimeout(timer);
-  }, [isOver]);
-
-  return isGone;
 }

@@ -6,8 +6,7 @@
   inset: 0 0 auto;
   height: 100dvh;
   background: #d9d6d1;
-  color: #f3e9d8;
-  cursor: pointer;
+  color: #17130f;
   touch-action: none;
   user-select: none;
   -webkit-touch-callout: none;
@@ -16,11 +15,13 @@
 
 /* Until the page can tell by itself that the wheel takes too long, or if it never can. */
 .overlay[data-stage='arriving'],
-.overlay[data-stage='waiting'] {
+.overlay[data-stage='waiting'],
+.view {
   animation: give-up 0s linear var(--patience) forwards;
 }
 
-.overlay[data-stage='over'] {
+.overlay[data-stage='over'],
+.view[data-over='true'] {
   opacity: 0;
   pointer-events: none;
   transition: opacity var(--fade) ease-out;
@@ -37,43 +38,106 @@
   inset: 0;
 }
 
-.skip {
+.overlay[data-stage='still'] .scene,
+.overlay[data-stage='stopped'] .scene {
+  cursor: grab;
+}
+
+.overlay[data-stage='still'] .scene:active,
+.overlay[data-stage='stopped'] .scene:active {
+  cursor: grabbing;
+}
+
+.overlay[data-stage='choosing'] .scene {
+  cursor: pointer;
+}
+
+/* The scene keeps the wheel over them: their height is written there too. */
+.controls {
   position: absolute;
-  bottom: calc(1.5rem + env(safe-area-inset-bottom));
-  left: 50%;
-  padding: 0.75rem 1.5rem;
-  border: 1px solid #c9a24b;
-  border-radius: 999px;
-  background: #17130f;
+  inset: auto 0 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 2.5rem 1rem calc(0.75rem + env(safe-area-inset-bottom));
+  background: linear-gradient(transparent, #d9d6d1 2.5rem);
   font:
     500 1rem/1.5 system-ui,
     sans-serif;
-  white-space: nowrap;
-  transform: translateX(-50%);
+  /* What is between the buttons belongs to the wheel. */
+  pointer-events: none;
 }
 
-.overlay[data-stage='entering'] .skip,
-.overlay[data-stage='over'] .skip {
-  opacity: 0;
-  transition: opacity 0.15s;
+.controls button {
+  border-radius: 999px;
+  white-space: nowrap;
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+.controls button:focus-visible {
+  outline: 3px solid #17130f;
+  outline-offset: 3px;
+}
+
+.title {
+  font-size: 1.375rem;
+  font-weight: 650;
+}
+
+.main {
+  min-height: 3.25rem;
+  padding: 0 2rem;
+  border: 1px solid #c9a24b;
+  background: #17130f;
+  color: #f3e9d8;
+  font-size: 1.125rem;
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5rem;
+}
+
+.row .main {
+  padding: 0 1.25rem;
+  font-size: 1rem;
+}
+
+.other {
+  min-height: 2.75rem;
+  padding: 0 1rem;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.25em;
 }
 
 /* A phone lying down: the wheel takes the whole height. */
 @media (orientation: landscape) and (height < 32rem) {
-  .skip {
-    right: calc(1.5rem + env(safe-area-inset-right));
-    left: auto;
-    transform: none;
+  .controls {
+    inset: 0 0 0 auto;
+    justify-content: center;
+    width: 40%;
+    padding: 0 calc(1rem + env(safe-area-inset-right)) 0 2.5rem;
+    background: linear-gradient(to right, transparent, #d9d6d1 2.5rem);
   }
 }
 
-.overlay:focus-visible {
-  outline: none;
+/* Nothing to do while the wheel turns or the camera goes in. */
+.overlay:not([data-stage='still'], [data-stage='stopped'], [data-stage='choosing']) .controls {
+  background: none;
 }
 
-.overlay:focus-visible .skip {
-  outline: 3px solid #17130f;
-  outline-offset: 3px;
+/* The last image of the wheel, at the size that it had. */
+.view {
+  position: absolute;
+  z-index: 50;
+  inset: 0 0 auto;
+  height: 100dvh;
+  background-size: 100% 100%;
 }
 
 .spoken {
@@ -87,7 +151,7 @@
 }
 
 /* The portfolio under the wheel does not scroll. */
-html:has(.overlay:not([data-stage='entering'], [data-stage='over'])) {
+html:has(.overlay[data-open='false']) {
   overflow: hidden;
 }
 

@@ -57,10 +57,16 @@
   },
   "wheel": {
     "explanation": "Une roue de la fortune tire au sort un de mes portfolios.",
-    "skip": "Appuie pour passer",
-    "drawn": {
-      "gameboy": "Portfolio tiré au sort : la GameBoy.",
-      "door-to-door": "Portfolio tiré au sort : l'immeuble."
+    "spin": "Fais tourner la roue",
+    "spinAgain": "Relancer",
+    "drawn": "Portfolio tiré au sort :",
+    "enter": "Entrer",
+    "cheat": "Tricher",
+    "choose": "Choisis ton portfolio",
+    "backToTheDraw": "Revenir au tirage",
+    "names": {
+      "gameboy": "La GameBoy",
+      "door-to-door": "L'immeuble"
     }
   }
 }

@@ -31,8 +31,10 @@ interface Home {
   portfolio: Portfolio;
   /** The pages to show under the address of the home page. None when they are those of the home page itself. */
   innerRoute: string | null;
-  /** The visitor did not have this portfolio yet. */
+  /** The link chose it for the visitor. The wheel does not: only going in does. */
   isToRemember: boolean;
+  /** Whether the browser may show this answer again. The next one differs once the visitor has a portfolio. */
+  canBeKept: boolean;
 }
 
 type Answer =
@@ -52,11 +54,23 @@ function homeOf({ asked, remembered, isSomeoneWatching, chance }: Visit, locale:
   const chosen = askedPortfolio ?? portfolioNamed(remembered) ?? (isSomeoneWatching ? undefined : FIRST_PORTFOLIO);
   if (chosen) {
     const innerRoute = chosen === FIRST_PORTFOLIO ? null : `/${locale}/${chosen}`;
-    return { portfolio: chosen, innerRoute, isToRemember: askedPortfolio !== undefined };
+    const isToRemember = askedPortfolio !== undefined;
+    return { portfolio: chosen, innerRoute, isToRemember, canBeKept: !isToRemember };
   }
 
-  const drawn = PORTFOLIOS[Math.floor(chance * PORTFOLIOS.length)] ?? FIRST_PORTFOLIO;
-  return { portfolio: drawn, innerRoute: `/${locale}/${underTheWheel(drawn)}`, isToRemember: true };
+  const drawn = drawPortfolio(chance);
+  return {
+    portfolio: drawn,
+    innerRoute: `/${locale}/${underTheWheel(drawn)}`,
+    isToRemember: false,
+    canBeKept: false,
+  };
+}
+
+/** Each one has the same chance, but for the one that the visitor has just had. `chance` goes from 0 up to 1. */
+export function drawPortfolio(chance: number, left?: Portfolio): Portfolio {
+  const others = PORTFOLIOS.filter((portfolio) => portfolio !== left);
+  return others[Math.floor(chance * others.length)] ?? FIRST_PORTFOLIO;
 }
 
 /** The pages of a portfolio that only answer under the address of the home page. */
