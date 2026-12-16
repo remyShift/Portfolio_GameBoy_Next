@@ -14,8 +14,28 @@ const TEST_AND_TOOLING_FILES = ['**/*.test.ts', '**/*.test.tsx', '**/*.config.*'
 // A scene draws, it decides nothing (ADR 0004): positions, angles and colours have no better name than their value.
 const SCENE_FILES = ['**/scene/**'];
 
-const GAMEBOY_3D_FILES = ['src/portfolios/gameboy/**', 'src/scene/**', 'src/app/(gameboy-3d)/**'];
-const IMPORT_LEAVING_THE_FOLDER = '^(\\./)?\\.\\./\\.\\.(/|$)';
+const PORTFOLIOS = [
+  { name: 'gameboy', routes: '(gameboy-3d)' },
+  { name: 'door-to-door', routes: '(door-to-door)' },
+];
+const IMPORT_LEAVING_THE_FOLDER = {
+  regex: '^(\\./)?\\.\\./\\.\\.(/|$)',
+  message: 'Import it from @/, so that the boundary between portfolios can be checked.',
+};
+
+/** The boundary between portfolios (ADR 0001): the only one these files may import is their own. */
+function keepOutOfOtherPortfolios(files, ownPortfolio) {
+  const ownFolder = ownPortfolio ? `(?!${ownPortfolio}/)` : '';
+  const others = PORTFOLIOS.map(({ name }) => name).filter((name) => name !== ownPortfolio);
+  const message = 'No portfolio imports from another. Share it from src/scene, src/content or src/lib (ADR 0001).';
+  const patterns = [
+    IMPORT_LEAVING_THE_FOLDER,
+    { regex: `^@/portfolios/${ownFolder}`, message },
+    // One step up is enough to leave a portfolio from its first level, or `src/scene/`.
+    { regex: `^(\\./)?\\.\\./(portfolios|${others.join('|')})(/|$)`, message },
+  ];
+  return { files, rules: { 'no-restricted-imports': ['error', { patterns }] } };
+}
 
 // Inline callbacks are left out: a library dictates their signature (`onOpenChange(open: boolean)`).
 const NAMED_FUNCTION =
@@ -176,22 +196,10 @@ const config = [
     files: SCENE_FILES,
     rules: { '@typescript-eslint/no-magic-numbers': 'off' },
   },
-  {
-    files: GAMEBOY_3D_FILES,
-    rules: {
-      'no-restricted-imports': [
-        'error',
-        {
-          patterns: [
-            {
-              regex: IMPORT_LEAVING_THE_FOLDER,
-              message: 'Import it from @/, so that the boundary between portfolios can be checked.',
-            },
-          ],
-        },
-      ],
-    },
-  },
+  keepOutOfOtherPortfolios(['src/scene/**']),
+  ...PORTFOLIOS.map(({ name, routes }) =>
+    keepOutOfOtherPortfolios([`src/portfolios/${name}/**`, `src/app/${routes}/**`], name),
+  ),
 
   // Config files use require() for plugin loading — allowed
   {
