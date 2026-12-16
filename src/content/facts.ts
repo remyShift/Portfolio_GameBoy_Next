@@ -39,8 +39,11 @@ interface ProjectFacts {
 }
 
 export const PROJECTS: Record<ProjectId, ProjectFacts> = {
-  // Why: this repository is public, so nothing here may tell who the client is.
-  'e-commerce': { stacks: ['react', 'next', 'ts'] },
+  'e-commerce': {
+    stacks: ['react', 'next', 'ts'],
+    link: 'https://olislab.com/',
+    image: '/assets/img/projects/olislab.webp',
+  },
   kasten: {
     stacks: ['next', 'react', 'ts'],
     link: 'https://github.com/remyShift/kasten',

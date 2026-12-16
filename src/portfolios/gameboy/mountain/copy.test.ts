@@ -57,15 +57,15 @@ describe.each(routing.locales)('the copy of the mountain in %s', (locale) => {
     expect(JSON.stringify(copy)).not.toContain('{date}');
   });
 
-  it('names the five projects, the mission without its client', () => {
+  it('names the five projects, and the mission by its client', () => {
     expect(SHOWN_PROJECTS.map((project) => copy.projects[project])).toEqual([
-      expect.stringMatching(/^(Mission e-commerce|E-commerce platform)$/),
+      "Oli's Lab",
       'Kasten',
       'KicksFolio',
       "Drum'n Learn",
       'Enigma',
     ]);
-    expect(copy.entries['e-commerce'].title).toBe(copy.projects['e-commerce']);
+    expect(copy.entries['e-commerce'].title).toContain(copy.projects['e-commerce']);
   });
 });
 
