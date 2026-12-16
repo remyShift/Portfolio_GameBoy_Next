@@ -22,7 +22,9 @@ export const WHEEL_MODEL = '/models/wheel.glb';
 const SCENE_OPTIONS = {
   camera: { fov: FIELD_OF_VIEW, near: 0.2, far: 90 },
   scene: { environmentIntensity: 0.55, environmentRotation: new Euler(0, 0.85, 0) },
-  shadows: 'percentage' as const,
+  // Why: the softer ones compare depths in a way that Safari gets wrong, seen in the
+  // simulator of an iPhone: all the ground turns dark.
+  shadows: 'basic' as const,
 };
 const SEATS = seatsFor(PORTFOLIOS);
 const PEG_COUNT = pegCountFor(SEATS.length);
@@ -60,7 +62,7 @@ function Light() {
         position={[-5, 9, 9]}
         intensity={1.4}
         castShadow
-        shadow-mapSize={[1024, 1024]}
+        shadow-mapSize={[2048, 2048]}
         shadow-camera-left={-6}
         shadow-camera-right={6}
         shadow-camera-top={6}

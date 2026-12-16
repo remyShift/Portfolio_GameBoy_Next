@@ -1,8 +1,10 @@
 /* The wheel belongs to no portfolio, and takes neither its typeface nor its style sheet. */
 .overlay {
-  position: fixed;
+  /* Why not fixed: the bars of Safari take the colour of what is fixed, and keep it once the wheel is gone. */
+  position: absolute;
   z-index: 50;
-  inset: 0;
+  inset: 0 0 auto;
+  height: 100dvh;
   background: #d9d6d1;
   color: #f3e9d8;
   cursor: pointer;
@@ -87,6 +89,11 @@
 /* The portfolio under the wheel does not scroll. */
 html:has(.overlay:not([data-stage='entering'], [data-stage='over'])) {
   overflow: hidden;
+}
+
+/* The bars of Safari go with the wheel, then with the portfolio. */
+body:has(.overlay:not([data-stage='over'])) {
+  background: #d9d6d1;
 }
 
 @media (prefers-reduced-motion: reduce), (scripting: none) {
