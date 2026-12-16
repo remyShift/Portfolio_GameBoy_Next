@@ -1,19 +1,58 @@
 import { describe, expect, it } from 'vitest';
-import { type Spin, SPIN_SECONDS, spinAt } from './spin';
+import { FASTEST, LONGEST_SPIN, PRESS, SHORTEST_SPIN, SLOWEST, type Spin, spinAt, spinFor } from './spin';
 
-const PRESSED: Spin = { from: 0, to: 1.8, isThrown: false };
-const THROWN: Spin = { from: 0, to: 1.8, isThrown: true };
+const CHANCES = [0, 0.25, 0.5, 0.75, 0.999];
+const WILD = 40;
+
+describe('how long a launch makes the wheel spin', () => {
+  it.each([SLOWEST, 1, FASTEST, WILD])('stays between two limits, even thrown at %s turns a second', (speed) => {
+    const durations = CHANCES.map((chance) => spinFor({ speed, isThrown: true }, chance).seconds);
+
+    expect(Math.min(...durations)).toBeGreaterThanOrEqual(SHORTEST_SPIN);
+    expect(Math.max(...durations)).toBeLessThanOrEqual(LONGEST_SPIN);
+  });
+
+  it('is never quite the same twice, even for the same launch', () => {
+    const durations = CHANCES.map((chance) => spinFor(PRESS, chance).seconds);
+
+    expect(new Set(durations).size).toBe(CHANCES.length);
+  });
+
+  it('is longer for a stronger throw', () => {
+    const [weak, strong] = [1, 3].map((speed) => spinFor({ speed, isThrown: true }, 0.5).seconds);
+
+    expect(strong).toBeGreaterThan(weak!);
+  });
+});
+
+describe('how far a launch makes the wheel turn', () => {
+  it('is further for a stronger throw, up to what the eye can follow', () => {
+    const turns = [SLOWEST, 1, 2, FASTEST].map((speed) => spinFor({ speed, isThrown: true }, 0.5).turns);
+
+    expect(turns).toEqual(turns.toSorted((one, other) => one - other));
+    expect(spinFor({ speed: WILD, isThrown: true }, 0.5).turns).toBe(turns.at(-1));
+  });
+
+  it('goes the way of the throw', () => {
+    const clockwise = spinFor({ speed: 2, isThrown: true }, 0.5);
+    const anticlockwise = spinFor({ speed: -2, isThrown: true }, 0.5);
+
+    expect(clockwise.turns).toBeGreaterThan(0);
+    expect(anticlockwise).toEqual({ ...clockwise, turns: -clockwise.turns });
+  });
+});
+
+const PRESSED: Spin = { turns: 1.8, seconds: 2.4, isThrown: false };
+const THROWN: Spin = { ...PRESSED, isThrown: true };
 
 describe.each([
   { launch: 'a press', spin: PRESSED },
   { launch: 'the throw of a finger', spin: THROWN },
 ])('a spin launched by $launch', ({ spin }) => {
-  it('goes from where the wheel is to where it stops', () => {
-    const fromElsewhere = { ...spin, from: 2.3, to: 4 };
-
-    expect(spinAt(0, fromElsewhere)).toBe(2.3);
-    expect(spinAt(SPIN_SECONDS, fromElsewhere)).toBe(4);
-    expect(spinAt(SPIN_SECONDS + 1, fromElsewhere)).toBe(4);
+  it('turns as far as it has to, then stays there', () => {
+    expect(spinAt(0, spin)).toBe(0);
+    expect(spinAt(spin.seconds, spin)).toBe(spin.turns);
+    expect(spinAt(spin.seconds + 1, spin)).toBe(spin.turns);
   });
 
   it('only slows down once launched, until it stops', () => {
@@ -34,14 +73,19 @@ describe.each([
   });
 
   it('is the same the other way round', () => {
-    const otherWay = { ...spin, to: -spin.to };
-
-    expect(spinAt(0.4, otherWay)).toBeCloseTo(-spinAt(0.4, spin));
+    expect(spinAt(0.4, { ...spin, turns: -spin.turns })).toBeCloseTo(-spinAt(0.4, spin));
   });
 });
 
 describe('the launch', () => {
-  it('speeds up from nothing after a press, and goes on at full speed when a finger already turns the wheel', () => {
+  it('goes on at the speed of the finger that throws it', () => {
+    const speed = 2;
+    const spin = spinFor({ speed, isThrown: true }, 0.5);
+
+    expect(spinAt(0.01, spin) / 0.01).toBeCloseTo(speed, 1);
+  });
+
+  it('speeds up from nothing after a press', () => {
     const [firstStepPressed = 0] = distancesPerTenth(PRESSED);
     const [firstStepThrown = 0] = distancesPerTenth(THROWN);
 
@@ -51,6 +95,6 @@ describe('the launch', () => {
 
 /** How far it turns in each tenth of the spin. */
 function distancesPerTenth(spin: Spin): number[] {
-  const turned = Array.from({ length: 11 }, (_, tenth) => spinAt((tenth / 10) * SPIN_SECONDS, spin));
+  const turned = Array.from({ length: 11 }, (_, tenth) => spinAt((tenth / 10) * spin.seconds, spin));
   return turned.slice(1).map((turns, tenth) => turns - (turned[tenth] ?? 0));
 }

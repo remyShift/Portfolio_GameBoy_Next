@@ -8,6 +8,8 @@ import { type Draw, isOpen } from './draw';
 import { leaveFor } from './handover';
 // Why: a scene usually comes after the words of its page. Here it is the page, and nothing else has to show first.
 import WheelScene, { WHEEL_MODEL } from './scene/WheelScene';
+import OtherLanguage from './OtherLanguage';
+import ThrowHint from './ThrowHint';
 import { FADE_MILLISECONDS, useFade } from './useFade';
 import WheelControls, { type WheelWords } from './WheelControls';
 import styles from './wheel.module.css';
@@ -33,7 +35,9 @@ export default function WheelOverlay({ draw, words }: WheelOverlayProps) {
       <div aria-hidden="true" className={styles.scene}>
         <WheelPicture draw={draw} />
       </div>
+      {stage === 'still' && <ThrowHint draw={draw} />}
       <WheelControls draw={draw} words={words} />
+      {stage === 'still' && <OtherLanguage label={words.otherLanguage} />}
     </div>
   );
 }

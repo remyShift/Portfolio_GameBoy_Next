@@ -6,13 +6,16 @@ export async function firstVisitWords(locale: Locale): Promise<WheelWords> {
   const t = await getTranslations({ locale, namespace: 'wheel' });
   return {
     explanation: t('explanation'),
+    hint: t('hint'),
     spin: t('spin'),
     spinAgain: t('spinAgain'),
+    startOver: t('startOver'),
     drawn: t('drawn'),
     enter: t('enter'),
     cheat: t('cheat'),
     choose: t('choose'),
     backToTheDraw: t('backToTheDraw'),
+    otherLanguage: t('otherLanguage'),
     names: { gameboy: t('names.gameboy'), 'door-to-door': t('names.door-to-door') },
   };
 }

@@ -1,24 +1,20 @@
-import { type Direction, nearestStopOn, stopAfterSpin } from './seats';
-import { spinAt } from './spin';
+import { nearestSeat, nearestStopOn, stopAfterSpin } from './seats';
+import { type Spin, spinAt } from './spin';
 
-/** How long the wheel takes to bring the portfolio that the visitor chose to the top. */
+/** How long the wheel takes to bring a seat to the top when nobody spins it. */
 export const ROLL_SECONDS = 0.6;
-
-export interface Launch {
-  direction: Direction;
-  /** A finger has already given the wheel its speed. */
-  isThrown: boolean;
-}
 
 export interface Turning<Name> {
   /** How far the wheel has turned clockwise since the page opened, in turns. */
   turned: () => number;
   /** Follows a hand. */
   turnBy: (turns: number) => void;
-  /** Launches it for it to stop with this name at the top. */
-  spinTo: (name: Name, launch: Launch) => void;
+  /** Spins, then a little further for this name to be at the top. */
+  spinTo: (name: Name, spin: Spin) => void;
   /** Brings this name to the top by the shortest way. */
   rollTo: (name: Name) => void;
+  /** Brings the nearest seat to the top. */
+  settle: () => void;
   advance: (elapsed: number) => void;
 }
 
@@ -32,6 +28,9 @@ export function createTurning<Name>(seats: readonly Name[]): Turning<Name> {
     motion = next;
     seconds = 0;
   };
+  const rollFrom = (from: number, to: number) => {
+    move((since) => from + (to - from) * ease(Math.min(since / ROLL_SECONDS, 1)));
+  };
 
   return {
     turned,
@@ -39,16 +38,13 @@ export function createTurning<Name>(seats: readonly Name[]): Turning<Name> {
       const place = turned() + turns;
       move(() => place);
     },
-    spinTo: (name, { direction, isThrown }) => {
+    spinTo: (name, spin) => {
       const from = turned();
-      const to = stopAfterSpin(name, { seats, turned: from, direction });
-      move((since) => spinAt(since, { from, to, isThrown }));
+      const turns = stopAfterSpin(name, { seats, turned: from, turns: spin.turns }) - from;
+      move((since) => from + spinAt(since, { ...spin, turns }));
     },
-    rollTo: (name) => {
-      const from = turned();
-      const way = nearestStopOn(name, { seats, turned: from }) - from;
-      move((since) => from + way * ease(Math.min(since / ROLL_SECONDS, 1)));
-    },
+    rollTo: (name) => rollFrom(turned(), nearestStopOn(name, { seats, turned: turned() })),
+    settle: () => rollFrom(turned(), nearestSeat({ seats, turned: turned() })),
     advance: (elapsed) => {
       seconds += elapsed;
     },

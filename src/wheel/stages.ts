@@ -1,5 +1,4 @@
 import { createObservable, type Observed } from '@/scene/observable';
-import { SPIN_SECONDS } from './spin';
 
 /** From the press on the button to the portfolio. */
 export const ENTRY_SECONDS = 0.75;
@@ -23,39 +22,47 @@ export type Stage =
   | 'leaving'
   | 'over';
 
+/** For a stage that ends by itself. */
+interface End {
+  after: number;
+  next: Stage;
+}
+
 interface Stages {
   stage: Observed<Stage>;
   /** Since the beginning of the stage. */
   seconds: () => number;
+  /** Until its end, for a stage that has one. */
+  secondsLeft: () => number;
   isAt: (...stages: Stage[]) => boolean;
-  goTo: (next: Stage) => void;
+  /** Without an end, the stage lasts until something happens. */
+  goTo: (next: Stage, end?: End) => void;
   /** Lets this many seconds pass, or less after a freeze, and returns how many did. */
   advance: (elapsed: number) => number;
 }
 
-interface Course {
-  stageAfterEntering: () => Stage;
-}
-
-/** Where the visitor is. The spin and the way in end by themselves, the other stages when something happens. */
-export function createStages({ stageAfterEntering }: Course): Stages {
+/** Where the visitor is. */
+export function createStages(): Stages {
   const stage = createObservable<Stage>('arriving');
   let seconds = 0;
-  const goTo = (next: Stage) => {
+  let end: End | undefined;
+  const secondsLeft = () => (end ? end.after - seconds : Infinity);
+  const goTo = (next: Stage, nextEnd?: End) => {
     seconds = 0;
+    end = nextEnd;
     stage.set(next);
   };
 
   return {
     stage,
     seconds: () => seconds,
+    secondsLeft,
     isAt: (...stages) => stages.includes(stage.get()),
     goTo,
     advance: (elapsed) => {
       const passed = Math.min(elapsed, LONGEST_FRAME);
       seconds += passed;
-      if (stage.get() === 'spinning' && seconds >= SPIN_SECONDS) goTo('stopped');
-      if (stage.get() === 'entering' && seconds >= ENTRY_SECONDS) goTo(stageAfterEntering());
+      if (end && secondsLeft() <= 0) goTo(end.next);
       return passed;
     },
   };

@@ -1,5 +1,6 @@
-import { type Camera, Plane, Raycaster, Vector2, Vector3 } from 'three';
+import { type Camera, PerspectiveCamera, Plane, Raycaster, Vector2, Vector3 } from 'three';
 import type { Place, SeenWheel } from '../hand';
+import { FIELD_OF_VIEW, placeCamera, viewOf, wheelShot } from './shots';
 
 const RADIUS = 3.22;
 // Between the seats and the front of the miniatures, where a finger aims at.
@@ -10,6 +11,14 @@ interface Screen {
   camera: Camera;
   width: number;
   height: number;
+}
+
+/** The wheel as it is seen on a screen of this size while it waits to be launched. */
+export function wheelAtRest({ width, height }: Omit<Screen, 'camera'>): SeenWheel {
+  const camera = new PerspectiveCamera(FIELD_OF_VIEW, width / height);
+  placeCamera(camera, wheelShot(viewOf({ width, height })));
+  camera.updateMatrixWorld();
+  return seenWheelOn({ camera, width, height });
 }
 
 export function seenWheelOn(screen: Screen): SeenWheel {

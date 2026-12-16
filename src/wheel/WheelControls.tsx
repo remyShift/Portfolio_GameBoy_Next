@@ -4,22 +4,27 @@ import { type KeyboardEvent, type RefObject, useEffect, useRef } from 'react';
 import { type Portfolio, PORTFOLIOS } from '@/lib/portfolioChoice';
 import { useObservable } from '@/scene/useObservable';
 import type { Draw } from './draw';
+import { PRESS } from './spin';
 import styles from './wheel.module.css';
 
 export interface WheelWords {
   explanation: string;
+  /** Under the hand that shows the gesture. */
+  hint: string;
   spin: string;
   spinAgain: string;
+  /** Back to the still wheel. */
+  startOver: string;
   /** Before the name of the one that the wheel gives, for who listens to the page. */
   drawn: string;
   enter: string;
   cheat: string;
   choose: string;
   backToTheDraw: string;
+  /** The name of the other language, in that language. */
+  otherLanguage: string;
   names: Record<Portfolio, string>;
 }
-
-const A_PRESS = { direction: 1, isThrown: false } as const;
 
 interface WheelControlsProps {
   draw: Draw;
@@ -61,11 +66,14 @@ function Result({ draw, words }: WheelControlsProps) {
 }
 
 function StillWheel({ draw, words }: WheelControlsProps) {
+  const isHeld = useObservable(draw.isHeld);
+
   return (
     <>
-      <button type="button" className={styles.main} onClick={() => draw.launch(A_PRESS)}>
-        {words.spin}
-      </button>
+      <p aria-hidden="true" data-held={isHeld} className={styles.invitation}>
+        {words.hint}
+      </p>
+      <LaunchButton draw={draw} label={words.spin} />
       <button type="button" className={styles.other} onClick={draw.openChoice}>
         {words.cheat}
       </button>
@@ -79,15 +87,25 @@ function StoppedWheel({ draw, words }: WheelControlsProps) {
       <button type="button" className={styles.main} onClick={draw.enter}>
         {words.enter}
       </button>
+      <LaunchButton draw={draw} label={words.spinAgain} />
       <div className={styles.row}>
-        <button type="button" className={styles.other} onClick={() => draw.launch(A_PRESS)}>
-          {words.spinAgain}
+        <button type="button" className={styles.other} onClick={draw.startOver}>
+          {words.startOver}
         </button>
         <button type="button" className={styles.other} onClick={draw.openChoice}>
           {words.cheat}
         </button>
       </div>
     </>
+  );
+}
+
+/** For who cannot throw the wheel: it only shows when the keyboard reaches it. */
+function LaunchButton({ draw, label }: { draw: Draw; label: string }) {
+  return (
+    <button type="button" className={`${styles.main} ${styles.forKeyboard}`} onClick={() => draw.launch(PRESS)}>
+      {label}
+    </button>
   );
 }
 
