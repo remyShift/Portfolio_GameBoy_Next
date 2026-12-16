@@ -41,6 +41,12 @@ export const FLOORS = [
 
 export type Floor = (typeof FLOORS)[number];
 
+export function recordOfFloors<Value>(valueOf: (floor: Floor, number: number) => Value): Record<Floor, Value> {
+  const entries = FLOORS.map((floor, number) => [floor, valueOf(floor, number)]);
+  // Why: Object.fromEntries() forgets which keys it was given, and every floor is there.
+  return Object.fromEntries(entries) as Record<Floor, Value>;
+}
+
 const STUDENT = { head: 'capped', outfit: 'hoodie', trousers: 'white', shoes: 'plain' } as const;
 const MAKER = { head: 'capped', outfit: 't-shirt', trousers: 'black' } as const;
 const DEVELOPER = { head: 'capped', outfit: 'overshirt', trousers: 'black', shoes: 'sneakers' } as const;
