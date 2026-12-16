@@ -115,7 +115,7 @@ const cleanCodeRules = {
 
 const config = [
   {
-    ignores: ['.next/**', 'node_modules/**', 'next-env.d.ts'],
+    ignores: ['.next/**', 'node_modules/**', 'next-env.d.ts', '.claude/worktrees/**'],
   },
 
   // JS recommended

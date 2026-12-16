@@ -2,7 +2,7 @@
 
 # Portfolio
 
-Rémy's personal portfolio, live on `remy-shift.dev` (Vercel). Today it is one 3D GameBoy, which replaced a 2D one drawn in CSS. It is becoming several portfolios with the same projects and a different world each. The site opens on the GameBoy, and a button will start a wheel that leads to another one. `README.md` covers setup; the decisions and their reasons are in `docs/adr/`: read the ones that govern an area before touching it.
+Rémy's personal portfolio, live on `remy-shift.dev` (Vercel). Today it is one 3D GameBoy, which replaced a 2D one drawn in CSS. It is becoming several portfolios with the same projects and a different world each. On a first visit a wheel will draw one of them, and a button will start it again. Until then the site opens on the GameBoy. `README.md` covers setup; the decisions and their reasons are in `docs/adr/`: read the ones that govern an area before touching it.
 
 ## Stack
 
@@ -30,7 +30,7 @@ Versions here are majors: `package.json` is the reference. This Next.js may diff
 
 Where it is going, decided but not built yet:
 
-- The wheel, in 3D, started by a button. It sets the cookie and reloads the home page (ADR 0002).
+- The wheel, in 3D, which draws a portfolio on a first visit, then only on a button: never on a reload or a `?portfolio=` link. It sets the cookie and reloads the home page (ADR 0002). Its model is ready, in `models/wheel/`.
 
 A new architectural decision gets its own ADR, next number, same shape as the others: the decision as title, a paragraph, `## Considered Options`, then `## Consequences` when there are some.
 
