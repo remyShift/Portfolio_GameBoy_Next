@@ -14,6 +14,9 @@ type Params = Promise<{ locale: string }>;
 // Why: an address with a dot skips the proxy and lands here as a language. Only those of the site have pages.
 export const dynamicParams = false;
 
+// Why: what the pages say of Rémy's availability changes on a day, without any deployment. In seconds.
+export const revalidate = 3600;
+
 export const viewport: Viewport = {
   themeColor: '#ffffff',
 };
