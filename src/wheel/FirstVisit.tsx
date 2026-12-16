@@ -22,21 +22,22 @@ interface FirstVisitProps {
   /** The one that the server drew. */
   portfolio: Portfolio;
   words: FirstVisitWords;
-  /** Fetches what the portfolio needs, without starting it. */
-  onSpin: () => void;
+  /** Fetches all that the portfolio needs, without starting it. A stable function. */
+  fetchPortfolio: () => void;
   /** The page of the portfolio. Its words are in the HTML, and it only starts once the wheel has stopped. */
   children: ReactNode;
 }
 
 /** The page of a portfolio, with the wheel over it while it loads. */
-export default function FirstVisit({ portfolio, words, onSpin, children }: FirstVisitProps) {
+export default function FirstVisit({ portfolio, words, fetchPortfolio, children }: FirstVisitProps) {
   const [draw] = useState(createDraw);
   const stage = useObservable(draw.stage);
   useArrival(draw, portfolio);
   useSkipKeys(draw);
   useEffect(() => {
-    if (stage === 'spinning') onSpin();
-  }, [stage, onSpin]);
+    // Why not before: the wheel has to come first, and they would share the network.
+    if (stage === 'spinning' || stage === 'over') fetchPortfolio();
+  }, [stage, fetchPortfolio]);
 
   return (
     <>

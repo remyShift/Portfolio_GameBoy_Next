@@ -9,7 +9,7 @@ function fetchBuilding() {
 
 export default function DoorToDoorFirstVisit({ words, children }: { words: FirstVisitWords; children: ReactNode }) {
   return (
-    <FirstVisit portfolio="door-to-door" words={words} onSpin={fetchBuilding}>
+    <FirstVisit portfolio="door-to-door" words={words} fetchPortfolio={fetchBuilding}>
       {children}
     </FirstVisit>
   );

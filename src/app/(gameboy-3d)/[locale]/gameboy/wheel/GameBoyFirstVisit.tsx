@@ -11,7 +11,7 @@ function fetchGameBoy() {
 
 export default function GameBoyFirstVisit({ words, children }: { words: FirstVisitWords; children: ReactNode }) {
   return (
-    <FirstVisit portfolio="gameboy" words={words} onSpin={fetchGameBoy}>
+    <FirstVisit portfolio="gameboy" words={words} fetchPortfolio={fetchGameBoy}>
       {children}
     </FirstVisit>
   );
