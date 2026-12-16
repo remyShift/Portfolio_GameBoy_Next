@@ -7,8 +7,8 @@ export function useKeys(tour: Tour) {
   useEffect(() => {
     const climbs: Partial<Record<string, () => void>> = { ArrowDown: tour.goUp, ArrowUp: tour.goDown };
     return followKeys({
-      // On an open sheet, the arrows scroll what is written there.
-      isUsed: (key) => key in climbs && !tour.reading.get()?.isSheetOpen,
+      // The arrows scroll what is written on an open sheet, and the character waits behind the menu.
+      isUsed: (key) => key in climbs && !tour.reading.get()?.isSheetOpen && !tour.isMenuOpen.get(),
       onPress: (key) => climbs[key]?.(),
       onRelease: () => undefined,
     });

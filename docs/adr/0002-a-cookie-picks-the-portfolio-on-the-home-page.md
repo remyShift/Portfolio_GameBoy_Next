@@ -36,4 +36,4 @@ This is the fifth version of this decision. In the first, every portfolio answer
 - The pages stay static. The proxy runs before the cache of Vercel, which keeps one page for each inner route, and browsers check with the server before they show a page again. Neither can give the portfolio of somebody else, or the previous one after a change.
 - The answer to a link that names a portfolio is never kept by the browser (`no-store`). Vercel says that a page has not changed without sending the cookie again, so a link opened twice would not be remembered the second time.
 - A canonical address is a hint. A search engine that finds a public link with the parameter may still list that address by itself.
-- A visitor whose browser refuses cookies gets the GameBoy back when they change the language.
+- The link to the other language names its portfolio when it is not the GameBoy, so a visitor whose browser refuses cookies stays in it. If that browser also prefers French, it cannot go back to English: next-intl has nowhere to remember the choice.

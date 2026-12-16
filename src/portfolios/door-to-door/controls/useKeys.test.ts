@@ -31,4 +31,18 @@ describe('the keys of the building', () => {
     await user.keyboard('{ArrowDown}');
     expect(tour.floor.get()).toBe('school-42');
   });
+
+  it('do not move the character behind the open menu', async () => {
+    const user = userEvent.setup();
+    const tour = createTour();
+    renderHook(() => useKeys(tour));
+    tour.toggleMenu();
+
+    await user.keyboard('{ArrowDown}');
+    expect(tour.floor.get()).toBe('maximo');
+
+    tour.foldMenu();
+    await user.keyboard('{ArrowDown}');
+    expect(tour.floor.get()).toBe('school-42');
+  });
 });

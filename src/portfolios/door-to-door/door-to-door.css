@@ -13,13 +13,19 @@
   --color-accent: #ff8a00;
 }
 
-/* The page does not climb behind an open sheet. Its place for a scrollbar stays, for nothing to move aside. */
+/* A screen with room for the panel of the lift. The others have a menu. See WIDE_SCREEN in the scene. */
+@custom-variant wide (@media (width >= 64rem) and (orientation: landscape));
+
+/* The page does not climb behind an open sheet or menu. Its place for a scrollbar stays, for nothing to move aside. */
 html {
   scrollbar-gutter: stable;
 }
 
-html:has(dialog[open]) {
+html:has(dialog[open], [aria-expanded='true']) {
   overflow: hidden;
+}
+
+html:has(dialog[open]) {
   /* The place of that scrollbar, as dark as what is under the sheet. */
   background: color-mix(in srgb, var(--color-ink) 50%, white);
 }

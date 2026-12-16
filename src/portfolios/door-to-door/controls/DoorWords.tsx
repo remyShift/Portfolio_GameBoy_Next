@@ -24,7 +24,7 @@ export default function DoorWords({ tour, floors, labels }: DoorWordsProps) {
     >
       {reading.floor === 'your-place' ? (
         <>
-          <Hook name={name} story={story} nameClassName={GIVES_WAY_TO_THE_ADDRESS} />
+          <Hook name={name} story={story} />
           <Invitation labels={labels.invitation} />
         </>
       ) : (
@@ -44,20 +44,15 @@ export default function DoorWords({ tour, floors, labels }: DoorWordsProps) {
   );
 }
 
-// Why: on a small iPhone, all of it would leave no room for the last door. Its name is on its plate, and its date in
-// the hook. See SHORT_SCREEN in the scene.
-const GIVES_WAY_TO_THE_ADDRESS = 'portrait:[@container_stage_(height<700px)]:hidden';
-
 interface HookProps extends Pick<FloorCopy, 'name' | 'story'> {
-  nameClassName?: string;
   /** What comes after its words, on the same line. */
   children?: ReactNode;
 }
 
-function Hook({ name, story, nameClassName = '', children }: HookProps) {
+function Hook({ name, story, children }: HookProps) {
   return (
     <div className="relative px-3 pt-1 pb-2">
-      <p className={`flex flex-wrap items-baseline justify-between gap-x-3 ${nameClassName}`}>
+      <p className="flex flex-wrap items-baseline justify-between gap-x-3">
         <span className="text-2xl">{name}</span>
         <span className="font-normal">{story.dates}</span>
       </p>

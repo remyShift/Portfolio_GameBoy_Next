@@ -1,8 +1,6 @@
-import { useLocale } from 'next-intl';
 import { EMAIL_ADDRESS } from '@/content/facts';
-import { Link } from '@/i18n/navigation';
-import { otherLocaleThan } from '@/i18n/routing';
 import { useLinkFocus } from '@/scene/useLinkFocus';
+import LanguageLink from './controls/LanguageLink';
 import type { FloorsCopy } from './floorCopy';
 import { FLOORS } from './looks';
 
@@ -19,7 +17,6 @@ const HIDDEN_BY_THE_BUILDING = 'sr-only noscript:not-sr-only';
 /** Everything that the doors tell, in the same words, from the first floor to the last. */
 export default function TextVersion({ floors, otherLanguage, isShown }: TextVersionProps) {
   const focus = useLinkFocus({ isShown });
-  const otherLocale = otherLocaleThan(useLocale());
 
   return (
     <div className={isShown ? undefined : HIDDEN_BY_THE_BUILDING}>
@@ -46,9 +43,7 @@ export default function TextVersion({ floors, otherLanguage, isShown }: TextVers
           {EMAIL_ADDRESS}
         </a>
         <p>
-          <Link href="/" locale={otherLocale} lang={otherLocale} prefetch={false} {...focus}>
-            {otherLanguage}
-          </Link>
+          <LanguageLink label={otherLanguage} {...focus} />
         </p>
       </div>
     </div>

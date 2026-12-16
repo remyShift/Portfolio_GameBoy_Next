@@ -1,3 +1,4 @@
+import { NextIntlClientProvider } from 'next-intl';
 import { describe, expect, it } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
@@ -5,11 +6,20 @@ import { FLOORS_COPY } from '../floorCopy.fixture';
 import { createTour } from '../tour';
 import FloorPanel from './FloorPanel';
 
+function renderPanel() {
+  const tour = createTour();
+  render(
+    <NextIntlClientProvider locale="fr" messages={null}>
+      <FloorPanel tour={tour} floors={FLOORS_COPY} labels={{ panel: 'Étages', otherLanguage: 'English version' }} />
+    </NextIntlClientProvider>,
+  );
+  return tour;
+}
+
 describe('FloorPanel', () => {
   it('goes straight to a floor from the keyboard, and tells which one it is', async () => {
     const user = userEvent.setup();
-    const tour = createTour();
-    render(<FloorPanel tour={tour} floors={FLOORS_COPY} label="Floors" />);
+    const tour = renderPanel();
     expect(screen.getByRole('button', { current: 'location' })).toHaveAccessibleName('Floor 0, maximo');
 
     screen.getByRole('button', { name: 'Floor 8, kasten' }).focus();
@@ -17,5 +27,13 @@ describe('FloorPanel', () => {
 
     expect(tour.floor.get()).toBe('kasten');
     expect(screen.getByRole('button', { current: 'location' })).toHaveAccessibleName('Floor 8, kasten');
+  });
+
+  it('leads to the other language of this portfolio', () => {
+    renderPanel();
+
+    const link = screen.getByRole('link', { name: 'English version' });
+    expect(link).toHaveAttribute('href', '/en?portfolio=door-to-door');
+    expect(link).toHaveAttribute('lang', 'en');
   });
 });

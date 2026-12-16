@@ -26,6 +26,7 @@
     "hint": "Défile pour monter, touche une porte pour sonner",
     "floor": "Étage {number}, {name}",
     "controls": {
+      "menu": "Menu",
       "panel": "Étages",
       "ring": "Sonner chez {name}",
       "closeDoor": "Fermer la porte",

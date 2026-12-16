@@ -64,9 +64,10 @@ export default async function DoorToDoorPage({ params }: { params: Params }) {
       title={t('title')}
       unavailableMessage={t('unavailable')}
       floors={floors}
-      otherLanguage={t('otherLanguage')}
       labels={{
+        menu: t('controls.menu'),
         panel: t('controls.panel'),
+        otherLanguage: t('otherLanguage'),
         closeDoor: t('controls.closeDoor'),
         hint: t('hint'),
         refusal: t('refusal'),

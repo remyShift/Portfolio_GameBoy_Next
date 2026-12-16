@@ -19,8 +19,12 @@ export type FloorsCopy = Record<Floor, FloorCopy>;
 
 /** What is written or said once, whatever the floor. */
 export interface StageLabels {
+  /** The button that unfolds the floors and the other language, where there is no room for the panel. */
+  menu: string;
   /** The panel with a button for each floor. */
   panel: string;
+  /** Leads to the same building in the other language, and is written in that language. */
+  otherLanguage: string;
   closeDoor: string;
   hint: string;
   /** Opens the sheet with the whole story of a floor, and closes it. */
