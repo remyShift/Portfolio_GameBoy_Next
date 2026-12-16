@@ -5,8 +5,12 @@
   z-index: 50;
   inset: 0 0 auto;
   height: 100dvh;
-  background: #d9d6d1;
-  color: #17130f;
+  /* The felt of a gaming table, under a lamp. At the top and at the bottom it has the colour of the bars of Safari. */
+  background: radial-gradient(130% 38% at 42% 38%, #1a8c61, #0c6545);
+  color: #fbefd3;
+  font:
+    400 1.125rem/1.1 var(--font-shrikhand),
+    serif;
   touch-action: none;
   user-select: none;
   -webkit-touch-callout: none;
@@ -52,51 +56,232 @@
   cursor: pointer;
 }
 
+/* What is around the wheel stays close to it on a wide screen. */
+.overlay {
+  --side: max(1rem, 50% - 15rem);
+}
+
 /* The scene keeps the wheel over them: their height is written there too. */
 .controls {
   position: absolute;
   inset: auto 0 0;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 0.5rem;
-  padding: 2.5rem 1rem calc(0.75rem + env(safe-area-inset-bottom));
-  background: linear-gradient(transparent, #d9d6d1 2.5rem);
-  font:
-    500 1rem/1.5 system-ui,
-    sans-serif;
+  height: 13rem;
+  text-align: center;
   /* What is between the buttons belongs to the wheel. */
   pointer-events: none;
 }
 
 .controls button {
-  border-radius: 999px;
-  white-space: nowrap;
   cursor: pointer;
   pointer-events: auto;
 }
 
-.controls button:focus-visible {
-  outline: 3px solid #17130f;
+.controls button:focus-visible,
+.language:focus-visible {
+  outline: 3px solid #fff;
   outline-offset: 3px;
 }
 
 .title {
-  font-size: 1.375rem;
-  font-weight: 650;
+  position: absolute;
+  inset: 1.75rem var(--side) auto;
+  font-size: 2.625rem;
+  line-height: 1;
 }
 
-.main {
-  min-height: 3.25rem;
-  padding: 0 2rem;
-  border: 1px solid #c9a24b;
-  background: #17130f;
-  color: #f3e9d8;
+.invitation {
+  position: absolute;
+  bottom: 1.75rem;
+  left: var(--side);
+  width: 16rem;
+  max-width: calc(100% - 8rem);
+  font-size: clamp(1.375rem, 10vw - 0.625rem, 1.875rem);
+  text-align: left;
+  white-space: pre-line;
+}
+
+/* Between the wheel and the rest, the edge of the table. */
+.overlay[data-stage='stopped'] .controls {
+  background: #084a33;
+  border-top: 0.5rem solid #17130f;
+  border-radius: 50% 50% 0 0 / 2rem 2rem 0 0;
+  /* The second one goes on under the bar of Safari, which lets it show. */
+  box-shadow:
+    0 -0.25rem 0 #fbefd3,
+    0 8rem 0 #084a33;
+  /* Wider than the screen, for its curve to be a gentle one. */
+  margin-inline: -4rem;
+  padding-inline: 4rem;
+}
+
+.chip {
+  position: absolute;
+  bottom: 1.5rem;
+  left: 50%;
+  width: 6.5rem;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: repeating-conic-gradient(from -11deg, #fffaf0 0 22deg, #17130f 22deg 60deg);
+  box-shadow:
+    0 0.3125rem 0 #000,
+    0 0.625rem 0 #02291c;
+  color: #17130f;
+  font-size: 1.1875rem;
+  translate: -50% 0;
+}
+
+.chip span {
+  position: absolute;
+  inset: 0.6875rem;
+  display: grid;
+  place-items: center;
+  border: 2px dashed #fffaf0;
+  border-radius: 50%;
+  background: #f9b6ca;
+}
+
+.card {
+  position: relative;
+  width: 8.875rem;
+  height: 11.875rem;
+  padding: 3.5rem 0 4.5rem;
+  border-radius: 0.75rem;
+  background: #fffaf0;
+  box-shadow: -0.3125rem 0.1875rem 0 #02291c99;
+  color: #17130f;
   font-size: 1.125rem;
+  white-space: nowrap;
+}
+
+.corner {
+  position: absolute;
+  top: 0.5rem;
+  left: 0.625rem;
+  display: flex;
+  align-items: center;
+  gap: 0.125rem;
+  font-size: 1.5rem;
+  line-height: 1;
+}
+
+.corner svg {
+  width: 1.25rem;
+  fill: currentColor;
+}
+
+.ace,
+.onTheLeft {
+  position: absolute;
+  bottom: -2.5rem;
+  height: 8.625rem;
+  padding: 3rem 0 4rem;
+}
+
+.ace {
+  right: var(--side);
+  width: 5.5rem;
+  background: #f9b6ca;
+  rotate: 10deg;
+}
+
+.onTheLeft {
+  left: var(--side);
+  width: 6.75rem;
+  font-size: 0.8125rem;
+  rotate: -10deg;
+}
+
+.onTheLeft .corner svg {
+  width: 1.625rem;
+}
+
+@media (width < 22.5rem) {
+  .chip {
+    width: 5.75rem;
+    font-size: 1.0625rem;
+  }
+
+  .onTheLeft {
+    width: 6.25rem;
+    margin-left: -0.75rem;
+    font-size: 0.75rem;
+  }
+}
+
+/* The controls are wider than the screen there. */
+.overlay[data-stage='stopped'] {
+  --side: max(5rem, 50% - 15rem);
+}
+
+.overlay[data-stage='choosing'] .controls {
+  height: 15.5rem;
+  background: linear-gradient(transparent, #0c6545 3rem);
+}
+
+.overlay[data-stage='choosing'] .title {
+  top: 0.75rem;
+  font-size: 1.9375rem;
+}
+
+.back {
+  position: absolute;
+  top: 2.625rem;
+  left: 50%;
+  min-height: 2.75rem;
+  padding: 0 1rem;
+  font-size: 1rem;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.25em;
+  white-space: nowrap;
+  translate: -50% 0;
+}
+
+.cards {
+  position: absolute;
+  inset: 5.75rem 0 auto;
+  display: flex;
+  justify-content: center;
+  gap: 0.25rem;
+}
+
+.cards .card:first-child {
+  background: #f9b6ca;
+  rotate: -6deg;
+}
+
+.cards .card:last-child {
+  rotate: 6deg;
+}
+
+.card {
+  transition: translate 0.15s ease-out;
+}
+
+@media (hover: hover) {
+  .card:hover {
+    translate: 0 -0.5rem;
+  }
+}
+
+.chip:active {
+  translate: -50% 0.1875rem;
+}
+
+.forKeyboard {
+  position: absolute;
+  bottom: 1.25rem;
+  left: 50%;
+  z-index: 1;
+  min-height: 3.25rem;
+  padding: 0 1.75rem;
+  border-radius: 999px;
+  background: #17130f;
+  white-space: nowrap;
+  translate: -50% 0;
 }
 
 .forKeyboard:not(:focus-visible) {
-  position: absolute;
   width: 1px;
   min-height: 0;
   height: 1px;
@@ -105,14 +290,9 @@
   clip-path: inset(50%);
 }
 
-.invitation {
-  font-size: 1.125rem;
-  font-weight: 600;
-}
-
 /* The button of the keyboard takes its place. */
 .controls:has(.forKeyboard:focus-visible) .invitation {
-  display: none;
+  visibility: hidden;
 }
 
 .language {
@@ -120,18 +300,7 @@
   top: env(safe-area-inset-top);
   right: env(safe-area-inset-right);
   min-height: 2.75rem;
-  padding: 0.625rem 1rem;
-  font:
-    500 1rem/1.5 system-ui,
-    sans-serif;
-  text-decoration: underline;
-  text-decoration-thickness: 1px;
-  text-underline-offset: 0.25em;
-}
-
-.language:focus-visible {
-  outline: 3px solid #17130f;
-  outline-offset: -3px;
+  padding: 0.875rem 1.25rem;
 }
 
 /* The hand that shows how to throw the wheel. */
@@ -275,40 +444,61 @@
   }
 }
 
-.row {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 0.5rem;
-}
-
-.row .main {
-  padding: 0 1.25rem;
-  font-size: 1rem;
-}
-
-.other {
-  min-height: 2.75rem;
-  padding: 0 1rem;
-  text-decoration: underline;
-  text-decoration-thickness: 1px;
-  text-underline-offset: 0.25em;
-}
-
-/* A phone lying down: the wheel takes the whole height. */
+/* A phone lying down: the wheel takes the whole height, and the rest is beside it. */
 @media (orientation: landscape) and (height < 32rem) {
-  .controls {
-    inset: 0 0 0 auto;
-    justify-content: center;
-    width: 40%;
-    padding: 0 calc(1rem + env(safe-area-inset-right)) 0 2.5rem;
-    background: linear-gradient(to right, transparent, #d9d6d1 2.5rem);
+  .overlay[data-stage] {
+    --side: 0.75rem;
   }
-}
 
-/* Nothing to do while the wheel turns or the camera goes in. */
-.overlay:not([data-stage='still'], [data-stage='stopped'], [data-stage='choosing']) .controls {
-  background: none;
+  .overlay[data-stage] .controls {
+    inset: 0 0 0 auto;
+    width: 40%;
+    height: auto;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+    background: none;
+  }
+
+  .overlay[data-stage='stopped'] .controls,
+  .overlay[data-stage='choosing'] .controls {
+    background: linear-gradient(to right, transparent, #084a33 2.5rem);
+  }
+
+  .overlay[data-stage='stopped'] .title {
+    top: 2.5rem;
+    font-size: 2rem;
+  }
+
+  .invitation {
+    bottom: 9rem;
+    width: auto;
+    max-width: none;
+  }
+
+  .chip {
+    bottom: 8rem;
+  }
+
+  .overlay[data-stage='choosing'] .title {
+    top: 2.5rem;
+    font-size: 1.5rem;
+  }
+
+  .back {
+    top: 4rem;
+  }
+
+  .cards {
+    top: 8rem;
+  }
+
+  .cards .card {
+    width: 7.5rem;
+    font-size: 1rem;
+  }
 }
 
 /* The last image of the wheel, at the size that it had. */
@@ -337,7 +527,7 @@ html:has(.overlay[data-open='false']) {
 
 /* The bars of Safari go with the wheel, then with the portfolio. */
 body:has(.overlay:not([data-stage='over'])) {
-  background: #d9d6d1;
+  background: #0c6545;
 }
 
 @media (prefers-reduced-motion: reduce), (scripting: none) {

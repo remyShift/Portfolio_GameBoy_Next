@@ -28,7 +28,7 @@ Axes are those of three.js: x to the right, y up, z towards the visitor. The axl
 | `Seat_5`, `Seat_6`, `Seat_8`             | One seat, at the top of a wheel of 5, 6 or 8. Copied around z                                             |
 | `Seat_5_Miniature`, and the same for 6, 8 | Empty, in its seat: position and scale of the miniature                                                   |
 | `Peg`                                    | One peg, at the top. Copied around z                                                                     |
-| `Pointer`                                | The tongue, turns around z. Its pivot is the gold bolt                                                   |
+| `Pointer`                                | The tongue, turns around z. Its pivot is the pink bolt                                                   |
 | `Stand`                                  | Does not move                                                                                            |
 | `Miniature_GameBoy`                      | The console, open. Its origin is the middle of its back                                                  |
 | `Miniature_DoorToDoor`                   | The building, three floors. Its origin is the middle of its back                                         |
@@ -36,6 +36,6 @@ Axes are those of three.js: x to the right, y up, z towards the visitor. The axl
 
 - **Number of seats:** 6 for two or three portfolios, 8 for four, 5 for five. Miniatures repeat around the wheel, so no seat is empty and each portfolio has as many as the others.
 - **Pegs:** 24 for 6 or 8 seats, 20 for 5. The first one is half a gap away from the top: the tongue then rests between two pegs when a seat is at the top.
-- **Colour of a seat:** that of the portfolio behind it, so that the page is already there when the camera goes in. `#b9b1ac` for the GameBoy, `#eee3cf` for the door-to-door. All the seats are one mesh, and each copy has its own colour.
+- **Colour of a seat:** pink `#f9b6ca` for the GameBoy, ivory `#f6ead0` for the door-to-door. While the camera goes in, it turns into the background of the portfolio, `#b9b1ac` and `#eee3cf`, so that the page is already there. All the seats are one mesh, and each copy has its own colour.
 - **Shadows:** only the `basic` ones of three.js. The softer ones turn all the ground dark in the iOS simulator.
-- **Gold:** a metal only shows what it reflects. With the reflections of the GameBoy scene it looks like dull brass. It needs its own `envMap`: a dark room with a few soft lamps, as in the `Studio` image of `wheel.blend`.
+- **Enamel:** the thin ring, the pegs, the tongue and the line of the foot are `Ivory`, the cap and the bolt are `Pink`. They were gold, which looked cheap and needed reflections of its own.

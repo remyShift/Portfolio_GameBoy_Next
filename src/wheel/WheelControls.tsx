@@ -1,9 +1,10 @@
 'use client';
 
-import { type KeyboardEvent, type RefObject, useEffect, useRef } from 'react';
+import { type ComponentProps, type KeyboardEvent, type RefObject, useEffect, useRef } from 'react';
 import { type Portfolio, PORTFOLIOS } from '@/lib/portfolioChoice';
 import { useObservable } from '@/scene/useObservable';
 import type { Draw } from './draw';
+import PlayingCard from './PlayingCard';
 import { PRESS } from './spin';
 import styles from './wheel.module.css';
 
@@ -74,9 +75,7 @@ function StillWheel({ draw, words }: WheelControlsProps) {
         {words.hint}
       </p>
       <LaunchButton draw={draw} label={words.spin} />
-      <button type="button" className={styles.other} onClick={draw.openChoice}>
-        {words.cheat}
-      </button>
+      <CheatCard draw={draw} words={words} />
     </>
   );
 }
@@ -84,42 +83,49 @@ function StillWheel({ draw, words }: WheelControlsProps) {
 function StoppedWheel({ draw, words }: WheelControlsProps) {
   return (
     <>
-      <button type="button" className={styles.main} onClick={draw.enter}>
-        {words.enter}
+      <button type="button" className={styles.chip} onClick={draw.enter}>
+        <span>{words.enter}</span>
       </button>
       <LaunchButton draw={draw} label={words.spinAgain} />
-      <div className={styles.row}>
-        <button type="button" className={styles.other} onClick={draw.startOver}>
-          {words.startOver}
-        </button>
-        <button type="button" className={styles.other} onClick={draw.openChoice}>
-          {words.cheat}
-        </button>
-      </div>
+      <PlayingCard label={words.startOver} corner="again" className={styles.onTheLeft} onClick={draw.startOver} />
+      <CheatCard draw={draw} words={words} />
     </>
   );
+}
+
+/** An ace, half out of a sleeve. */
+function CheatCard({ draw, words }: WheelControlsProps) {
+  return <PlayingCard label={words.cheat} rank="A" corner="spade" className={styles.ace} onClick={draw.openChoice} />;
 }
 
 /** For who cannot throw the wheel: it only shows when the keyboard reaches it. */
 function LaunchButton({ draw, label }: { draw: Draw; label: string }) {
   return (
-    <button type="button" className={`${styles.main} ${styles.forKeyboard}`} onClick={() => draw.launch(PRESS)}>
+    <button type="button" className={styles.forKeyboard} onClick={() => draw.launch(PRESS)}>
       {label}
     </button>
   );
 }
 
+const CORNERS: Record<Portfolio, Pick<ComponentProps<typeof PlayingCard>, 'rank' | 'corner'>> = {
+  gameboy: { rank: 'K', corner: 'diamond' },
+  'door-to-door': { rank: 'Q', corner: 'heart' },
+};
+
 function Choice({ draw, words }: WheelControlsProps) {
   return (
     <>
-      <div className={styles.row}>
+      <div className={styles.cards}>
         {PORTFOLIOS.map((portfolio) => (
-          <button type="button" key={portfolio} className={styles.main} onClick={() => draw.choose(portfolio)}>
-            {words.names[portfolio]}
-          </button>
+          <PlayingCard
+            key={portfolio}
+            label={words.names[portfolio]}
+            {...CORNERS[portfolio]}
+            onClick={() => draw.choose(portfolio)}
+          />
         ))}
       </div>
-      <button type="button" className={styles.other} onClick={draw.closeChoice}>
+      <button type="button" className={styles.back} onClick={draw.closeChoice}>
         {words.backToTheDraw}
       </button>
     </>
