@@ -10,6 +10,10 @@ interface FloorPickerProps {
   labels: ControlLabels;
 }
 
+/**
+ * The character climbs no further than the first and the last floor, so a button there only says that it does nothing.
+ * Why: a button disabled while it has the focus drops it, and the next Tab would start from the top of the page.
+ */
 export default function FloorPicker({ tour, floorNames, labels }: FloorPickerProps) {
   const number = FLOORS.indexOf(useObservable(tour.floor));
 
@@ -18,7 +22,7 @@ export default function FloorPicker({ tour, floorNames, labels }: FloorPickerPro
       <button
         type="button"
         aria-label={labels.down}
-        disabled={number === 0}
+        aria-disabled={number === 0}
         className={`${INK_BUTTON} w-16`}
         onClick={tour.goDown}
       >
@@ -30,7 +34,7 @@ export default function FloorPicker({ tour, floorNames, labels }: FloorPickerPro
       <button
         type="button"
         aria-label={labels.up}
-        disabled={number === FLOORS.length - 1}
+        aria-disabled={number === FLOORS.length - 1}
         className={`${INK_BUTTON} w-16`}
         onClick={tour.goUp}
       >
