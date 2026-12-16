@@ -9,7 +9,7 @@ A module, component, or function = **one reason to change**.
 Warning signs:
 - A function or a component over 40 lines, a file over 300 (ESLint stops both)
 - A file importing from 5 different domains
-- "And" in the description: "this component renders the form **and** handles the API **and** validates"
+- "And" in the description: "this component draws the menu **and** follows the keyboard **and** decides which floor comes next"
 
 Fix: split into several units. Each unit has a name that describes its single responsibility.
 
@@ -42,14 +42,14 @@ A domain concept is not a raw `string`. Build a dedicated type.
 
 ```ts
 // NO
-function sendEmail(from: string, to: string, subject: string)
+function sharedUrl(portfolio: string, locale: string): string
 
 // YES
-type Email = string & { __brand: "Email" };
-function sendEmail(from: Email, to: Email, subject: string)
+type Portfolio = (typeof PORTFOLIOS)[number];
+function sharedUrl(portfolio: Portfolio, locale: Locale): string
 ```
 
-On this project: `Project`, `ContactFormValues`, route types, etc. are already typed. Never regress to `any` or raw `string`.
+On this project: `Portfolio`, `Locale`, `ProjectId`, `Floor`, etc. are already typed. Never regress to `any` or raw `string`.
 
 ## Zero duplication
 
@@ -63,7 +63,7 @@ A comment usually signals a naming or structural problem, not a best practice.
 
 **Banned:**
 - Comments that paraphrase the code (`// increment i`)
-- Comments describing the call site (`// used by ProjectsPage`)
+- Comments describing the call site (`// used by DoorToDoorStage`)
 - Comments that belong in the PR description (`// fixes bug from ticket #123`)
 - Multi-line JSDoc docstrings on trivial functions
 
@@ -77,7 +77,7 @@ A comment usually signals a naming or structural problem, not a best practice.
 - Commented-out variables → remove
 - Unused imports → remove (ESLint should catch these)
 - Debug `console.log` → remove before commit
-- Paths in `validPaths.ts` that no longer exist → remove
+- Words in `messages/` or in the copy of a portfolio that nothing shows any more → remove
 
 ## No `any`, no `as`, no `@ts-ignore`
 
@@ -85,21 +85,20 @@ Strict TypeScript is there to be used. If you are tempted to reach for any of th
 
 1. First try to improve the upstream typing
 2. If an external API forces a cast, use `as` with a `// Why: <externally mistyped API>` comment
-3. Never `any`. Use `unknown` if truly unknown, then narrow with Zod.
+3. Never `any`. Use `unknown` if truly unknown, then narrow it, as `portfolioNamed` does with the name in a cookie or a link.
 
 ## Errors
 
-- No silent `try/catch` swallowing
-- Validation errors → return a clean message to the user
-- System errors → logged with context, never propagated raw to the client
-- Fail fast on config: `src/lib/env.ts` checks it with Zod and names what is missing
+- No silent `try/catch` swallowing. When a refusal is expected, say why it changes nothing: see `src/lib/browserStorage.ts`
+- What comes from outside (a cookie, a link, the storage) can be wrong → do what the site does without it
+- A scene that cannot be drawn → the visitor gets the text version, never an empty page
 
 ## Quick review — pre-PR checklist
 
 - [ ] No `any` introduced
 - [ ] No comment that paraphrases the code
 - [ ] Nothing added to `eslint-suppressions.json`
-- [ ] No hard-coded string that should live in `constants/` or a type
+- [ ] No hard-coded string that should live in `src/content/facts.ts`, in `messages/`, in the words of a portfolio or in a type
 - [ ] No obvious duplication (same Tailwind classes, same logic)
 - [ ] Domain code built with TDD (see `tdd.md`), and no decision left inside a component or a scene
 - [ ] Every check listed in `CLAUDE.md` green locally

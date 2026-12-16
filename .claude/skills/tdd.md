@@ -32,20 +32,19 @@ TDD is mandatory on the **domain**: everything the site decides, whatever it loo
 2. Fix the code until the test passes.
 3. That test stays in the suite to prevent regression.
 
-Concrete example: PR #14 fixed the breadcrumb falling to 404 on nested routes. The regression test (`it("renders a nested known route with full path check")`) was written **before** the fix and documented the expected behavior.
+Concrete example: PR #108 fixed the music, which played in a tab the visitor had already left. Its regression test is in `src/portfolios/gameboy/music/music.test.ts`: `it('waits for a visitor who left while the language was changing')`.
 
 ## What to test (descending priority)
 
 1. **The domain**, in plain TypeScript: which portfolio a visitor gets, when the wheel turns, the content in both languages, what each button does on each screen, which floor comes next.
-2. **API routes** (validation, rate-limit, honeypot, error handling): critical product path.
-3. **Custom hooks** with side-effects (useIsInView, useIsValidPath): via `@testing-library/react` + `renderHook`.
-4. **Critical components** (ContactForm, breadcrumb): user interactions via `@testing-library/user-event`.
+2. **Custom hooks** with side-effects (`useKeys`): via `@testing-library/react` + `renderHook`.
+3. **Controls and text versions** (`DoorWords`, `TextVersion`): what can be read and pressed without the scene, via `@testing-library/user-event`.
 
 ## What NOT to test
 
 - 3D scenes, cameras, shaders, animations: checked by eye. If a scene decides something, move the decision to the domain and test it there.
 - Whole journeys in a browser: no end-to-end suite on this project.
-- Purely presentational components (a `<Divider />` that returns static JSX). One test = zero bugs caught.
+- Purely presentational components (a `<WheelLink />` that shows a name and an icon). One test = zero bugs caught.
 - TypeScript types — the compiler does that.
 - The internal implementation of a hook — test the contract (input/output), not internal state.
 
@@ -53,31 +52,31 @@ Concrete example: PR #14 fixed the breadcrumb falling to 404 on nested routes. T
 
 Rule: mock only what is **slow** or **non-deterministic**, never just to "go faster".
 
-- **OK**: mock `Date.now()` via `vi.useFakeTimers()` to test a rate-limit.
-- **OK**: mock `fetch` to isolate a component that calls an API.
+- **OK**: mock the clock via `vi.useFakeTimers()` to hold a button long enough for it to repeat.
+- **OK**: make the browser refuse its storage, as the tests of `src/lib/volumeSetting.ts` do.
 - **NO**: mock a pure project function just to avoid importing it. Test the real thing.
-- **NO**: mock a Zod schema. It is the heart of validation — test the real schema.
+- **NO**: mock the facts or the words of a portfolio. Test the ones the visitor reads.
 
 ## Test structure
 
 ```ts
-describe("checkRateLimit", () => {
-  beforeEach(() => {
-    vi.useRealTimers();
-  });
-
-  it("allows requests under the limit", () => {
+describe('holding the buttons', () => {
+  it('holds one button per finger, the last one pressed at the end', () => {
     // Arrange
-    const check = freshCheck();
+    const buttons = createButtons();
 
-    // Act + Assert
-    expect(check("ip1", 3, 60_000).ok).toBe(true);
+    // Act
+    buttons.hold('thumb', 'right');
+    buttons.hold('finger', 'a');
+
+    // Assert
+    expect(buttons.held.get()).toEqual(['right', 'a']);
   });
 });
 ```
 
 - `describe` names the unit under test (function, component, hook).
-- `it` describes **the expected behavior**, not the implementation. "blocks the request that exceeds the limit" > "returns false when count > limit".
+- `it` describes **the expected behavior**, not the implementation. "lets a thumb slide from one button to another" > "replaces the entry of the map".
 - Arrange / Act / Assert — separate visually.
 - One `it` = one behavior. No `it` that tests 5 things.
 
@@ -86,8 +85,8 @@ describe("checkRateLimit", () => {
 No rigid numeric target (80%, 100%, etc. = vanity). **Every bug reproduced by a test adds real value.**
 
 Qualitative indicators:
-- Every Zod schema has one test per validation rule (min, max, email, honeypot, optional)
-- Every API route has tests for: happy path, failed validation, rate-limit, honeypot, missing config
+- Every string exists in both languages, and the copy of a portfolio fits where it is shown
+- What comes from outside (a cookie, a link, the storage) has tests for the right value, a wrong one and none
 - Every custom hook has a test for its public contract
 
 ## Dev workflow

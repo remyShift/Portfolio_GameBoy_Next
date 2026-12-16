@@ -38,7 +38,7 @@ A new architectural decision gets its own ADR, next number, same shape as the ot
 - The domain is what the site decides: the choice of a portfolio, the content in both languages, the state behind a scene. It is plain TypeScript, without React or three.js. Rendering, 3D and animation are checked by eye: no end-to-end suite, no test on how things look.
 - A bug in the domain starts with a test that reproduces it.
 - Tests run real code. A mock only stands at a boundary the test cannot cross: the network, the clock. Assert what the user or the caller gets, not how the code got there.
-- **Done means all of these pass**: `pnpm lint`, `pnpm format:check`, `pnpm typecheck`, `pnpm test`, `pnpm build`. `pnpm format` applies Prettier. The build needs no secret.
+- **Done means all of these pass**: `pnpm lint`, `pnpm format:check`, `pnpm typecheck`, `pnpm test`, `pnpm build`, then `pnpm weight`, which refuses a page that sends too much JavaScript: its limit is in `scripts/check-page-weight.mjs`. `pnpm format` applies Prettier. The build needs no secret.
 - If `pnpm build` crashes inside Turbopack for no clear reason, delete `.next` and try again: a stale cache does that.
 
 ## Code

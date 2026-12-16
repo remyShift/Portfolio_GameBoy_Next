@@ -27,6 +27,7 @@ pnpm format:check
 pnpm typecheck
 pnpm test
 pnpm build
+pnpm weight
 ```
 
 ## Find your way
