@@ -1,9 +1,10 @@
 import { type MouseEvent, type PointerEvent, useRef } from 'react';
 import type { Button, Buttons } from '../buttons';
+import { usePointerTap } from './usePointerTap';
 
 interface PointerPress {
   buttons: Buttons;
-  /** Where one plays, a finger holds the button under it. On the way there it may be scrolling: only a click presses. */
+  /** Where one plays, a finger holds the button under it. On the way there it may be scrolling: only a tap presses. */
   isReadyToPlay: boolean;
   buttonUnder: (event: MouseEvent<HTMLElement>) => Button | null;
 }
@@ -15,8 +16,15 @@ export function usePointerPress({ buttons, isReadyToPlay, buttonUnder }: Pointer
   const hold = (event: PointerEvent<HTMLElement>) => buttons.hold(sourceOf(event), buttonUnder(event));
   const release = (event: PointerEvent<HTMLElement>) => buttons.release(sourceOf(event));
 
+  const tap = usePointerTap((event) => {
+    const button = buttonUnder(event);
+    if (!isHoldingRef.current && button) buttons.tap(button);
+  });
+
   return {
+    ...tap,
     onPointerDown: (event: PointerEvent<HTMLElement>) => {
+      tap.onPointerDown(event);
       isHoldingRef.current = isReadyToPlay;
       if (event.button !== 0 || !isReadyToPlay) return;
       event.currentTarget.setPointerCapture(event.pointerId);
@@ -25,14 +33,15 @@ export function usePointerPress({ buttons, isReadyToPlay, buttonUnder }: Pointer
     onPointerMove: (event: PointerEvent<HTMLElement>) => {
       if (event.currentTarget.hasPointerCapture(event.pointerId)) hold(event);
     },
-    onPointerUp: release,
-    onPointerCancel: release,
-    onLostPointerCapture: release,
-    onClick: (event: MouseEvent<HTMLElement>) => {
-      const button = buttonUnder(event);
-      const isFromPointer = event.detail > 0;
-      if (isFromPointer && !isHoldingRef.current && button) buttons.tap(button);
+    onPointerUp: (event: PointerEvent<HTMLElement>) => {
+      release(event);
+      tap.onPointerUp(event);
     },
+    onPointerCancel: (event: PointerEvent<HTMLElement>) => {
+      release(event);
+      tap.onPointerCancel();
+    },
+    onLostPointerCapture: release,
     ...WITHOUT_FOCUS_NOR_MENU,
   };
 }

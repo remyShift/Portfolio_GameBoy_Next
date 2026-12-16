@@ -1,5 +1,5 @@
 import { fireEvent, render, screen } from '@testing-library/react';
-import { beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { type Button, type Buttons, createButtons } from '../buttons';
 import PushButton from './PushButton';
 
@@ -43,6 +43,64 @@ describe('pressing a button laid over the console', () => {
     fingerUp();
 
     expect(presses).toEqual(['a']);
+  });
+
+  it('answers a finger that follows another too closely for Safari to send a click', () => {
+    render(buttonWhen('travelling'));
+
+    fingerDown();
+    fireEvent.pointerUp(screen.getByRole('button'), { pointerId: 1 });
+
+    expect(presses).toEqual(['a']);
+  });
+
+  it('leaves the finger that the browser takes to scroll the page', () => {
+    render(buttonWhen('travelling'));
+
+    fingerDown();
+    fireEvent.pointerCancel(screen.getByRole('button'), { pointerId: 1 });
+    fireEvent.pointerUp(screen.getByRole('button'), { pointerId: 1 });
+
+    expect(presses).toEqual([]);
+  });
+
+  describe('after a flick of the page', () => {
+    beforeEach(() => vi.useFakeTimers());
+    afterEach(() => vi.useRealTimers());
+
+    const tapWithoutClick = () => {
+      fingerDown();
+      fireEvent.pointerUp(screen.getByRole('button'), { pointerId: 1 });
+    };
+
+    it('leaves the finger that only stops the page, which Android tells and iOS does not', () => {
+      render(buttonWhen('travelling'));
+
+      fireEvent.scroll(window);
+      vi.advanceTimersByTime(20);
+      tapWithoutClick();
+
+      expect(presses).toEqual([]);
+    });
+
+    it('answers again once the page stands still', () => {
+      render(buttonWhen('travelling'));
+
+      fireEvent.scroll(window);
+      vi.advanceTimersByTime(200);
+      tapWithoutClick();
+
+      expect(presses).toEqual(['a']);
+    });
+  });
+
+  it('leaves the finger that slides away', () => {
+    render(buttonWhen('travelling'));
+
+    fingerDown();
+    fireEvent.pointerUp(screen.getByRole('button'), { pointerId: 1, clientX: 80 });
+
+    expect(presses).toEqual([]);
   });
 
   it.each([

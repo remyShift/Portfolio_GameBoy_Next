@@ -12,7 +12,9 @@ The console of the GameBoy portfolio, with one cartridge shared by all the proje
 /Applications/Blender.app/Contents/MacOS/Blender -b models/gameboy/gameboy.blend -P models/gameboy/export.py
 ```
 
-The `.glb` weighs 819 KB, 418 KB gzipped. It is not compressed with Draco or Meshopt, whose decoders need WebAssembly (ADR 0006).
+The script joins all that moves as one piece: what stays still on the base, the lid, the charm, the cartridge. Drawing each part on its own was the main cost of a frame on a phone. A part that the scene has to move or change keeps its own node only if it is in `PARTS_ON_THEIR_OWN`, in `export.py`. The parts stay separate in `gameboy.blend`.
+
+The `.glb` weighs 859 KB, 440 KB gzipped. It is not compressed with Draco or Meshopt, whose decoders need WebAssembly (ADR 0006).
 
 ## What a scene can rely on
 
@@ -20,7 +22,7 @@ Axes are those of three.js: x to the right, y up, z towards the player. The cons
 
 | Node                                                                          | Use                                                                                          |
 | ----------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
-| `Lid`                                                                         | Turns around x: `0` upright, `Math.PI / 2` closed, about `-0.35` open. `Hinge_Center` follows |
+| `Lid`                                                                         | Turns around x: `0` upright, `Math.PI / 2` closed, about `-0.35` open                         |
 | `Button_A`, `Button_B`, `Button_Start`, `Button_Select`, `Button_Light`       | Pressed along -y, 0.05 at most                                                               |
 | `DPad`                                                                        | Tilts around x and z                                                                         |
 | `Volume_Wheel`                                                                | Turns around y                                                                               |
@@ -29,6 +31,6 @@ Axes are those of three.js: x to the right, y up, z towards the player. The cons
 | `Cartridge`                                                                   | Clone it for each project, and clone `Cartridge_Plastic` to change its colour                |
 | `Cartridge_Label`                                                             | Flat, 1.32 x 0.8, its own UVs from 0 to 1, for the image of the project                      |
 | `Cartridge_Slot`                                                              | Empty: position and rotation of a cartridge once inserted                                    |
-| `Charm`                                                                       | Hangs from `Lid`. `Charm_Bead_01` to `Charm_Bead_13`, then `Charm_Body`, move with the scene |
+| `Charm`                                                                       | Hangs from `Lid`, its chain and its body in one piece                                        |
 
 A texture set by hand on `Screen` or `Cartridge_Label` needs `flipY = false`, as for any glTF model.
