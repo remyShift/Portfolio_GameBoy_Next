@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect } from 'react';
-import { playNavClickBlip, unlockAudioContext } from '@/lib/retroAudio';
+import { playButtonBlip, unlockAudioContext } from '@/lib/retroAudio';
 import { followAbsence } from '@/scene/followAbsence';
 import { useObservable } from '@/scene/useObservable';
 import type { Button, Buttons } from '../buttons';
@@ -62,7 +62,7 @@ function useClickSound(buttons: Buttons) {
   useEffect(
     () =>
       buttons.onPress(({ button }) => {
-        if (button === 'a' || button === 'b') playNavClickBlip(unlockAudioContext());
+        if (button === 'a' || button === 'b') playButtonBlip(unlockAudioContext());
       }),
     [buttons],
   );

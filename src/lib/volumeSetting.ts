@@ -9,31 +9,23 @@ export interface VolumeSetting {
   defaultVolume: number;
   getVolume: () => number;
   setVolume: (volume: number) => void;
-  toggleMute: () => void;
   /** Returns the function that unsubscribes. */
   subscribe: (listener: () => void) => () => void;
 }
 
 export function createVolumeSetting({ storageKey, defaultVolume }: VolumeSettingOptions): VolumeSetting {
   let current: number | null = null;
-  let lastHeard = defaultVolume;
   const listeners = new Set<() => void>();
 
   function getVolume(): number {
     current ??= readVolume(storageKey) ?? defaultVolume;
-    if (current > 0) lastHeard = current;
     return current;
   }
 
   function setVolume(volume: number): void {
     current = withinBounds(volume);
-    if (current > 0) lastHeard = current;
     store('localStorage', storageKey, String(current));
     for (const listener of listeners) listener();
-  }
-
-  function toggleMute(): void {
-    setVolume(getVolume() > 0 ? 0 : lastHeard);
   }
 
   function subscribe(listener: () => void): () => void {
@@ -41,7 +33,7 @@ export function createVolumeSetting({ storageKey, defaultVolume }: VolumeSetting
     return () => listeners.delete(listener);
   }
 
-  return { defaultVolume, getVolume, setVolume, toggleMute, subscribe };
+  return { defaultVolume, getVolume, setVolume, subscribe };
 }
 
 function readVolume(storageKey: string): number | null {

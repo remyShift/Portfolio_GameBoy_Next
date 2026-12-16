@@ -11,7 +11,7 @@ const SHARING_IMAGE = '/assets/img/sharing.jpg';
 
 export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
   const { locale } = await params;
-  const t = await getTranslations({ locale, namespace: 'gameboy3d' });
+  const t = await getTranslations({ locale, namespace: 'gameboy' });
   const title = t('title');
   const description = t('description');
   const address = pageUrl('/', locale);
@@ -36,7 +36,7 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
 export default async function HomePage({ params }: { params: Params }) {
   const { locale } = await params;
   setRequestLocale(locale);
-  const t = await getTranslations({ locale, namespace: 'gameboy3d' });
+  const t = await getTranslations({ locale, namespace: 'gameboy' });
 
   return (
     <GameBoyStage

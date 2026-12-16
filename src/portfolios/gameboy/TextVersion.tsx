@@ -1,3 +1,4 @@
+import { useSyncExternalStore } from 'react';
 import { useLocale } from 'next-intl';
 import { EMAIL_ADDRESS, PROJECTS, TALK_VIDEO_URL } from '@/content/facts';
 import { Link } from '@/i18n/navigation';
@@ -21,12 +22,13 @@ type LinkFocus = { tabIndex?: -1 };
 
 /** Everything that the console tells, in the same words, without its screen. */
 export default function TextVersion({ copy, isShown }: TextVersionProps) {
-  const focus: LinkFocus = isShown ? {} : { tabIndex: -1 };
+  const hasJavaScript = useHasJavaScript();
+  const focus: LinkFocus = isShown || !hasJavaScript ? {} : { tabIndex: -1 };
   const { summit, tent, radio } = copy.entries;
 
   return (
     <div className={isShown ? undefined : HIDDEN_BY_THE_CONSOLE}>
-      <div className="[&_h2]:font-pixel [&_h3]:font-pixel mx-auto max-w-prose px-6 pb-16 font-sans leading-relaxed [&_a]:inline-block [&_a]:py-2 [&_a]:underline [&_a]:underline-offset-4 [&_h2]:mt-12 [&_h2]:text-base [&_h2]:leading-relaxed [&_h2]:uppercase [&_h3]:mt-8 [&_h3]:text-xs [&_h3]:leading-relaxed [&_p]:mt-2">
+      <div className="mx-auto max-w-prose px-6 pb-16 font-sans leading-relaxed [&_a]:inline-block [&_a]:py-2 [&_a]:underline [&_a]:underline-offset-4 [&_h2]:mt-12 [&_h2]:font-pixel [&_h2]:text-base [&_h2]:leading-relaxed [&_h2]:uppercase [&_h3]:mt-8 [&_h3]:font-pixel [&_h3]:text-xs [&_h3]:leading-relaxed [&_p]:mt-2">
         <h2>{summit.title}</h2>
         <Story {...summit} />
         <h2>{tent.title}</h2>
@@ -56,6 +58,19 @@ export default function TextVersion({ copy, isShown }: TextVersionProps) {
       </div>
     </div>
   );
+}
+
+/** False in the HTML that the server sends, true as soon as the page runs. */
+function useHasJavaScript(): boolean {
+  return useSyncExternalStore(
+    neverChanges,
+    () => true,
+    () => false,
+  );
+}
+
+function neverChanges() {
+  return () => undefined;
 }
 
 function Story({ subtitle, pages }: Entry) {

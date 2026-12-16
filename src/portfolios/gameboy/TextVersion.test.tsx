@@ -1,5 +1,6 @@
 import { render, screen } from '@testing-library/react';
 import { NextIntlClientProvider } from 'next-intl';
+import { renderToString } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import { EMAIL_ADDRESS, PROJECTS, TALK_VIDEO_URL } from '@/content/facts';
 import { routing } from '@/i18n/routing';
@@ -10,12 +11,12 @@ import TextVersion from './TextVersion';
 
 describe.each(routing.locales)('the game told in plain text in %s', (locale) => {
   const copy = mountainCopyIn(locale);
-  const renderText = (place: 'behind the console' | 'on the page') =>
-    render(
-      <NextIntlClientProvider locale={locale} messages={null}>
-        <TextVersion copy={copy} isShown={place === 'on the page'} />
-      </NextIntlClientProvider>,
-    );
+  const textVersion = (place: 'behind the console' | 'on the page') => (
+    <NextIntlClientProvider locale={locale} messages={null}>
+      <TextVersion copy={copy} isShown={place === 'on the page'} />
+    </NextIntlClientProvider>
+  );
+  const renderText = (place: 'behind the console' | 'on the page') => render(textVersion(place));
   const addresses = () => screen.getAllByRole('link').map((link) => link.getAttribute('href'));
 
   it('says everything that the screen of the console can say', () => {
@@ -50,6 +51,10 @@ describe.each(routing.locales)('the game told in plain text in %s', (locale) => 
     renderText('behind the console');
 
     for (const link of screen.getAllByRole('link')) expect(link).toHaveAttribute('tabindex', '-1');
+  });
+
+  it('leaves its links to the keyboard in the HTML, which is all that a browser without JavaScript gets', () => {
+    expect(renderToString(textVersion('behind the console'))).not.toContain('tabindex');
   });
 
   it('gives its links back to the keyboard once it is on the page', () => {
