@@ -66,10 +66,11 @@ function closenessAfter(before: number, draw: Draw, elapsed: number): number {
 
 function enteringAt(draw: Draw): number {
   const stage = draw.stage.get();
-  if (stage === 'leaving') return Infinity;
+  // The camera stays in while the wheel fades, or the browser goes to another page.
+  if (stage === 'leaving' || stage === 'over') return Infinity;
   return stage === 'entering' ? draw.seconds() : 0;
 }
 
 function isOnTheWayIn(stage: Stage): boolean {
-  return stage === 'entering' || stage === 'leaving';
+  return stage === 'entering' || stage === 'leaving' || stage === 'over';
 }

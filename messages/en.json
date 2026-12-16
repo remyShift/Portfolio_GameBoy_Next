@@ -62,14 +62,14 @@
   "wheel": {
     "link": "Spin the wheel",
     "explanation": "A wheel of fortune draws one of my portfolios.",
-    "hint": "Grab the wheel, and fling it!",
+    "hint": "Grab the wheel,\nand fling it!",
     "spin": "Spin the wheel",
     "spinAgain": "Spin again",
     "startOver": "Start over",
     "drawn": "Portfolio drawn:",
     "enter": "Enter",
     "cheat": "Cheat",
-    "choose": "Pick your portfolio",
+    "choose": "Pick your card",
     "backToTheDraw": "Back to the draw",
     "otherLanguage": "Français",
     "names": {

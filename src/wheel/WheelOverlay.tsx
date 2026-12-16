@@ -5,6 +5,7 @@ import SceneBoundary from '@/scene/SceneBoundary';
 import { useObservable } from '@/scene/useObservable';
 import { PATIENCE } from './arrival';
 import { type Draw, isOpen } from './draw';
+import { shrikhand } from './fonts';
 import { leaveFor } from './handover';
 // Why: a scene usually comes after the words of its page. Here it is the page, and nothing else has to show first.
 import WheelScene, { WHEEL_MODEL } from './scene/WheelScene';
@@ -29,7 +30,7 @@ export default function WheelOverlay({ draw, words }: WheelOverlayProps) {
     <div
       data-stage={stage}
       data-open={isOpen(draw)}
-      className={styles.overlay}
+      className={`${shrikhand.variable} ${styles.overlay}`}
       style={{ '--patience': `${PATIENCE}s`, '--fade': `${FADE_MILLISECONDS}ms` } as CSSProperties}
     >
       <div aria-hidden="true" className={styles.scene}>

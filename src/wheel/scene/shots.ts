@@ -27,7 +27,7 @@ const LAST_VIEWS: Record<Portfolio, LastView> = {
 };
 
 // The buttons, in pixels. On a phone that lies down they are beside the wheel: the style sheet puts them there.
-const BUTTONS_HEIGHT = 190;
+const BUTTONS_HEIGHT = 208;
 const BUTTONS_WIDTH = 0.4;
 const HEIGHT_OF_A_PHONE_LYING_DOWN = 512;
 
@@ -46,8 +46,8 @@ export function viewOf({ width, height }: { width: number; height: number }): Vi
   };
 }
 
-const FROM_THE_LEFT = { azimuth: -0.162, elevation: 0.133 };
-const WINNER: Shot = { x: 0.04, y: 2.45, z: 0, distance: 9.4, azimuth: -0.164, elevation: 0.067 };
+const FROM_THE_LEFT = { azimuth: -0.162, elevation: 0.2 };
+const WINNER: Shot = { x: 0.04, y: 2.6, z: 0, distance: 9.9, azimuth: -0.164, elevation: 0.067 };
 
 interface Shots {
   wheel: Shot;
