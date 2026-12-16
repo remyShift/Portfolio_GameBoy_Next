@@ -2,8 +2,8 @@ import createNextIntlPlugin from 'next-intl/plugin';
 
 const withNextIntl = createNextIntlPlugin('./src/i18n/request.ts');
 
-// Why: CSP allows 'unsafe-inline' for styles because framer-motion injects inline styles
-// at runtime; vercel.live entries cover Speed Insights and the live preview toolbar.
+// Why: CSP allows 'unsafe-inline' for styles because the HTML carries style attributes, such as the height of the
+// scroll; vercel.live entries cover Speed Insights and the live preview toolbar.
 // Why: 'unsafe-eval' is dev-only — React/Turbopack needs it in development to
 // reconstruct stack traces. React never uses it in production builds.
 const isDev = process.env.NODE_ENV !== 'production';
@@ -32,7 +32,7 @@ const securityHeaders = [
   { key: 'Content-Security-Policy', value: cspDirectives.join('; ') },
 ];
 
-// The pages of the GameBoy drawn in CSS, and the address where the 3D one was built.
+// The pages of the former GameBoy, drawn in CSS, and the address where the 3D one was built.
 const FORMER_PAGES = ['/projects', '/projects/fun-stats', '/about', '/contact', '/settings', '/gameboy-3d'];
 
 // Why: temporary, because a browser keeps a permanent redirect for good, and a later portfolio may want one of
