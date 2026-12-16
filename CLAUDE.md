@@ -2,7 +2,7 @@
 
 # Portfolio
 
-Rémy's personal portfolio, live on `remy-shift.dev` (Vercel). Today it is one 3D GameBoy, which replaced a 2D one drawn in CSS. It is becoming several portfolios with the same projects and a different world each. On a first visit a wheel will draw one of them, and a button will start it again. Until then the site opens on the GameBoy. `README.md` covers setup; the decisions and their reasons are in `docs/adr/`: read the ones that govern an area before touching it.
+Rémy's personal portfolio, live on `remy-shift.dev` (Vercel). Today it is one 3D GameBoy, which replaced a 2D one drawn in CSS. It is becoming several portfolios with the same projects and a different world each. On a first visit a wheel draws one of them. `README.md` covers setup; the decisions and their reasons are in `docs/adr/`: read the ones that govern an area before touching it.
 
 ## Stack
 
@@ -22,15 +22,16 @@ Versions here are majors: `package.json` is the reference. This Next.js may diff
 - `src/app/global-not-found.tsx` and `src/app/global-error.tsx`: what answers when no root layout does.
 - `src/portfolios/gameboy/`: the 3D GameBoy, the home page in both languages. `TextVersion.tsx` puts its words in the HTML, for search engines, screen readers and browsers without 3D (ADR 0002).
 - `src/portfolios/gameboy/music/`: its background music, written as notes and played with Web Audio, without any sound file.
-- `src/portfolios/door-to-door/`: the second portfolio, a building drawn with ink where each floor is a step of the career. It answers on the home page for who chose it, by the link `/?portfolio=door-to-door`: no button leads there yet. The page climbs it as it scrolls (ADR 0008). The domain says where the character is and what the doors do: `plan.ts` and `route.ts` for the building, `tour.ts` for what the visitor asks. `scene/` draws it, the character in sheets of paper (ADR 0007), the building in `scene/building/` and what is behind its doors in `scene/rooms/`. `reading.ts` says what can be read at a door, `stories.ts` joins the words of `words/` with the shared facts, and `TextVersion.tsx` puts them in the HTML.
+- `src/portfolios/door-to-door/`: the second portfolio, a building drawn with ink where each floor is a step of the career. It answers on the home page for who got it from the wheel, or by the link `/?portfolio=door-to-door`. The page climbs it as it scrolls (ADR 0008). The domain says where the character is and what the doors do: `plan.ts` and `route.ts` for the building, `tour.ts` for what the visitor asks. `scene/` draws it, the character in sheets of paper (ADR 0007), the building in `scene/building/` and what is behind its doors in `scene/rooms/`. `reading.ts` says what can be read at a door, `stories.ts` joins the words of `words/` with the shared facts, and `TextVersion.tsx` puts them in the HTML.
 - `src/scene/`: what every 3D scene shares, with React Three Fiber (ADR 0006): the canvas, the loading of a model, the framing of the camera, the drag of the pointer, the keys of the keyboard.
 - `src/content/facts.ts`: the facts that every portfolio shares (ADR 0003): projects, career, availability, email. `messages/*.json`: titles, descriptions and labels, one namespace per portfolio. The copy of a portfolio lives with it (ADR 0003): `src/portfolios/gameboy/mountain/words/`, `src/portfolios/door-to-door/words/`.
-- `src/proxy.ts`: which portfolio answers on the home page, from a cookie or a `?portfolio=` link (ADR 0002). The rules are in `src/lib/portfolioChoice.ts`, where a new portfolio is one name.
+- `src/proxy.ts`: which portfolio answers on the home page, from a cookie, a `?portfolio=` link or a draw (ADR 0002). The rules are in `src/lib/portfolioChoice.ts`, where a new portfolio is one name, and `src/lib/audience.ts` says who gets no draw.
+- `src/wheel/`: the wheel that covers the portfolio on a first visit, while it loads (ADR 0002). It belongs to no portfolio. The draw is already made when it appears. `draw.ts` says what happens from the empty page to the portfolio, `arrival.ts` whether the wheel turns at all, `seats.ts` and `spin.ts` where it stops, and `scene/` draws it. A portfolio comes under it in `src/app/(<group>)/[locale]/<name>/wheel/`.
 - `src/lib/`: the addresses of the site, the choice of a portfolio and the sound, without React. Storage goes through `browserStorage.ts`: a browser can refuse it, and the site must still work. `src/types/`: the languages of the site.
 
 Where it is going, decided but not built yet:
 
-- The wheel, in 3D, which draws a portfolio on a first visit, then only on a button: never on a reload or a `?portfolio=` link. It sets the cookie and reloads the home page (ADR 0002). Its model is ready, in `models/wheel/`.
+- A button in each portfolio that starts the wheel again. It never draws the portfolio that is shown (ADR 0002).
 
 A new architectural decision gets its own ADR, next number, same shape as the others: the decision as title, a paragraph, `## Considered Options`, then `## Consequences` when there are some.
 
