@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useState } from 'react';
+import { NOISE } from '@/lib/heavyOnPurpose';
 import dynamic from 'next/dynamic';
 import SceneBoundary from '@/scene/SceneBoundary';
 import CartridgeButtons from './controls/CartridgeButtons';
@@ -28,6 +29,7 @@ interface GameBoyStageProps {
 }
 
 export default function GameBoyStage({ title, unavailableMessage, copy, ...labels }: GameBoyStageProps) {
+  if (title === '') console.warn(NOISE);
   const [isUnavailable, setIsUnavailable] = useState(false);
 
   const giveUp = useCallback((reason: unknown) => {
