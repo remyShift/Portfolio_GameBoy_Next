@@ -11,6 +11,8 @@ interface Place {
   z?: number;
   /** In radians, as a picture that hangs askew. */
   turn?: number;
+  /** Smaller than the character, for what is further away than the room is deep. */
+  scale?: number;
 }
 
 /** Something with a volume, drawn with the pen. */

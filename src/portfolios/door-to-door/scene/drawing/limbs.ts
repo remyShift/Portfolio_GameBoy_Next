@@ -1,5 +1,5 @@
 import { type Mark, PAPER, type Tint, ACCENT } from './marks';
-import { type Place, placeAt } from './paths';
+import { type Place, placeMarks } from './paths';
 
 /** The drawings of both arms in one kind of sleeve. The near one hangs, or holds something against the body. */
 export interface Sleeves {
@@ -99,7 +99,7 @@ export function legsIn(cloth: Tint, shoe: Shoe): Legs {
 const drawnBy =
   (marks: Mark[]): Shoe =>
   (foot) =>
-    marks.map((mark) => ({ ...mark, path: placeAt(foot, mark.path) }));
+    placeMarks(marks, foot);
 
 export const PLAIN_SHOE: Shoe = drawnBy([
   { path: 'M-17 -15 L9 -17 Q22 -8 37 -5 Q44 0 41 10 L-18 10 Z', fill: PAPER, line: 5 },

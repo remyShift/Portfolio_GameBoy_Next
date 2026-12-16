@@ -1,5 +1,5 @@
 import { INK, type Lettering, type Mark, PAPER, ACCENT } from './marks';
-import { ovalPath, placeAt } from './paths';
+import { ovalPath, placeAt, placeMarks } from './paths';
 
 export const FROZEN_FOOD: Lettering = { text: 'SURGELÉS', x: 84, y: 372, size: 31, ink: INK };
 
@@ -51,7 +51,7 @@ const FIRST_STICKER: Mark = { path: placeAt({ x: 173, y: 232, turn: 0.2 }, STAR)
 export const THICK_LAPTOP_WITH_STICKER: Mark[] = [...THICK_LAPTOP, FIRST_STICKER];
 
 export const LAPTOP_AND_SHOEBOX: Mark[] = [
-  ...THICK_LAPTOP_WITH_STICKER.map((mark) => ({ ...mark, path: placeAt({ x: 4, y: -33, turn: 0 }, mark.path) })),
+  ...placeMarks(THICK_LAPTOP_WITH_STICKER, { x: 4, y: -33, turn: 0 }),
   { path: 'M56 254 L202 254 L202 308 Q202 314 196 314 L62 314 Q56 314 56 308 Z', fill: ACCENT, line: 6 },
   { path: 'M50 238 L208 238 L208 258 L50 258 Z', fill: PAPER, line: 6 },
   { path: 'M140 268 L154 268 Q160 279 174 281 Q182 284 181 292 L139 292 Z', fill: PAPER, line: 4 },
@@ -85,10 +85,7 @@ const STICKERS: Mark[] = [
 export const STICKERED_LAPTOP: Mark[] = [...THIN_LAPTOP_SHELL, ...STICKERS];
 
 /** The same laptop, in the hand that held the cooler. */
-export const CARRIED_LAPTOP: Mark[] = STICKERED_LAPTOP.map((mark) => ({
-  ...mark,
-  path: placeAt({ x: -44, y: 75, turn: 0 }, mark.path),
-}));
+export const CARRIED_LAPTOP: Mark[] = placeMarks(STICKERED_LAPTOP, { x: -44, y: 75, turn: 0 });
 
 export const MICROPHONE: Mark[] = [
   { path: 'M207 214 L210 170', thickness: 9, fill: INK },
