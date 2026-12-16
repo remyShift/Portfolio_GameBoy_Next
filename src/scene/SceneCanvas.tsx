@@ -6,7 +6,8 @@ import { NeutralToneMapping } from 'three';
 import { followContextLoss } from './followContextLoss';
 
 type SceneRoot = ReturnType<typeof createRoot<HTMLCanvasElement>>;
-type SceneOptions = Required<Pick<RenderProps<HTMLCanvasElement>, 'camera' | 'scene'>>;
+type SceneOptions = Required<Pick<RenderProps<HTMLCanvasElement>, 'camera' | 'scene'>> &
+  Pick<RenderProps<HTMLCanvasElement>, 'shadows'>;
 
 interface SceneCanvasProps {
   /** The camera and the scene at the start. A new object opens the scene again. */

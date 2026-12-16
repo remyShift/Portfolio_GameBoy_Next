@@ -18,14 +18,16 @@ The `.glb` weighs 405 KB, 147 KB gzipped: about 81 for the wheel, 42 for the Gam
 
 ## What a scene can rely on
 
+The scene is in `src/wheel/scene/`. A new portfolio adds its miniature and the colour of its seat to `assembleWheel.ts`, and the last image before its page to `shots.ts`.
+
 Axes are those of three.js: x to the right, y up, z towards the visitor. The axle is the origin, the wheel is 6.4 units wide, the ground is at y = -5.06 and the top of the stand at y = 4.01.
 
 | Node                                     | Use                                                                                                      |
 | ---------------------------------------- | -------------------------------------------------------------------------------------------------------- |
 | `Wheel`                                  | Turns around z. Holds the body, and the seats, miniatures and pegs that the scene adds to it              |
-| `Seat_5`, `Seat_6`, `Seat_8`             | One seat, at the top of a wheel of 5, 6 or 8. Clone it, and turn each copy around z                       |
-| `Seat_5_Miniature`, and the same for 6, 8 | Empty, in its seat: position and scale of the miniature. Add the miniature to it                          |
-| `Peg`                                    | One peg, at the top. Clone it, and turn each copy around z                                               |
+| `Seat_5`, `Seat_6`, `Seat_8`             | One seat, at the top of a wheel of 5, 6 or 8. Copied around z                                             |
+| `Seat_5_Miniature`, and the same for 6, 8 | Empty, in its seat: position and scale of the miniature                                                   |
+| `Peg`                                    | One peg, at the top. Copied around z                                                                     |
 | `Pointer`                                | The tongue, turns around z. Its pivot is the gold bolt                                                   |
 | `Stand`                                  | Does not move                                                                                            |
 | `Miniature_GameBoy`                      | The console, open. Its origin is the middle of its back                                                  |
@@ -34,5 +36,6 @@ Axes are those of three.js: x to the right, y up, z towards the visitor. The axl
 
 - **Number of seats:** 6 for two or three portfolios, 8 for four, 5 for five. Miniatures repeat around the wheel, so no seat is empty and each portfolio has as many as the others.
 - **Pegs:** 24 for 6 or 8 seats, 20 for 5. The first one is half a gap away from the top: the tongue then rests between two pegs when a seat is at the top.
-- **Colour of a seat:** that of the portfolio behind it, so that the page is already there when the camera goes in. `#b9b1ac` for the GameBoy, `#eee3cf` for the door-to-door. Clone the material of the seat to change it.
+- **Colour of a seat:** that of the portfolio behind it, so that the page is already there when the camera goes in. `#b9b1ac` for the GameBoy, `#eee3cf` for the door-to-door. All the seats are one mesh, and each copy has its own colour.
+- **Shadows:** only the `basic` ones of three.js. The softer ones turn all the ground dark in the iOS simulator.
 - **Gold:** a metal only shows what it reflects. With the reflections of the GameBoy scene it looks like dull brass. It needs its own `envMap`: a dark room with a few soft lamps, as in the `Studio` image of `wheel.blend`.

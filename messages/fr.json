@@ -54,5 +54,13 @@
       "your-place": "Chez vous"
     },
     "otherLanguage": "English version"
+  },
+  "wheel": {
+    "explanation": "Une roue de la fortune tire au sort un de mes portfolios.",
+    "skip": "Appuie pour passer",
+    "drawn": {
+      "gameboy": "Portfolio tiré au sort : la GameBoy.",
+      "door-to-door": "Portfolio tiré au sort : l'immeuble."
+    }
   }
 }

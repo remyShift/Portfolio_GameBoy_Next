@@ -5,7 +5,7 @@ import type { Locale } from '@/types/locale';
  * The portfolios that the home page can show. A new one is a name here, and its pages under `[locale]/<name>/`.
  * The same name goes in the cookie and in the links that force a portfolio.
  */
-const PORTFOLIOS = ['gameboy', 'door-to-door'] as const;
+export const PORTFOLIOS = ['gameboy', 'door-to-door'] as const;
 
 export type Portfolio = (typeof PORTFOLIOS)[number];
 
@@ -13,7 +13,7 @@ export type Portfolio = (typeof PORTFOLIOS)[number];
 export const PORTFOLIO_KEY = 'portfolio';
 
 /** The one that answers when nothing is chosen. Its pages are those of the home page, without any inner route. */
-const FIRST_PORTFOLIO: Portfolio = 'gameboy';
+export const FIRST_PORTFOLIO: Portfolio = 'gameboy';
 
 interface Visit {
   pathname: string;
@@ -21,31 +21,52 @@ interface Visit {
   asked: string | null;
   /** The portfolio named by the cookie. */
   remembered: string | undefined;
+  /** Nothing is drawn for a robot, nor for a page that asks for another one in advance. */
+  isSomeoneWatching: boolean;
+  /** What the draw is made from, from 0 up to 1. */
+  chance: number;
+}
+
+interface Home {
+  portfolio: Portfolio;
+  /** The pages to show under the address of the home page. None when they are those of the home page itself. */
+  innerRoute: string | null;
+  /** The visitor did not have this portfolio yet. */
+  isToRemember: boolean;
 }
 
 type Answer =
-  | { kind: 'home'; portfolio: Portfolio; innerRoute: string | null; isAsked: boolean }
-  | { kind: 'redirect'; home: string; portfolio: Portfolio }
-  | { kind: 'unknown' };
+  ({ kind: 'home' } & Home) | { kind: 'redirect'; home: string; portfolio: Portfolio } | { kind: 'unknown' };
 
 /** What the site shows at an address, to a visitor who may have chosen a portfolio. */
-export function answerTo({ pathname, asked, remembered }: Visit): Answer {
-  const { home, locale, page } = partsOf(pathname);
+export function answerTo(visit: Visit): Answer {
+  const { home, locale, page } = partsOf(visit.pathname);
+  if (page === '') return { kind: 'home', ...homeOf(visit, locale) };
 
-  if (page === '') {
-    const askedPortfolio = portfolioNamed(asked);
-    const portfolio = askedPortfolio ?? portfolioNamed(remembered) ?? FIRST_PORTFOLIO;
-    return {
-      kind: 'home',
-      portfolio,
-      innerRoute: portfolio === FIRST_PORTFOLIO ? null : `/${locale}/${portfolio}`,
-      isAsked: askedPortfolio !== undefined,
-    };
+  const portfolio = PORTFOLIOS.find((candidate) => innerPagesOf(candidate).includes(decoded(page)));
+  return portfolio ? { kind: 'redirect', home, portfolio } : { kind: 'unknown' };
+}
+
+function homeOf({ asked, remembered, isSomeoneWatching, chance }: Visit, locale: Locale): Home {
+  const askedPortfolio = portfolioNamed(asked);
+  const chosen = askedPortfolio ?? portfolioNamed(remembered) ?? (isSomeoneWatching ? undefined : FIRST_PORTFOLIO);
+  if (chosen) {
+    const innerRoute = chosen === FIRST_PORTFOLIO ? null : `/${locale}/${chosen}`;
+    return { portfolio: chosen, innerRoute, isToRemember: askedPortfolio !== undefined };
   }
 
-  const portfolio = portfolioNamed(decoded(page));
-  if (portfolio === undefined || portfolio === FIRST_PORTFOLIO) return { kind: 'unknown' };
-  return { kind: 'redirect', home, portfolio };
+  const drawn = PORTFOLIOS[Math.floor(chance * PORTFOLIOS.length)] ?? FIRST_PORTFOLIO;
+  return { portfolio: drawn, innerRoute: `/${locale}/${underTheWheel(drawn)}`, isToRemember: true };
+}
+
+/** The pages of a portfolio that only answer under the address of the home page. */
+function innerPagesOf(portfolio: Portfolio): string[] {
+  return portfolio === FIRST_PORTFOLIO ? [underTheWheel(portfolio)] : [portfolio, underTheWheel(portfolio)];
+}
+
+/** The page of a portfolio that opens with the wheel turning over it. */
+function underTheWheel(portfolio: Portfolio): string {
+  return `${portfolio}/wheel`;
 }
 
 function partsOf(pathname: string): { home: string; locale: Locale; page: string } {
@@ -56,11 +77,11 @@ function partsOf(pathname: string): { home: string; locale: Locale; page: string
 }
 
 /** The same name can be written `door%2Dto%2Ddoor`, and next-intl would find its inner route. */
-function decoded(page: string): string | null {
+function decoded(page: string): string {
   try {
     return decodeURIComponent(page);
   } catch {
-    return null;
+    return page;
   }
 }
 
