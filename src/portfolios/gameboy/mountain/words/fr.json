@@ -1,8 +1,18 @@
 {
+  "availability": {
+    "later": {
+      "when": "{date}",
+      "text": "Je cherche un poste ou une mission à temps plein à partir du {date}"
+    },
+    "now": {
+      "when": "Maintenant",
+      "text": "Je suis disponible maintenant pour un poste ou une mission à temps plein"
+    }
+  },
   "entries": {
     "summit": {
       "title": "Disponible",
-      "text": "Je cherche un poste ou une mission à temps plein à partir du {date}, en télétravail ou à Lyon, côté front ou fullstack. Pour en parler, redescends au camp : la radio sert à m'écrire."
+      "text": "{availability}, en télétravail ou à Lyon, côté front ou fullstack. Pour en parler, redescends au camp : la radio sert à m'écrire."
     },
     "tent": {
       "title": "Qui je suis",

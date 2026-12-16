@@ -1,4 +1,14 @@
 {
+  "availability": {
+    "later": {
+      "when": "{date}",
+      "text": "I'm looking for a full-time job or contract from {date}"
+    },
+    "now": {
+      "when": "Available now",
+      "text": "I'm available now for a full-time job or contract"
+    }
+  },
   "floors": {
     "maximo": {
       "hook": "That cooler is full of frozen food. I sold it door to door: it taught me to ring without shaking, and to listen before I sell.",
@@ -65,7 +75,7 @@
       ]
     },
     "your-place": {
-      "hook": "I'm looking for a full-time job or contract from {date}, front end or full stack, in Lyon or remote. I've rung the bell, now it's your turn to open.",
+      "hook": "{availability}, front end or full stack, in Lyon or remote. I've rung the bell, now it's your turn to open.",
       "story": []
     }
   },
