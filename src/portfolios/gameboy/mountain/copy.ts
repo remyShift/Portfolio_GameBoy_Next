@@ -1,4 +1,6 @@
-import { AVAILABLE_FROM, CAREER, EMAIL_ADDRESS, type Period, PROJECTS, type Stack } from '@/content/facts';
+import { AVAILABLE_FROM, CAREER, EMAIL_ADDRESS, type Period, PROJECTS } from '@/content/facts';
+import { nameStacks } from '@/content/stackNames';
+import { writeLongDate } from '@/lib/longDate';
 import type { Locale } from '@/types/locale';
 import { type MenuChoice, type ReadablePlace, SHOWN_PROJECTS, type ShownProject } from './mountainScreen';
 import { type Page, pagesOf } from './pages';
@@ -30,24 +32,11 @@ export interface MountainCopy {
 type Words = typeof en;
 
 const WORDS: Record<Locale, Words> = { en, fr };
-const STACK_NAMES: Record<Stack, string> = {
-  css: 'CSS',
-  html: 'HTML',
-  js: 'JS',
-  lua: 'Lua',
-  next: 'Next.js',
-  rails: 'Rails',
-  react: 'React',
-  'react-native': 'React Native',
-  sql: 'SQL',
-  supabase: 'Supabase',
-  ts: 'TypeScript',
-};
 const READABLE_PLACES: readonly ReadablePlace[] = ['summit', 'tent', 'radio', ...CAREER_STEPS];
 
 export function mountainCopyIn(locale: Locale, availableFrom = AVAILABLE_FROM): MountainCopy {
   const words = WORDS[locale];
-  const availability = longDateIn(locale, availableFrom);
+  const availability = writeLongDate(locale, availableFrom);
   const entryOf = (place: ReadablePlace): Entry => ({
     title: words.entries[place].title,
     subtitle: subtitleOf(place, availability),
@@ -60,9 +49,7 @@ export function mountainCopyIn(locale: Locale, availableFrom = AVAILABLE_FROM): 
     menu: words.menu,
     projects: words.projects,
     cartridges: recordOf(SHOWN_PROJECTS, (project) => pagesOf(words.cartridges[project])),
-    stacks: recordOf(SHOWN_PROJECTS, (project) =>
-      PROJECTS[project].stacks.map((stack) => STACK_NAMES[stack]).join(', '),
-    ),
+    stacks: recordOf(SHOWN_PROJECTS, (project) => nameStacks(PROJECTS[project].stacks)),
     links: words.links,
     signs: words.signs,
   };
@@ -85,12 +72,6 @@ function monthOf(month: string): string {
 
 function yearOf(date: string): string {
   return date.split('-')[0] ?? date;
-}
-
-function longDateIn(locale: Locale, date: string): string {
-  const written = new Intl.DateTimeFormat(locale, { dateStyle: 'long', timeZone: 'UTC' }).format(new Date(date));
-  // Why: French says "1er janvier", which Intl does not know.
-  return locale === 'fr' ? written.replace(/^1 /, '1er ') : written;
 }
 
 function recordOf<Key extends string, Value>(keys: readonly Key[], valueOf: (key: Key) => Value): Record<Key, Value> {
