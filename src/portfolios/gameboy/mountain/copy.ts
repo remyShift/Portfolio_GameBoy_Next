@@ -16,7 +16,7 @@ export interface Entry {
 export interface MountainCopy {
   entries: Record<ReadablePlace, Entry>;
   years: Record<CareerStep | 'summit', string>;
-  menu: Record<MenuChoice | 'title', string>;
+  menu: Record<MenuChoice | 'music-off' | 'title', string>;
   projects: Record<ShownProject | 'title', string>;
   /** What each project says once its cartridge is in. */
   cartridges: Record<ShownProject, Page[]>;

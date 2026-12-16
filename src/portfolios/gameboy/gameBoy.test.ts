@@ -34,6 +34,19 @@ describe('the buttons of the console', () => {
   });
 });
 
+describe('the music of the console', () => {
+  it('is turned off from the menu, which tells so when it opens again', () => {
+    const gameBoy = createGameBoy(mountainCopyIn('en'));
+    gameBoy.music.start();
+
+    press(gameBoy, 'start', 'down', 'down', 'down', 'down', 'a');
+    expect(gameBoy.music.state.get()).toBe('silent');
+
+    press(gameBoy, 'start', 'start');
+    expect(gameBoy.mountain.screen.get().view).toMatchObject({ kind: 'menu', isMusicOn: false });
+  });
+});
+
 describe('the cartridges of the console', () => {
   let gameBoy: GameBoy;
 
@@ -69,7 +82,7 @@ describe('the cartridges of the console', () => {
     press(gameBoy, 'start');
 
     expect(gameBoy.cartridges.deck.get().wanted).toBeNull();
-    expect(gameBoy.mountain.screen.get().view).toEqual({ kind: 'menu', choice: 'projects' });
+    expect(gameBoy.mountain.screen.get().view).toMatchObject({ kind: 'menu', choice: 'projects' });
   });
 
   it('turn the screen on when a project starts', () => {

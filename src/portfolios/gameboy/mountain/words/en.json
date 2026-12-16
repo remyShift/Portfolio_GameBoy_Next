@@ -59,6 +59,8 @@
     "career": "CAREER",
     "about": "ABOUT ME",
     "contact": "CONTACT",
+    "music": "MUSIC: ON",
+    "music-off": "MUSIC: OFF",
     "language": "FRANÇAIS",
     "back": "BACK"
   },

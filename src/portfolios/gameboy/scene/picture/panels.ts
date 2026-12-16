@@ -6,7 +6,7 @@ import {
   type ReadablePlace,
 } from '@/portfolios/gameboy/mountain/mountainScreen';
 import type { Page } from '@/portfolios/gameboy/mountain/pages';
-import { actionAt } from '@/portfolios/gameboy/mountain/spokenText';
+import { actionAt, menuLabelOf } from '@/portfolios/gameboy/mountain/spokenText';
 import { FADED_INK, INK, PALE_BLUE, RED, WHITE } from './colors';
 import { type Box, LETTER, type Pixels, SCREEN_HEIGHT, SCREEN_WIDTH } from './pixels';
 import { paintArrow } from './signs';
@@ -21,7 +21,7 @@ export function paintPanel(pixels: Pixels, { place, view }: MountainScreen, copy
   if (view.kind === 'menu') {
     paintList(
       pixels,
-      MENU.map((choice) => copy.menu[choice]),
+      MENU.map((choice) => menuLabelOf(choice, view, copy)),
       MENU.indexOf(view.choice),
     );
   }

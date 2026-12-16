@@ -40,7 +40,12 @@ describe('what a screen reader says of the screen, which is a picture', () => {
   });
 
   it('is the choice in a list, in small letters that are not spelled out', () => {
-    expect(heard('camp', { kind: 'menu', choice: 'about' })).toBe('Menu: about me');
+    expect(heard('camp', { kind: 'menu', choice: 'about', isMusicOn: true })).toBe('Menu: about me');
     expect(heard('camp', { kind: 'projects', choice: 'kasten' })).toBe('Projects: Kasten');
+  });
+
+  it('tells whether the music is on', () => {
+    expect(heard('camp', { kind: 'menu', choice: 'music', isMusicOn: true })).toBe('Menu: music: on');
+    expect(heard('camp', { kind: 'menu', choice: 'music', isMusicOn: false })).toBe('Menu: music: off');
   });
 });

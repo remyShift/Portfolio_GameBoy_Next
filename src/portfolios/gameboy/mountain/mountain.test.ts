@@ -5,7 +5,7 @@ import { createMountain, type Mountain } from './mountain';
 import type { MountainRequest } from './mountainScreen';
 
 const FRAME = 1 / 60;
-const ONE_PAGE = () => 1;
+const CONSOLE = { pageCount: () => 1, isMusicOn: () => true };
 
 describe('the mountain played with the buttons', () => {
   let buttons: Buttons;
@@ -14,7 +14,7 @@ describe('the mountain played with the buttons', () => {
   beforeEach(() => {
     vi.useFakeTimers();
     buttons = createButtons();
-    mountain = createMountain(ONE_PAGE);
+    mountain = createMountain(CONSOLE);
     buttons.onPress(mountain.press);
   });
 
@@ -81,7 +81,7 @@ describe('the mountain played with the buttons', () => {
     press('down', 'start');
     mountain.press({ button: 'down', isRepeated: true });
 
-    expect(mountain.screen.get().view).toEqual({ kind: 'menu', choice: 'career' });
+    expect(mountain.screen.get().view).toMatchObject({ kind: 'menu', choice: 'career' });
   });
 
   it('passes on what the visitor asks for, until nobody listens', () => {

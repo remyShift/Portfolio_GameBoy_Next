@@ -2,7 +2,7 @@ import type { ProjectId } from '@/content/facts';
 import { type Button, type Direction, isDirection } from '../buttons';
 import { type Place, placeAfter } from './trail';
 
-export const MENU = ['projects', 'career', 'about', 'contact', 'language', 'back'] as const;
+export const MENU = ['projects', 'career', 'about', 'contact', 'music', 'language', 'back'] as const;
 /** The projects that this portfolio shows, in its own order. */
 export const SHOWN_PROJECTS = [
   'e-commerce',
@@ -17,10 +17,16 @@ export type ShownProject = (typeof SHOWN_PROJECTS)[number];
 /** Every place has something to say, but the camp. */
 export type ReadablePlace = Exclude<Place, 'camp'>;
 
+export interface MenuView {
+  kind: 'menu';
+  choice: MenuChoice;
+  isMusicOn: boolean;
+}
+
 export type View =
   | { kind: 'trail' }
   | { kind: 'reading'; page: number; isAddressCopied?: boolean }
-  | { kind: 'menu'; choice: MenuChoice }
+  | MenuView
   | { kind: 'projects'; choice: ShownProject };
 
 export interface MountainScreen {
@@ -33,6 +39,7 @@ export type MountainRequest =
   | { kind: 'watch-talk' }
   | { kind: 'write-email' }
   | { kind: 'change-language' }
+  | { kind: 'switch-music'; isOn: boolean }
   | { kind: 'open-project'; project: ShownProject };
 
 export interface Outcome {
@@ -40,7 +47,11 @@ export interface Outcome {
   request?: MountainRequest | undefined;
 }
 
-type PageCount = (place: ReadablePlace) => number;
+/** What the screen has to know of the rest of the console. */
+export interface Surroundings {
+  pageCount: (place: ReadablePlace) => number;
+  isMusicOn: () => boolean;
+}
 
 const ON_THE_TRAIL: View = { kind: 'trail' };
 const FIRST_PAGE: View = { kind: 'reading', page: 0 };
@@ -48,12 +59,14 @@ const LATEST_STEP = placeAfter('camp', 'down');
 export const MOUNTAIN_AT_START: MountainScreen = { place: 'camp', view: ON_THE_TRAIL };
 
 /** What a button does, depending on what the screen shows. */
-export function outcomeOf(screen: MountainScreen, button: Button, pageCount: PageCount): Outcome {
+export function outcomeOf(screen: MountainScreen, button: Button, { pageCount, isMusicOn }: Surroundings): Outcome {
   const { view } = screen;
-  if (button === 'start') return { screen: { ...screen, view: isListOpen(view) ? ON_THE_TRAIL : menuOn('projects') } };
+  const menu: MenuView = { kind: 'menu', choice: 'projects', isMusicOn: isMusicOn() };
+  if (button === 'start') return { screen: { ...screen, view: isListOpen(view) ? ON_THE_TRAIL : menu } };
   if (view.kind === 'trail') return { screen: onTheTrail(screen, button) };
   if (view.kind === 'reading') return whileReading(screen, view.page, { button, pageCount });
-  if (view.kind === 'menu') return inTheMenu(screen, view.choice, button);
+  if (view.kind === 'menu') return inTheMenu(screen, view, button);
+  if (button === 'b') return { screen: { ...screen, view: menu } };
   return amongTheProjects(screen, view.choice, button);
 }
 
@@ -68,10 +81,6 @@ function isListOpen({ kind }: View): boolean {
   return kind === 'menu' || kind === 'projects';
 }
 
-function menuOn(choice: MenuChoice): View {
-  return { kind: 'menu', choice };
-}
-
 function onTheTrail(screen: MountainScreen, button: Button): MountainScreen {
   if (isDirection(button)) return { ...screen, place: placeAfter(screen.place, button) };
   if (button !== 'a') return screen;
@@ -79,9 +88,8 @@ function onTheTrail(screen: MountainScreen, button: Button): MountainScreen {
   return screen.place === 'camp' ? { ...screen, place: LATEST_STEP } : { ...screen, view: FIRST_PAGE };
 }
 
-interface Reading {
+interface Reading extends Pick<Surroundings, 'pageCount'> {
   button: Button;
-  pageCount: PageCount;
 }
 
 function whileReading(screen: MountainScreen, page: number, { button, pageCount }: Reading): Outcome {
@@ -109,16 +117,21 @@ function readNext(screen: MountainScreen, direction: Direction): MountainScreen 
   return readable === place ? screen : { place: readable, view: FIRST_PAGE };
 }
 
-function inTheMenu(screen: MountainScreen, choice: MenuChoice, button: Button): Outcome {
+function inTheMenu(screen: MountainScreen, menu: MenuView, button: Button): Outcome {
+  const { choice, isMusicOn } = menu;
   const closed = { ...screen, view: ON_THE_TRAIL };
   if (button === 'b') return { screen: closed };
-  if (button !== 'a') return { screen: { ...screen, view: menuOn(choiceAfter(MENU, choice, button)) } };
+  if (button !== 'a') return { screen: { ...screen, view: { ...menu, choice: choiceAfter(MENU, choice, button) } } };
 
   const outcomes: Record<MenuChoice, Outcome> = {
     projects: { screen: { ...screen, view: { kind: 'projects', choice: SHOWN_PROJECTS[0] } } },
     career: { screen: { place: LATEST_STEP, view: FIRST_PAGE } },
     about: { screen: { place: 'tent', view: FIRST_PAGE } },
     contact: { screen: { place: 'radio', view: FIRST_PAGE } },
+    music: {
+      screen: { ...screen, view: { ...menu, isMusicOn: !isMusicOn } },
+      request: { kind: 'switch-music', isOn: !isMusicOn },
+    },
     language: { screen: closed, request: { kind: 'change-language' } },
     back: { screen: closed },
   };
@@ -126,7 +139,6 @@ function inTheMenu(screen: MountainScreen, choice: MenuChoice, button: Button): 
 }
 
 function amongTheProjects(screen: MountainScreen, choice: ShownProject, button: Button): Outcome {
-  if (button === 'b') return { screen: { ...screen, view: menuOn('projects') } };
   if (button === 'a') {
     return { screen: { ...screen, view: ON_THE_TRAIL }, request: { kind: 'open-project', project: choice } };
   }
