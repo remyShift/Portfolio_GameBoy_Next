@@ -5,6 +5,8 @@ export interface Visit {
   isRinging: boolean;
   /** From 0 for a closed door to 1 for one that is wide open. */
   opening: number;
+  /** From 0 for a visitor who sees the whole landing to 1 for one who is close enough to read what is said there. */
+  closeness: number;
   /** How many times the door was slammed in their face. */
   refusals: number;
   /** How hard the wall still shakes after a door was slammed, from 1 to 0. */
@@ -16,6 +18,8 @@ export interface Visit {
 interface Beat {
   seconds: number;
   opening: number;
+  /** How close it brings the visitor, when that is not as much as the door is open. */
+  closeness?: number;
   isRinging?: boolean;
   /** Starts with the door that hits its frame. */
   isRefusal?: boolean;
@@ -25,31 +29,34 @@ const RING: Beat = { seconds: 0.7, opening: 0, isRinging: true };
 const WAIT: Beat = { seconds: 0.35, opening: 0 };
 const SHOCK: Beat = { seconds: 0.45, opening: 0, isRefusal: true };
 const WELCOME: Beat[] = [RING, { seconds: 0.8, opening: 1 }];
+const COME_CLOSER: Beat = { seconds: 0.6, opening: 0, closeness: 1 };
 const REFUSAL: Beat[] = [RING, WAIT, { seconds: 0.5, opening: 0.2 }, { seconds: 0.1, opening: 0 }, SHOCK];
-const VISITS: Partial<Record<Floor, Beat[]>> = { 'school-42': [...REFUSAL, WAIT, ...REFUSAL] };
+const VISITS: Partial<Record<Floor, Beat[]>> = { 'school-42': [...REFUSAL, WAIT, ...REFUSAL, COME_CLOSER] };
 
 /** The visit of a floor, some seconds after its start. */
 export function visitAfter(seconds: number, floor: Floor): Visit {
   let left = seconds;
-  let opening = 0;
+  let reached = { opening: 0, closeness: 0 };
   let refusals = 0;
 
-  for (const { isRinging = false, isRefusal = false, ...beat } of VISITS[floor] ?? WELCOME) {
+  for (const { isRinging = false, isRefusal = false, opening, closeness = opening, ...beat } of VISITS[floor] ??
+    WELCOME) {
     if (isRefusal) refusals += 1;
     if (left < beat.seconds) {
       const share = left / beat.seconds;
       return {
         isRinging,
-        opening: opening + (beat.opening - opening) * easeOut(share),
+        opening: reached.opening + (opening - reached.opening) * easeOut(share),
+        closeness: reached.closeness + (closeness - reached.closeness) * easeOut(share),
         refusals,
         jolt: isRefusal ? 1 - share : 0,
         isOver: false,
       };
     }
     left -= beat.seconds;
-    opening = beat.opening;
+    reached = { opening, closeness };
   }
-  return { isRinging: false, opening, refusals, jolt: 0, isOver: true };
+  return { isRinging: false, ...reached, refusals, jolt: 0, isOver: true };
 }
 
 function easeOut(share: number): number {

@@ -150,6 +150,20 @@ describe('ringing at a door', () => {
     expect(tour.answer.get()).toEqual({ floor: 'school-42', isOpen: false });
   });
 
+  it('brings the visitor closer to read what was said there, until they leave', () => {
+    const tour = createVisitedTour();
+    expect(tour.closenessTo('school-42')).toBe(0);
+
+    tour.ring('school-42');
+    wait(tour, 12);
+    expect(tour.closenessTo('school-42')).toBe(1);
+
+    tour.goUp();
+    wait(tour, 5);
+    expect(tour.closenessTo('school-42')).toBe(0);
+    expect(tour.isAtRest()).toBe(true);
+  });
+
   it('opens the last one too, like any other', () => {
     const tour = createVisitedTour();
     tour.ring('your-place');
@@ -192,6 +206,41 @@ describe('ringing at a door', () => {
 
     expect(tour.isRinging()).toBe(true);
     expect(tour.answer.get()).toBeNull();
+  });
+});
+
+describe('reading at a door', () => {
+  it('starts at School 42 after the second no, and not between the two', () => {
+    const tour = createVisitedTour();
+    tour.ring('school-42');
+    const refusalsWhenRead: number[] = [];
+    tour.reading.subscribe(() => refusalsWhenRead.push(tour.refusals.get()));
+    wait(tour, 12);
+
+    expect(refusalsWhenRead).toEqual([2]);
+    expect(tour.reading.get()).toEqual({ floor: 'school-42', isSheetOpen: false });
+  });
+
+  it('ends when the visitor scrolls away, even with the sheet open', () => {
+    const tour = createVisitedTour();
+    tour.ring('ada');
+    wait(tour, 8);
+    tour.openSheet();
+    expect(tour.reading.get()).toEqual({ floor: 'ada', isSheetOpen: true });
+
+    tour.followScroll(scrollToDoorOf('kasten'));
+    expect(tour.reading.get()).toBeNull();
+  });
+
+  it('leaves the door open once the sheet is closed', () => {
+    const tour = createVisitedTour();
+    tour.ring('ada');
+    wait(tour, 8);
+    tour.openSheet();
+    tour.closeSheet();
+
+    expect(tour.openingOf('ada')).toBe(1);
+    expect(tour.reading.get()).toEqual({ floor: 'ada', isSheetOpen: false });
   });
 });
 

@@ -16,6 +16,12 @@ describe('a visit', () => {
     expect(visits.at(-1)).toMatchObject({ isRinging: false, opening: 1, isOver: true });
   });
 
+  it('brings the visitor closer as the door opens', () => {
+    const visits = MOMENTS.map((seconds) => visitAfter(seconds, 'maximo'));
+
+    expect(visits.every(({ closeness, opening }) => closeness === opening)).toBe(true);
+  });
+
   it('is never refused where the door opens', () => {
     expect(MOMENTS.every((seconds) => visitAfter(seconds, 'maximo').refusals === 0)).toBe(true);
   });
@@ -57,6 +63,13 @@ describe('a visit', () => {
       expect(starts).toHaveLength(2);
       expect(Math.min(...starts)).toBeGreaterThan(0.9);
       expect(jolts.at(-1)).toBe(0);
+    });
+
+    it('brings the visitor closer once everything was said, and not before', () => {
+      const whileItHappens = visits.filter(({ refusals, jolt }) => refusals < 2 || jolt > 0);
+
+      expect(Math.max(...whileItHappens.map(({ closeness }) => closeness))).toBeLessThan(0.4);
+      expect(visits.at(-1)).toMatchObject({ closeness: 1, isOver: true });
     });
 
     it('slams much faster than it opens', () => {
