@@ -68,13 +68,13 @@ describe('the music of the console', () => {
   });
 
   it('waits for a press when the console shows up on a page where nothing can be heard yet', () => {
-    music.enter({ isAudioUnlocked: false });
+    music.enter({ isAudioUnlocked: false, isHidden: false });
 
     expect(music.state.get()).toBe('silent');
   });
 
   it('goes on without a press in the console that a change of language builds', () => {
-    music.enter({ isAudioUnlocked: true });
+    music.enter({ isAudioUnlocked: true, isHidden: false });
 
     expect(music.state.get()).toBe('playing');
   });
@@ -82,8 +82,16 @@ describe('the music of the console', () => {
   it('stays off through a change of language', () => {
     choice.switchTo(false);
 
-    music.enter({ isAudioUnlocked: true });
+    music.enter({ isAudioUnlocked: true, isHidden: false });
 
     expect(music.state.get()).toBe('silent');
+  });
+
+  it('waits for a visitor who left while the language was changing', () => {
+    music.enter({ isAudioUnlocked: true, isHidden: true });
+    expect(music.state.get()).toBe('paused');
+
+    music.comeBack();
+    expect(music.state.get()).toBe('playing');
   });
 });
