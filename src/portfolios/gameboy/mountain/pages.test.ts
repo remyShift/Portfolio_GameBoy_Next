@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { LINE_LENGTH, LINES_PER_PAGE, pagesOf } from './pages';
+import { LINE_LENGTH, LINES_PER_PAGE, pagesOf, textOf } from './pages';
 
 const LONG_TEXT = 'La première piste commence au pied de la montagne. '.repeat(12).trim();
 
@@ -17,7 +17,7 @@ describe('a text cut into pages for the small screen', () => {
   });
 
   it('loses no word on the way', () => {
-    expect(pagesOf(LONG_TEXT).flat().join(' ')).toBe(LONG_TEXT);
+    expect(textOf(pagesOf(LONG_TEXT))).toBe(LONG_TEXT);
   });
 
   it.each([':', ';', '?', '!', '»'])('never starts a line with %s, which French sets after a space', (mark) => {

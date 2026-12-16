@@ -1,4 +1,6 @@
 import type { Metadata, Viewport } from 'next';
+import { Analytics } from '@vercel/analytics/next';
+import { SpeedInsights } from '@vercel/speed-insights/next';
 import { NextIntlClientProvider } from 'next-intl';
 import { setRequestLocale } from 'next-intl/server';
 import { routing } from '@/i18n/routing';
@@ -15,10 +17,8 @@ export const viewport: Viewport = {
   themeColor: '#b9b1ab',
 };
 
-// Built in production on a hidden address until it replaces the 2D GameBoy (ADR 0001).
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
-  robots: { index: false, follow: false },
   icons: { icon: '/assets/icons/gameboy.ico' },
 };
 
@@ -41,6 +41,8 @@ export default async function RootLayout({
       <body className="bg-[#b9b1ab] text-[#2b1216]">
         {/* The language only: each page hands its words over, so that the others are not sent. */}
         <NextIntlClientProvider messages={null}>{children}</NextIntlClientProvider>
+        <Analytics />
+        <SpeedInsights />
       </body>
     </html>
   );

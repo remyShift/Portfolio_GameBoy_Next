@@ -2,7 +2,7 @@ import { AVAILABLE_FROM, CAREER, EMAIL_ADDRESS, type Period, PROJECTS, type Stac
 import type { Locale } from '@/types/locale';
 import { type MenuChoice, type ReadablePlace, SHOWN_PROJECTS, type ShownProject } from './mountainScreen';
 import { type Page, pagesOf } from './pages';
-import { type CareerStep, TRAIL } from './trail';
+import { CAREER_STEPS, type CareerStep } from './trail';
 import en from './words/en.json';
 import fr from './words/fr.json';
 
@@ -43,7 +43,6 @@ const STACK_NAMES: Record<Stack, string> = {
   supabase: 'Supabase',
   ts: 'TypeScript',
 };
-const CAREER_STEPS = TRAIL.filter((stop) => stop !== 'summit' && stop !== 'camp');
 const READABLE_PLACES: readonly ReadablePlace[] = ['summit', 'tent', 'radio', ...CAREER_STEPS];
 
 export function mountainCopyIn(locale: Locale, availableFrom = AVAILABLE_FROM): MountainCopy {

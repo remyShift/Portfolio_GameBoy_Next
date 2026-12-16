@@ -2,6 +2,7 @@
 
 import { useCallback, useState } from 'react';
 import dynamic from 'next/dynamic';
+import SceneBoundary from '@/scene/SceneBoundary';
 import CartridgeButtons from './controls/CartridgeButtons';
 import GameBoyControls, { type ControlLabels } from './controls/GameBoyControls';
 import ScrollInvitation from './controls/ScrollInvitation';
@@ -10,44 +11,64 @@ import { useRequests } from './controls/useRequests';
 import { createGameBoy } from './gameBoy';
 import { JOURNEY_LENGTH } from './journey';
 import type { MountainCopy } from './mountain/copy';
+import TextVersion from './TextVersion';
 
 // Why: three.js and the model come after the text of the page, which never waits for them.
 const GameBoyScene = dynamic(() => import('./scene/GameBoyScene'), { ssr: false });
 
 interface GameBoyStageProps {
+  title: string;
   unavailableMessage: string;
   controlLabels: ControlLabels;
   copy: MountainCopy;
 }
 
-export default function GameBoyStage({ unavailableMessage, controlLabels, copy }: GameBoyStageProps) {
-  const [gameBoy] = useState(() => createGameBoy(copy));
+export default function GameBoyStage({ title, unavailableMessage, controlLabels, copy }: GameBoyStageProps) {
   const [isUnavailable, setIsUnavailable] = useState(false);
-
-  useRequests(gameBoy);
 
   const giveUp = useCallback((reason: unknown) => {
     console.error(reason);
     setIsUnavailable(true);
   }, []);
 
-  if (isUnavailable) {
-    return (
-      <div className="flex h-svh items-center justify-center">
-        <p role="status" className="max-w-prose px-6 text-center text-sm leading-relaxed">
-          {unavailableMessage}
-        </p>
-      </div>
-    );
-  }
+  return (
+    <main className="relative">
+      <h1
+        className={`px-6 pt-8 text-center text-base leading-relaxed sm:text-xl ${isUnavailable ? '' : 'absolute inset-x-0 top-0 noscript:static'}`}
+      >
+        {title}
+      </h1>
+      <p
+        role="status"
+        className={`px-6 pt-6 text-center text-xs leading-relaxed ${isUnavailable ? '' : 'hidden noscript:block'}`}
+      >
+        {unavailableMessage}
+      </p>
+      <TextVersion copy={copy} isShown={isUnavailable} />
+      {!isUnavailable && <Console copy={copy} labels={controlLabels} onFailure={giveUp} />}
+    </main>
+  );
+}
+
+interface ConsoleProps {
+  copy: MountainCopy;
+  labels: ControlLabels;
+  onFailure: (reason: unknown) => void;
+}
+
+function Console({ copy, labels, onFailure }: ConsoleProps) {
+  const [gameBoy] = useState(() => createGameBoy(copy));
+  useRequests(gameBoy);
 
   return (
-    <div style={{ height: `calc(${JOURNEY_LENGTH + 1} * 100svh)` }}>
+    <div className="noscript:hidden" style={{ height: `calc(${JOURNEY_LENGTH + 1} * 100svh)` }}>
       <div className="sticky top-0 h-svh touch-pan-y touch-pinch-zoom select-none">
         <div aria-hidden="true" className="h-full active:[&_.cursor-grab]:cursor-grabbing">
-          <GameBoyScene gameBoy={gameBoy} onFailure={giveUp} />
+          <SceneBoundary onFailure={onFailure}>
+            <GameBoyScene gameBoy={gameBoy} onFailure={onFailure} />
+          </SceneBoundary>
         </div>
-        <GameBoyControls gameBoy={gameBoy} labels={controlLabels} />
+        <GameBoyControls gameBoy={gameBoy} labels={labels} />
         <CartridgeButtons gameBoy={gameBoy} />
         <SpokenScreen gameBoy={gameBoy} />
         <ScrollInvitation gameBoy={gameBoy} />
