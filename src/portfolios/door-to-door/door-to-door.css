@@ -1,0 +1,14 @@
+@import 'tailwindcss' source(none);
+
+@source '.';
+@source '../../scene';
+@source '../../app/(door-to-door)';
+
+@theme inline {
+  --font-hand: var(--font-londrina), sans-serif;
+}
+
+@theme {
+  --color-ink: #111111;
+  --color-accent: #ff8a00;
+}

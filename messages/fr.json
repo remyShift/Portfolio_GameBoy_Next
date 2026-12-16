@@ -17,5 +17,29 @@
       "light": "Lumière de l'écran",
       "volume": "Volume"
     }
+  },
+  "doorToDoor": {
+    "title": "Porte-à-porte, le personnage",
+    "description": "Le personnage du prochain portfolio, en construction : fais-le monter, marcher, se retourner et sonner.",
+    "unavailable": "Le personnage ne peut pas s'afficher dans ce navigateur.",
+    "controls": {
+      "up": "Monter d'un étage",
+      "down": "Descendre d'un étage",
+      "left": "Marcher vers la gauche",
+      "right": "Marcher vers la droite",
+      "ring": "Sonner"
+    },
+    "floors": {
+      "maximo": "Maximo",
+      "school-42": "École 42",
+      "ada": "Ada",
+      "le-wagon": "Le Wagon",
+      "spash": "Spash",
+      "kicksfolio": "KicksFolio",
+      "olis-lab": "Oli's Lab",
+      "lyon-craft": "Lyon Craft",
+      "kasten": "Kasten",
+      "your-place": "Chez vous"
+    }
   }
 }

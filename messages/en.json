@@ -17,5 +17,29 @@
       "light": "Screen light",
       "volume": "Volume"
     }
+  },
+  "doorToDoor": {
+    "title": "Door to door, the character",
+    "description": "The character of the next portfolio, while it is being built: make them climb, walk, turn around and ring.",
+    "unavailable": "The character cannot be shown in this browser.",
+    "controls": {
+      "up": "One floor up",
+      "down": "One floor down",
+      "left": "Walk left",
+      "right": "Walk right",
+      "ring": "Ring"
+    },
+    "floors": {
+      "maximo": "Maximo",
+      "school-42": "School 42",
+      "ada": "Ada",
+      "le-wagon": "Le Wagon",
+      "spash": "Spash",
+      "kicksfolio": "KicksFolio",
+      "olis-lab": "Oli's Lab",
+      "lyon-craft": "Lyon Craft",
+      "kasten": "Kasten",
+      "your-place": "Your place"
+    }
   }
 }
