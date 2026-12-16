@@ -34,9 +34,15 @@ describe('a visit', () => {
         return happens(visit) && !(before && happens(before));
       }).length;
 
-    it('rings twice, and twice the door is slammed', () => {
-      expect(timesThat(({ isRinging }) => isRinging)).toBe(2);
+    it('rings once, and twice the door is slammed', () => {
+      expect(timesThat(({ isRinging }) => isRinging)).toBe(1);
       expect(timesThat(({ opening }) => opening > 0)).toBe(2);
+    });
+
+    it('gets the second no right after the first, before anybody thinks that it is over', () => {
+      const [first = 0, second = 0] = [1, 2].map((count) => visits.findIndex(({ refusals }) => refusals === count));
+
+      expect((second - first) / 60).toBeLessThan(1);
     });
 
     it('never gets more than a glimpse, and ends in front of a closed door', () => {

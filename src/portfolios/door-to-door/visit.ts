@@ -30,8 +30,9 @@ const WAIT: Beat = { seconds: 0.35, opening: 0 };
 const SHOCK: Beat = { seconds: 0.45, opening: 0, isRefusal: true };
 const WELCOME: Beat[] = [RING, { seconds: 0.8, opening: 1 }];
 const COME_CLOSER: Beat = { seconds: 0.6, opening: 0, closeness: 1 };
-const REFUSAL: Beat[] = [RING, WAIT, { seconds: 0.5, opening: 0.2 }, { seconds: 0.1, opening: 0 }, SHOCK];
-const VISITS: Partial<Record<Floor, Beat[]>> = { 'school-42': [...REFUSAL, WAIT, ...REFUSAL, COME_CLOSER] };
+const REFUSAL: Beat[] = [{ seconds: 0.4, opening: 0.2 }, { seconds: 0.1, opening: 0 }, SHOCK];
+// Why: one ring for both refusals. With a second ring in between, the first no looked like the end of it.
+const VISITS: Partial<Record<Floor, Beat[]>> = { 'school-42': [RING, WAIT, ...REFUSAL, ...REFUSAL, COME_CLOSER] };
 
 /** The visit of a floor, some seconds after its start. */
 export function visitAfter(seconds: number, floor: Floor): Visit {
