@@ -57,10 +57,16 @@
   },
   "wheel": {
     "explanation": "A wheel of fortune draws one of my portfolios.",
-    "skip": "Press to skip",
-    "drawn": {
-      "gameboy": "Portfolio drawn: the GameBoy.",
-      "door-to-door": "Portfolio drawn: the building."
+    "spin": "Spin the wheel",
+    "spinAgain": "Spin again",
+    "drawn": "Portfolio drawn:",
+    "enter": "Enter",
+    "cheat": "Cheat",
+    "choose": "Pick your portfolio",
+    "backToTheDraw": "Back to the draw",
+    "names": {
+      "gameboy": "The GameBoy",
+      "door-to-door": "The building"
     }
   }
 }

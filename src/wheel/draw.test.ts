@@ -1,81 +1,268 @@
 import { describe, expect, it } from 'vitest';
-import { createDraw, type Draw, ENTRY_SECONDS } from './draw';
+import type { Portfolio } from '@/lib/portfolioChoice';
+import { createDraw, type Draw, SEATS } from './draw';
+import { seatAt } from './seats';
 import { SPIN_SECONDS } from './spin';
+import { ENTRY_SECONDS, type Stage } from './stages';
 
-describe('the draw', () => {
-  it('does not wait for the wheel until the page knows that it will turn', () => {
-    const draw = createDraw();
+const PRESS = { direction: 1, isThrown: false } as const;
 
-    draw.start();
+describe('the arrival of the wheel', () => {
+  it('does not wait for the wheel until the page knows that it can come', () => {
+    const draw = newDraw();
+
+    draw.show();
 
     expect(draw.stage.get()).toBe('arriving');
   });
 
-  it('waits for the wheel to be there before it turns', () => {
-    const draw = createDraw();
-
+  it('cannot be launched before it is there', () => {
+    const draw = newDraw();
     draw.awaitWheel();
-    draw.advance(10);
+
+    draw.launch(PRESS);
+    letPass(10, draw);
 
     expect(draw.stage.get()).toBe('waiting');
   });
 
-  it('turns once the wheel is there', () => {
-    const draw = startedDraw();
+  it('gives up on a wheel that does not come', () => {
+    const draw = newDraw();
+    draw.awaitWheel();
 
-    expect(draw.stage.get()).toBe('spinning');
-  });
-
-  it('opens the portfolio once the wheel has stopped', () => {
-    const draw = startedDraw();
-
-    letPass(SPIN_SECONDS - 0.1, draw);
-    expect(draw.stage.get()).toBe('spinning');
-
-    letPass(0.2, draw);
-    expect(draw.stage.get()).toBe('entering');
-  });
-
-  it('is over once the camera is in the portfolio', () => {
-    const draw = startedDraw();
-
-    letPass(SPIN_SECONDS + ENTRY_SECONDS + 0.1, draw);
+    draw.giveUp();
 
     expect(draw.stage.get()).toBe('over');
   });
 
-  it('counts the seconds of each stage from its beginning', () => {
-    const draw = startedDraw();
+  it('never gives up on a wheel that is there', () => {
+    const draw = drawAt('still');
 
+    draw.giveUp();
+
+    expect(draw.stage.get()).toBe('still');
+  });
+
+  it('keeps still for as long as the visitor does nothing', () => {
+    const draw = drawAt('still');
+
+    letPass(120, draw);
+
+    expect(draw.stage.get()).toBe('still');
+    expect(draw.turned()).toBe(0);
+  });
+});
+
+describe('the spin', () => {
+  it('gives the portfolio that is loaded under the wheel the first time', () => {
+    const draw = drawAt('still', { loaded: 'door-to-door' });
+
+    draw.launch(PRESS);
+    letPass(SPIN_SECONDS + 0.1, draw);
+
+    expect(draw.stage.get()).toBe('stopped');
+    expect(draw.portfolio.get()).toBe('door-to-door');
+    expect(portfolioAtTheTop(draw)).toBe('door-to-door');
+  });
+
+  it('follows the hand, then goes its way', () => {
+    const draw = drawAt('still');
+
+    draw.turnBy(-0.1);
+    expect(draw.turned()).toBeCloseTo(-0.1);
+
+    draw.launch({ direction: -1, isThrown: true });
     letPass(0.5, draw);
-    expect(draw.seconds()).toBeCloseTo(0.5);
+    expect(draw.turned()).toBeLessThan(-0.5);
+  });
 
-    letPass(SPIN_SECONDS - 0.5 + 0.2, draw);
-    expect(draw.seconds()).toBeCloseTo(0.2);
+  it('gives the same portfolio whichever way it is launched', () => {
+    const results = ([1, -1] as const).map((direction) => {
+      const draw = drawAt('still');
+      draw.turnBy(0.2 * direction);
+      draw.launch({ direction, isThrown: true });
+      letPass(SPIN_SECONDS + 0.1, draw);
+      return portfolioAtTheTop(draw);
+    });
+
+    expect(results).toEqual(['gameboy', 'gameboy']);
+  });
+
+  it('cannot be launched again, nor held, before it has stopped', () => {
+    const draw = drawAt('spinning');
+    const turned = draw.turned();
+
+    draw.turnBy(0.3);
+    draw.launch({ direction: -1, isThrown: true });
+
+    expect(draw.turned()).toBe(turned);
+    expect(draw.portfolio.get()).toBe('gameboy');
   });
 
   it('does not jump ahead when the page froze for a moment', () => {
-    const draw = startedDraw();
+    const draw = drawAt('spinning');
 
     draw.advance(3);
 
     expect(draw.stage.get()).toBe('spinning');
     expect(draw.seconds()).toBeLessThan(0.2);
   });
+});
 
-  it.each(['arriving', 'waiting', 'spinning', 'entering'] as const)('can be skipped while %s, for good', (stage) => {
-    const draw = drawAt(stage);
+describe('the result', () => {
+  it('waits for the visitor to go in', () => {
+    const draw = drawAt('stopped');
 
-    draw.skip();
-    draw.awaitWheel();
-    draw.start();
-    letPass(0.5, draw);
+    letPass(60, draw);
 
+    expect(draw.stage.get()).toBe('stopped');
+  });
+
+  it('never comes twice in a row, however many times the wheel is launched again', () => {
+    const draw = drawAt('stopped', { chance: () => 0 });
+
+    const results = Array.from({ length: 6 }, () => {
+      draw.launch(PRESS);
+      letPass(SPIN_SECONDS + 0.1, draw);
+      expect(portfolioAtTheTop(draw)).toBe(draw.portfolio.get());
+      return draw.portfolio.get();
+    });
+
+    expect(['gameboy', ...results].every((result, index, all) => result !== all[index - 1])).toBe(true);
+  });
+});
+
+describe('the way in', () => {
+  it('opens the portfolio under the wheel, then is over', () => {
+    const draw = drawAt('stopped');
+
+    draw.enter();
+    expect(draw.stage.get()).toBe('entering');
+
+    letPass(ENTRY_SECONDS + 0.1, draw);
     expect(draw.stage.get()).toBe('over');
   });
 
-  it('has no wheel to show when the draw is over before the page expected one', () => {
-    const draw = createDraw();
+  it('leaves the page when the portfolio is another one', () => {
+    const draw = drawAt('stopped');
+    draw.launch(PRESS);
+    letPass(SPIN_SECONDS + 0.1, draw);
+
+    draw.enter();
+    letPass(ENTRY_SECONDS + 0.1, draw);
+
+    expect(draw.portfolio.get()).toBe('door-to-door');
+    expect(draw.stage.get()).toBe('leaving');
+  });
+
+  it.each(['still', 'spinning', 'choosing'] as const)('is closed while the wheel is %s', (stage) => {
+    const draw = drawAt(stage);
+
+    draw.enter();
+
+    expect(draw.stage.get()).toBe(stage);
+  });
+
+  it('wakes the portfolio under the wheel, which sleeps until then', async () => {
+    const draw = drawAt('stopped');
+    const isAwake = followOpening(draw);
+
+    expect(await isAwake()).toBe(false);
+
+    draw.enter();
+    expect(await isAwake()).toBe(true);
+  });
+
+  it('leaves the portfolio under the wheel asleep when the visitor goes to another one', async () => {
+    const draw = drawAt('choosing');
+    const isAwake = followOpening(draw);
+
+    draw.choose('door-to-door');
+    letPass(ENTRY_SECONDS + 0.1, draw);
+
+    expect(await isAwake()).toBe(false);
+  });
+});
+
+describe('the choice of a portfolio by hand', () => {
+  it.each(['gameboy', 'door-to-door'] as const)('leads into %s, brought to the top of the wheel', (portfolio) => {
+    const draw = drawAt('choosing');
+
+    draw.choose(portfolio);
+    expect(draw.stage.get()).toBe('entering');
+    expect(draw.portfolio.get()).toBe(portfolio);
+
+    letPass(ENTRY_SECONDS + 0.1, draw);
+    expect(portfolioAtTheTop(draw)).toBe(portfolio);
+  });
+
+  it.each(['still', 'stopped'] as const)('can be left without choosing, back to the wheel %s', (stage) => {
+    const draw = drawAt(stage);
+
+    draw.openChoice();
+    expect(draw.stage.get()).toBe('choosing');
+
+    draw.closeChoice();
+    expect(draw.stage.get()).toBe(stage);
+    expect(draw.portfolio.get()).toBe('gameboy');
+  });
+
+  it('still gives the portfolio under the wheel at the first spin once it is left', () => {
+    const draw = drawAt('still', { loaded: 'door-to-door' });
+    draw.openChoice();
+    draw.closeChoice();
+
+    draw.launch(PRESS);
+
+    expect(draw.portfolio.get()).toBe('door-to-door');
+  });
+
+  it.each(['arriving', 'waiting', 'spinning'] as const)('cannot be opened while the wheel is %s', (stage) => {
+    const draw = drawAt(stage);
+
+    draw.openChoice();
+
+    expect(draw.stage.get()).toBe(stage);
+  });
+
+  it('takes nothing when it is not open', () => {
+    const draw = drawAt('still');
+
+    draw.choose('door-to-door');
+
+    expect(draw.stage.get()).toBe('still');
+  });
+});
+
+describe('a wheel that cannot be drawn', () => {
+  it.each(['arriving', 'waiting', 'still', 'spinning', 'stopped', 'choosing', 'entering'] as const)(
+    'leads to the portfolio under it, even %s, for good',
+    async (stage) => {
+      const draw = drawAt(stage);
+      const isAwake = followOpening(draw);
+
+      draw.skip();
+      draw.awaitWheel();
+      draw.show();
+      draw.launch(PRESS);
+
+      expect(draw.stage.get()).toBe('over');
+      expect(draw.portfolio.get()).toBe('gameboy');
+      expect(await isAwake()).toBe(true);
+    },
+  );
+
+  it('forgets the other portfolio that it was about to give', () => {
+    const draw = drawAt('stopped');
+    draw.launch(PRESS);
+
+    draw.skip();
+
+    expect(draw.portfolio.get()).toBe('gameboy');
+  });
+
+  it('is never expected when the portfolio opened before the page could tell', () => {
+    const draw = newDraw();
 
     draw.skip();
     draw.awaitWheel();
@@ -83,75 +270,82 @@ describe('the draw', () => {
     expect(draw.isWheelExpected.get()).toBe(false);
   });
 
-  it('keeps the wheel until the end once it is expected, for it to fade', () => {
+  it('stays until the end once it is expected, for it to fade', () => {
     const draw = drawAt('waiting');
     expect(draw.isWheelExpected.get()).toBe(true);
 
     draw.skip();
 
     expect(draw.isWheelExpected.get()).toBe(true);
-  });
-
-  it('gives up on a wheel that does not come', () => {
-    const draw = drawAt('waiting');
-
-    draw.giveUp();
-
-    expect(draw.stage.get()).toBe('over');
-  });
-
-  it('never gives up on a wheel that turns', () => {
-    const draw = startedDraw();
-
-    draw.giveUp();
-
-    expect(draw.stage.get()).toBe('spinning');
-  });
-
-  it('wakes the portfolio when the wheel stops, not before', async () => {
-    const draw = startedDraw();
-    let isAwake = false;
-    void draw.opening.then(() => {
-      isAwake = true;
-    });
-
-    letPass(SPIN_SECONDS - 0.1, draw);
-    await Promise.resolve();
-    expect(isAwake).toBe(false);
-
-    letPass(0.2, draw);
-    await Promise.resolve();
-    expect(isAwake).toBe(true);
-  });
-
-  it('wakes the portfolio when the wheel is skipped', async () => {
-    const draw = startedDraw();
-
-    draw.skip();
-
-    await expect(draw.opening).resolves.toBeUndefined();
   });
 });
 
 const FRAME = 1 / 60;
 
+interface Setting {
+  loaded?: Portfolio;
+  chance?: () => number;
+}
+
+function newDraw({ loaded = 'gameboy', chance = () => 0.5 }: Setting = {}): Draw {
+  return createDraw(loaded, chance);
+}
+
+const WAY_TO: Record<Exclude<Stage, 'leaving' | 'over'>, ((draw: Draw) => void)[]> = {
+  arriving: [],
+  waiting: [arrive],
+  still: [arrive, show],
+  spinning: [arrive, show, launch],
+  stopped: [arrive, show, launch, waitForTheStop],
+  choosing: [arrive, show, openChoice],
+  entering: [arrive, show, launch, waitForTheStop, enter],
+};
+
+function drawAt(stage: keyof typeof WAY_TO, setting?: Setting): Draw {
+  const draw = newDraw(setting);
+  for (const step of WAY_TO[stage]) step(draw);
+  return draw;
+}
+
+function arrive(draw: Draw) {
+  draw.awaitWheel();
+}
+
+function show(draw: Draw) {
+  draw.show();
+}
+
+function launch(draw: Draw) {
+  draw.launch(PRESS);
+}
+
+function waitForTheStop(draw: Draw) {
+  letPass(SPIN_SECONDS + 0.1, draw);
+}
+
+function openChoice(draw: Draw) {
+  draw.openChoice();
+}
+
+function enter(draw: Draw) {
+  draw.enter();
+}
+
 function letPass(seconds: number, draw: Draw) {
   for (let frame = 0; frame < Math.round(seconds / FRAME); frame++) draw.advance(FRAME);
 }
 
-function startedDraw(): Draw {
-  const draw = createDraw();
-  draw.awaitWheel();
-  draw.start();
-  return draw;
+function portfolioAtTheTop(draw: Draw): Portfolio | undefined {
+  return seatAt(0, { seats: SEATS, turned: draw.turned() });
 }
 
-function drawAt(stage: 'arriving' | 'waiting' | 'spinning' | 'entering'): Draw {
-  const draw = createDraw();
-  if (stage === 'arriving') return draw;
-  draw.awaitWheel();
-  if (stage === 'waiting') return draw;
-  draw.start();
-  if (stage === 'entering') letPass(SPIN_SECONDS + 0.1, draw);
-  return draw;
+function followOpening(draw: Draw): () => Promise<boolean> {
+  let isAwake = false;
+  void draw.opening.then(() => {
+    isAwake = true;
+  });
+  return async () => {
+    await Promise.resolve();
+    return isAwake;
+  };
 }

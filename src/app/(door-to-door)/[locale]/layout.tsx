@@ -7,6 +7,7 @@ import { routing } from '@/i18n/routing';
 import { SITE_URL } from '@/lib/siteUrls';
 import { londrinaSolid } from '@/portfolios/door-to-door/fonts';
 import '@/portfolios/door-to-door/door-to-door.css';
+import WheelView from '@/wheel/WheelView';
 
 type Params = Promise<{ locale: string }>;
 
@@ -39,6 +40,7 @@ export default async function RootLayout({
   return (
     <html lang={locale} className={`${londrinaSolid.variable} font-hand font-black`}>
       <body className="text-ink bg-white">
+        <WheelView />
         {/* Every word comes with the page, and the links only need to know the language. */}
         <NextIntlClientProvider messages={null}>{children}</NextIntlClientProvider>
         <Analytics />

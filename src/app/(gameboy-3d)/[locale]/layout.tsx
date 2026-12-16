@@ -7,6 +7,7 @@ import { routing } from '@/i18n/routing';
 import { SITE_URL } from '@/lib/siteUrls';
 import { pressStart2P } from '@/portfolios/gameboy/fonts';
 import '@/portfolios/gameboy/gameboy.css';
+import WheelView from '@/wheel/WheelView';
 
 type Params = Promise<{ locale: string }>;
 
@@ -39,6 +40,7 @@ export default async function RootLayout({
   return (
     <html lang={locale} className={`${pressStart2P.variable} font-pixel`}>
       <body className="bg-[#b9b1ab] text-[#2b1216]">
+        <WheelView />
         {/* The language only: each page hands its words over, so that the others are not sent. */}
         <NextIntlClientProvider messages={null}>{children}</NextIntlClientProvider>
         <Analytics />

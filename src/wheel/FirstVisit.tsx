@@ -1,71 +1,58 @@
 'use client';
 
 import { type ReactNode, useEffect, useState } from 'react';
-import { FIRST_PORTFOLIO, type Portfolio, PORTFOLIO_KEY } from '@/lib/portfolioChoice';
-import { followKeys } from '@/scene/followKeys';
+import { keepsCookies } from '@/lib/browserStorage';
+import { FIRST_PORTFOLIO, type Portfolio } from '@/lib/portfolioChoice';
 import { useObservable } from '@/scene/useObservable';
 import { openingFor, PATIENCE } from './arrival';
 import { createDraw, type Draw, isOpen } from './draw';
-import { canSkipWith } from './skipKeys';
+import { linkTo, remember } from './portfolioLinks';
 import SleepingPortfolio from './SleepingPortfolio';
-import WheelOverlay, { type WheelWords } from './WheelOverlay';
-import styles from './wheel.module.css';
+import type { WheelWords } from './WheelControls';
+import WheelOverlay from './WheelOverlay';
 
 const MILLISECONDS = 1000;
-
-export interface FirstVisitWords extends WheelWords {
-  /** Said once the portfolio is there. */
-  drawn: string;
-}
 
 interface FirstVisitProps {
   /** The one that the server drew. */
   portfolio: Portfolio;
-  words: FirstVisitWords;
-  /** Fetches all that the portfolio needs, without starting it. A stable function. */
-  fetchPortfolio: () => void;
-  /** The page of the portfolio. Its words are in the HTML, and it only starts once the wheel has stopped. */
+  words: WheelWords;
+  /** Fetches all that a portfolio needs, without starting it. A stable function. */
+  fetchPortfolio: (portfolio: Portfolio) => void;
+  /** The page of the portfolio. Its words are in the HTML, and it only starts once the visitor goes in. */
   children: ReactNode;
 }
 
-/** The page of a portfolio, with the wheel over it while it loads. */
+/** The page of a portfolio, with the wheel over it until the visitor goes into this one or another. */
 export default function FirstVisit({ portfolio, words, fetchPortfolio, children }: FirstVisitProps) {
-  const [draw] = useState(createDraw);
+  const [draw] = useState(() => createDraw(portfolio, Math.random));
   const stage = useObservable(draw.stage);
+  const given = useObservable(draw.portfolio);
   useArrival(draw, portfolio);
-  useSkipKeys(draw);
   useEffect(() => {
     // Why not before: the wheel has to come first, and they would share the network.
-    if (stage === 'spinning' || stage === 'over') fetchPortfolio();
-  }, [stage, fetchPortfolio]);
+    if (stage !== 'arriving' && stage !== 'waiting') fetchPortfolio(given);
+  }, [stage, given, fetchPortfolio]);
 
   return (
     <>
       <noscript>
         <meta httpEquiv="refresh" content={`0;url=${linkTo(FIRST_PORTFOLIO)}`} />
       </noscript>
-      <WheelOverlay draw={draw} portfolio={portfolio} words={words} link={linkTo(portfolio)} />
-      <p role="status" className={styles.spoken}>
-        {isOpen(stage) && words.drawn}
-      </p>
-      <div inert={stage === 'waiting' || stage === 'spinning'}>
+      <WheelOverlay draw={draw} words={words} />
+      <div inert={stage !== 'arriving' && !isOpen(draw)}>
         <SleepingPortfolio draw={draw}>{children}</SleepingPortfolio>
       </div>
     </>
   );
 }
 
-/** Why a link and not the bare address: without cookies, that one would draw again. */
-function linkTo(portfolio: Portfolio): string {
-  return `?${PORTFOLIO_KEY}=${portfolio}`;
-}
-
-/** Decides whether the wheel turns at all, and stops waiting for it after a while. */
+/** Decides whether the wheel comes at all, stops waiting for it after a while, and remembers where the visitor went in. */
 function useArrival(draw: Draw, portfolio: Portfolio) {
   useEffect(() => {
     const waited = performance.now() / MILLISECONDS;
     const opening = openingFor({
-      canBeRemembered: document.cookie.includes(`${PORTFOLIO_KEY}=`),
+      canBeRemembered: keepsCookies(),
       prefersLessMotion: window.matchMedia('(prefers-reduced-motion: reduce)').matches,
       waited,
     });
@@ -74,6 +61,7 @@ function useArrival(draw: Draw, portfolio: Portfolio) {
       window.location.replace(linkTo(FIRST_PORTFOLIO));
       return;
     }
+    void draw.opening.then(() => remember(portfolio));
     if (opening !== 'wheel') {
       draw.skip();
       return;
@@ -83,13 +71,4 @@ function useArrival(draw: Draw, portfolio: Portfolio) {
     const timer = setTimeout(draw.giveUp, (PATIENCE - waited) * MILLISECONDS);
     return () => clearTimeout(timer);
   }, [draw, portfolio]);
-}
-
-function useSkipKeys(draw: Draw) {
-  const isOver = useObservable(draw.stage) === 'over';
-
-  useEffect(() => {
-    if (isOver) return;
-    return followKeys({ isUsed: canSkipWith, onPress: draw.skip, onRelease: () => undefined });
-  }, [draw, isOver]);
 }

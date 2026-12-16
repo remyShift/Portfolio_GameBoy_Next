@@ -4,6 +4,7 @@ import { useMemo } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import { type Camera, MathUtils, type Object3D, PerspectiveCamera, Vector3 } from 'three';
 import { type Shot, turnOf } from '@/scene/fitShot';
+import { useSceneArrival } from '@/scene/sceneArrival';
 import { canReachButtons, canTurn, type ConsoleMotion, followVisitor, isAtRest } from '../consoleMotion';
 import type { GameBoy, TouchZones } from '../gameBoy';
 import { blendAt, canPlayAt, canSeeScreenAt, type Framing, poseAt, shouldInviteToScrollAt } from '../journey';
@@ -38,6 +39,7 @@ export default function GameBoyModel({ model, gameBoy, stage }: GameBoyModelProp
   usePressedButtons(model, gameBoy);
   useMountainScreen(model, gameBoy, { visitorRef, pictures });
   useWayToPlay(gameBoy.cartridges, visitorRef);
+  useSceneArrival();
 
   useFrame(({ camera, size, invalidate }, elapsed) => {
     const visitor = visitorRef.current;

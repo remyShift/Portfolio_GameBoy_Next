@@ -35,9 +35,10 @@ export default function proxy(request: NextRequest): NextResponse {
   const home = answer.innerRoute ? showInnerRoute(answer.innerRoute, { request, response }) : response;
   if (answer.isToRemember) {
     home.cookies.set(PORTFOLIO_KEY, answer.portfolio, { path: '/', sameSite: 'lax', maxAge: ONE_YEAR_IN_SECONDS });
-    // Why: for a page that the browser already has, Vercel answers that it has not changed, without the cookie.
-    home.headers.set('Cache-Control', 'no-store');
   }
+  // Why: for a page that the browser already has, Vercel answers that it has not changed, without the cookie. And going
+  // back to the page of the wheel would show it again, to a visitor who has gone in since.
+  if (!answer.canBeKept) home.headers.set('Cache-Control', 'no-store');
   return home;
 }
 

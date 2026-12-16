@@ -1,0 +1,15 @@
+import { preload } from 'react-dom';
+import type { Portfolio } from '@/lib/portfolioChoice';
+
+const FETCHES: Record<Portfolio, () => void> = {
+  gameboy: () => {
+    preload('/models/gameboy.glb', { as: 'fetch', crossOrigin: 'anonymous' });
+    void import('@/portfolios/gameboy/scene/GameBoyScene');
+  },
+  'door-to-door': () => void import('@/portfolios/door-to-door/scene/TourScene'),
+};
+
+/** Fetches what the scene of a portfolio needs, without starting it: the one of this page or of another. */
+export function fetchPortfolio(portfolio: Portfolio) {
+  FETCHES[portfolio]();
+}
