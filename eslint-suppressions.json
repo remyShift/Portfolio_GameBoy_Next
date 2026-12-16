@@ -1,12 +1,4 @@
 {
-  "src/app/api/contact/send/route.tsx": {
-    "@typescript-eslint/no-magic-numbers": {
-      "count": 3
-    },
-    "max-lines-per-function": {
-      "count": 1
-    }
-  },
   "src/content/contentParity.test.ts": {
     "id-length": {
       "count": 1
@@ -17,29 +9,14 @@
       "count": 2
     }
   },
-  "src/lib/env.ts": {
-    "id-length": {
-      "count": 1
-    }
-  },
   "src/lib/localizedContent.test.ts": {
     "id-length": {
-      "count": 1
-    }
-  },
-  "src/lib/rateLimit.ts": {
-    "@typescript-eslint/no-magic-numbers": {
       "count": 1
     }
   },
   "src/lib/retroAudio.ts": {
     "@typescript-eslint/no-magic-numbers": {
       "count": 5
-    }
-  },
-  "src/schemas/contactForm.ts": {
-    "@typescript-eslint/no-magic-numbers": {
-      "count": 2
     }
   }
 }
