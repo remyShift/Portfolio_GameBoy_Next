@@ -19,8 +19,8 @@
     }
   },
   "doorToDoor": {
-    "title": "Porte-à-porte, l'immeuble",
-    "description": "L'immeuble du prochain portfolio, en construction : monte ses dix étages et sonne aux portes.",
+    "title": "Rémy Cassagne, développeur par obstination",
+    "description": "Le portfolio de Rémy Cassagne, développeur React, Next.js et TypeScript, dans un immeuble dessiné à l'encre. Monte les étages de son parcours et sonne aux portes.",
     "unavailable": "L'immeuble ne peut pas s'afficher dans ce navigateur.",
     "hint": "Défile pour monter, touche une porte pour sonner",
     "floor": "Étage {number}, {name}",
@@ -28,12 +28,14 @@
       "panel": "Étages",
       "ring": "Sonner chez {name}",
       "closeDoor": "Fermer la porte",
-      "ringAtYourPlace": "Sonner chez vous"
+      "ringAtYourPlace": "Sonner chez vous",
+      "readMore": "Lire la suite",
+      "closeStory": "Fermer"
     },
     "answers": {
-      "opened": "La porte s'ouvre : {name}.",
-      "invited": "La porte s'ouvre : chez vous. Dans le bureau de votre équipe, une place est libre. Pour m'écrire : {address}.",
-      "slammed": "{name} : la porte claque. {refusal} Je resonne, elle claque encore. {refusal}"
+      "opened": "La porte s'ouvre : {name}. {hook}",
+      "invited": "La porte s'ouvre : chez vous. {hook} Pour m'écrire : {address}.",
+      "slammed": "{name} : la porte claque. {refusal} Je resonne, elle claque encore. {refusal} {hook}"
     },
     "refusal": "Non.",
     "invitation": { "write": "M'écrire", "copy": "Copier", "copied": "Copiée" },
@@ -48,6 +50,7 @@
       "lyon-craft": "Lyon Craft",
       "kasten": "Kasten",
       "your-place": "Chez vous"
-    }
+    },
+    "otherLanguage": "English version"
   }
 }

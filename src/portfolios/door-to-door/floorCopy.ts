@@ -1,4 +1,5 @@
-import { type Floor, FLOORS } from './looks';
+import type { Floor } from './looks';
+import type { Story } from './stories';
 
 /** What is said about a floor, in the language of the visitor. */
 export interface FloorCopy {
@@ -11,6 +12,7 @@ export interface FloorCopy {
   /** What its door did when the character rang. */
   opened: string;
   slammed: string;
+  story: Story;
 }
 
 export type FloorsCopy = Record<Floor, FloorCopy>;
@@ -21,6 +23,9 @@ export interface StageLabels {
   panel: string;
   closeDoor: string;
   hint: string;
+  /** Opens the sheet with the whole story of a floor, and closes it. */
+  readMore: string;
+  closeStory: string;
   /** What is heard each time a door is slammed. */
   refusal: string;
   invitation: InvitationLabels;
@@ -31,10 +36,4 @@ export interface InvitationLabels {
   write: string;
   copy: string;
   copied: string;
-}
-
-export function writeEachFloor(write: (floor: Floor, number: number) => FloorCopy): FloorsCopy {
-  const entries = FLOORS.map((floor, number) => [floor, write(floor, number)]);
-  // Why: Object.fromEntries() forgets which keys it was given, and every floor is there.
-  return Object.fromEntries(entries) as FloorsCopy;
 }

@@ -23,8 +23,11 @@ const MILLISECONDS_BEFORE_CUTTING = 500;
 // upright, over the bar of its browser, and on the side of a wider screen.
 const TITLE_HEIGHT = 52;
 const PANEL = { height: 170, width: 130 };
-// The address at the last door, on two lines over the panel or on one beside it.
-const INVITATION = { upright: 76, wide: 64 };
+// The words of a door and the address of the last one, over the panel. On a wider screen they are beside the door.
+const WORDS_HEIGHT = 150;
+const INVITATION_HEIGHT = 230;
+// The last door says less on a screen that is not as high as this, for the address to fit: see its words.
+const SHORT_SCREEN = { height: 700, invitation: 180 };
 
 export interface ClimbingCharacterProps {
   tour: Tour;
@@ -133,19 +136,19 @@ function useTourCamera(tour: Tour, onDoorsMove: (zones: DoorZones) => void): () 
   const shots = useMemo(() => {
     const { width, height } = size;
     const isWide = width > height;
-    const covered = {
-      top: TITLE_HEIGHT / height,
-      bottom: isWide ? 0.03 : PANEL.height / height,
-      side: isWide ? PANEL.width / width : 0,
-      invitation: (isWide ? INVITATION.wide : INVITATION.upright) / height,
-    };
-    return camera instanceof PerspectiveCamera ? shotsIn({ fov: camera.fov, aspect: width / height }, covered) : null;
+    const invitation = height < SHORT_SCREEN.height ? SHORT_SCREEN.invitation : INVITATION_HEIGHT;
+    const covered = isWide
+      ? { bottom: 0.03, side: PANEL.width / width, words: 0, invitation: 0 }
+      : { bottom: PANEL.height / height, side: 0, words: WORDS_HEIGHT / height, invitation: invitation / height };
+    return camera instanceof PerspectiveCamera
+      ? shotsIn({ fov: camera.fov, aspect: width / height }, { top: TITLE_HEIGHT / height, ...covered })
+      : null;
   }, [camera, size]);
 
   return () => {
     if (!shots || !(camera instanceof PerspectiveCamera)) return;
     const { position } = tour.character();
-    placeCamera(camera, shots, { position, opening: tour.openingOf(floorAt(position)) });
+    placeCamera(camera, shots, { position, closeness: tour.closenessTo(floorAt(position)) });
     onDoorsMove(doorZonesIn(camera, size));
   };
 }

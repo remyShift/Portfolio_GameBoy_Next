@@ -2,19 +2,12 @@ import { describe, expect, it } from 'vitest';
 import { act, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { createListeners } from '@/scene/listeners';
-import { writeEachFloor } from '../floorCopy';
+import { FLOORS_COPY } from '../floorCopy.fixture';
 import { type FLOORS } from '../looks';
 import type { DoorZones } from '../scene/doorZones';
 import { createTour } from '../tour';
 import DoorButtons from './DoorButtons';
 
-const FLOORS_COPY = writeEachFloor((floor, number) => ({
-  name: floor,
-  fullName: `Floor ${number}, ${floor}`,
-  ring: `Ring at ${floor}`,
-  opened: `${floor} opens`,
-  slammed: `${floor} is slammed`,
-}));
 const ZONE = { left: 10, top: 20, width: 100, height: 200 };
 
 function renderDoors() {

@@ -19,8 +19,8 @@
     }
   },
   "doorToDoor": {
-    "title": "Door to door, the building",
-    "description": "The building of the next portfolio, while it is being built: climb its ten floors and ring at the doors.",
+    "title": "Rémy Cassagne, developer by sheer stubbornness",
+    "description": "I'm Rémy Cassagne, a React, Next.js and TypeScript developer, and this is my portfolio in a building drawn in ink. Climb the floors of my career and ring at the doors.",
     "unavailable": "The building cannot be shown in this browser.",
     "hint": "Scroll to climb, press a door to ring",
     "floor": "Floor {number}, {name}",
@@ -28,12 +28,14 @@
       "panel": "Floors",
       "ring": "Ring at {name}",
       "closeDoor": "Close the door",
-      "ringAtYourPlace": "Ring at your place"
+      "ringAtYourPlace": "Ring at your place",
+      "readMore": "Read more",
+      "closeStory": "Close"
     },
     "answers": {
-      "opened": "The door opens: {name}.",
-      "invited": "The door opens: your place. In the office of your team, a seat is free. To write to me: {address}.",
-      "slammed": "{name}: the door is slammed. {refusal} I ring again, it is slammed again. {refusal}"
+      "opened": "The door opens: {name}. {hook}",
+      "invited": "The door opens: your place. {hook} To write to me: {address}.",
+      "slammed": "{name}: the door is slammed. {refusal} I ring again, it is slammed again. {refusal} {hook}"
     },
     "refusal": "No.",
     "invitation": { "write": "Write to me", "copy": "Copy", "copied": "Copied" },
@@ -48,6 +50,7 @@
       "lyon-craft": "Lyon Craft",
       "kasten": "Kasten",
       "your-place": "Your place"
-    }
+    },
+    "otherLanguage": "Version française"
   }
 }

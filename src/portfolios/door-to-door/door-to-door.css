@@ -10,4 +10,14 @@
 
 @theme {
   --color-ink: #111111;
+  --color-accent: #ff8a00;
+}
+
+/* The page does not climb behind an open sheet. Its place for a scrollbar stays, for nothing to move aside. */
+html {
+  scrollbar-gutter: stable;
+}
+
+html:has(dialog[open]) {
+  overflow: hidden;
 }
