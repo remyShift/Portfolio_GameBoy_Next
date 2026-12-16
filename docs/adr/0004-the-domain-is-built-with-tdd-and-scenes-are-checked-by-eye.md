@@ -14,6 +14,7 @@ How a scene looks and moves is checked by eye. This replaces the rule of 13 July
 
 ## Consequences
 
+- The contact form named above left with the GameBoy drawn in CSS, on 16 December 2026: visitors write by email.
 - A decision found inside a component or a render loop moves to the domain before it grows.
 - Presentational components, shaders, cameras and animations have no tests of their own.
 - The tests run in seconds, so they can run at each step of a cycle.

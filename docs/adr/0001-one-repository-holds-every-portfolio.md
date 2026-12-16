@@ -9,7 +9,7 @@ The site is becoming several portfolios: the same projects and the same career, 
 
 ## Consequences
 
-- The GameBoy drawn in CSS is not refactored into a folder of its own: a 3D one replaces it. Only its routes and its root layout move, into a route group, because today that layout loads its fonts, cursor and sounds for the whole site. Its components stay where they are until they are deleted.
+- The GameBoy drawn in CSS is not refactored into a folder of its own: a 3D one replaces it. Only its routes and its root layout move, into a route group, because today that layout loads its fonts, cursor and sounds for the whole site. Its components stay where they are until they are deleted. Both were done on 16 December 2026: the 3D GameBoy took the home page, then the code of the other one was deleted, and the contact route with it.
 - Two route groups cannot answer on the same URL. The 3D GameBoy is built in production on a hidden address, kept out of search engines, until it takes the home page and the CSS one is removed in one go.
 - The boundary is checked by a lint rule, not by good will.
 - All portfolios share one stack. One that needed another framework could still be moved out later.

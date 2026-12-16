@@ -37,8 +37,7 @@ pnpm build
 | `src/portfolios/gameboy/` | The 3D GameBoy: its scene, its buttons, its words in both languages |
 | `src/scene/` | What every 3D scene shares |
 | `src/content/facts.ts` | The facts about the projects and the career: dates, links, stacks |
-| `src/components/` | The former GameBoy, drawn in CSS, about to be deleted |
-| `messages/` | Every other text, in both languages |
+| `messages/` | Titles, descriptions and labels, in both languages |
 | `docs/adr/` | The decisions behind the code, and why |
 
 To change what the console says, edit the JSON files in `src/portfolios/gameboy/mountain/words/`. A test fails if one language is missing.
