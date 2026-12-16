@@ -32,11 +32,22 @@ const securityHeaders = [
   { key: 'Content-Security-Policy', value: cspDirectives.join('; ') },
 ];
 
+// The pages of the GameBoy drawn in CSS, and the address where the 3D one was built.
+const FORMER_PAGES = ['/projects', '/projects/fun-stats', '/about', '/contact', '/settings', '/gameboy-3d'];
+
+// Why: temporary, because a browser keeps a permanent redirect for good, and a later portfolio may want one of
+// these addresses (ADR 0002).
+const redirectsToTheHomePage = FORMER_PAGES.flatMap((path) => [
+  { source: path, destination: '/', permanent: false },
+  { source: `/fr${path}`, destination: '/fr', permanent: false },
+]);
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: true,
   // Why: each portfolio has its own root layout, so an unknown address has none to render in (ADR 0001).
   experimental: { globalNotFound: true },
+  redirects: () => redirectsToTheHomePage,
   async headers() {
     return [
       {

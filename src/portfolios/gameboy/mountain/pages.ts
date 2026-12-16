@@ -13,6 +13,11 @@ export function pagesOf(text: string): Page[] {
   );
 }
 
+/** The whole text again, for where no line is too long. */
+export function textOf(pages: readonly Page[]): string {
+  return pages.flat().join(' ');
+}
+
 function linesOf(text: string): string[] {
   return wordsOf(text).reduce<string[]>((lines, word) => {
     const longer = [...lines.slice(-1), word].join(' ');

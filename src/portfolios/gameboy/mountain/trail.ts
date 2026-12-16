@@ -18,6 +18,7 @@ export const TRAIL = [
 
 export type Stop = (typeof TRAIL)[number];
 export type CareerStep = Exclude<Stop, 'summit' | 'camp'>;
+export const CAREER_STEPS: readonly CareerStep[] = TRAIL.filter((stop) => stop !== 'summit' && stop !== 'camp');
 /** The tent and the radio stand on each side of the camp. */
 export type Place = Stop | 'tent' | 'radio';
 

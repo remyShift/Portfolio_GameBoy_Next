@@ -1,10 +1,12 @@
 import type { Locale } from 'next-intl';
-import { VALID_PATHS } from '@/constants/validPaths';
 import { getPathname } from '@/i18n/navigation';
 import { routing } from '@/i18n/routing';
 
 // Why: remy-shift.dev redirects to www. An address given to a search engine has to be the one that answers.
 export const SITE_URL = 'https://www.remy-shift.dev';
+
+// The portfolio holds everything on its home page. Every other address is a redirect or a 404 (ADR 0002).
+const PAGES = ['/'];
 
 interface SitemapPage {
   url: string;
@@ -17,7 +19,7 @@ export function pageUrl(path: string, locale: Locale): string {
 
 /** Every page in every language, each with the address of its translations. */
 export function sitemapPages(): SitemapPage[] {
-  return VALID_PATHS.flatMap((path) => {
+  return PAGES.flatMap((path) => {
     const languages = Object.fromEntries(routing.locales.map((locale) => [locale, pageUrl(path, locale)]));
     return Object.values(languages).map((url) => ({ url, alternates: { languages } }));
   });

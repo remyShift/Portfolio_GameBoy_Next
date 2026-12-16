@@ -67,6 +67,7 @@
   "gameboy3d": {
     "title": "Rémy Cassagne, developer by sheer stubbornness",
     "description": "I'm Rémy Cassagne, a React, Next.js and TypeScript developer, and this is my portfolio in a 3D GameBoy. Climb the mountain of my career and explore my projects.",
+    "sharingImage": "Rémy Cassagne, React, Next.js, TypeScript. An open 3D GameBoy, with a mountain on its screen.",
     "unavailable": "The 3D GameBoy cannot be shown in this browser.",
     "controls": {
       "console": "GameBoy buttons",

@@ -2,7 +2,7 @@ import { useEffect } from 'react';
 import { useLocale } from 'next-intl';
 import { EMAIL_ADDRESS, PROJECTS, TALK_VIDEO_URL } from '@/content/facts';
 import { usePathname, useRouter } from '@/i18n/navigation';
-import { routing } from '@/i18n/routing';
+import { otherLocaleThan } from '@/i18n/routing';
 import { createAfterClick } from '@/scene/afterClick';
 import type { GameBoy } from '../gameBoy';
 
@@ -23,8 +23,7 @@ export function useRequests({ mountain, cartridges }: GameBoy) {
       if (kind === 'watch-talk') openTab(TALK_VIDEO_URL);
       if (kind === 'write-email') afterClick.run(() => void writeEmail(mountain.confirmCopy));
       if (kind === 'change-language') {
-        const otherLocale = routing.locales.find((candidate) => candidate !== locale) ?? locale;
-        router.replace(pathname, { locale: otherLocale, scroll: false });
+        router.replace(pathname, { locale: otherLocaleThan(locale), scroll: false });
       }
     });
     return () => {

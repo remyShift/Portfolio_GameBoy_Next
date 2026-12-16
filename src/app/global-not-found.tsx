@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { Analytics } from '@vercel/analytics/next';
 import { Press_Start_2P } from 'next/font/google';
+import Link from 'next/link';
 import styles from './global-not-found.module.css';
 
 const pressStart2P = Press_Start_2P({
@@ -22,7 +23,13 @@ export default function GlobalNotFound() {
         <h1 lang="fr" className={`${styles.title} ${styles.blink}`}>
           404 - Page non trouvée
         </h1>
+        <Link href="/fr" lang="fr" className={styles.link}>
+          Retour à l&apos;accueil
+        </Link>
         <h2 className={styles.subtitle}>404 - Page not found</h2>
+        <Link href="/" className={styles.link}>
+          Back to the home page
+        </Link>
         <Analytics />
       </body>
     </html>
