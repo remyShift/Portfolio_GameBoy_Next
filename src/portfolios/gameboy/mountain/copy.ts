@@ -1,6 +1,6 @@
 import { AVAILABLE_FROM, CAREER, EMAIL_ADDRESS, type Period, PROJECTS } from '@/content/facts';
+import { sayAvailability } from '@/content/availability';
 import { nameStacks } from '@/content/stackNames';
-import { writeLongDate } from '@/lib/longDate';
 import type { Locale } from '@/types/locale';
 import { type MenuChoice, type ReadablePlace, SHOWN_PROJECTS, type ShownProject } from './mountainScreen';
 import { type Page, pagesOf } from './pages';
@@ -36,11 +36,11 @@ const READABLE_PLACES: readonly ReadablePlace[] = ['summit', 'tent', 'radio', ..
 
 export function mountainCopyIn(locale: Locale, availableFrom = AVAILABLE_FROM): MountainCopy {
   const words = WORDS[locale];
-  const availability = writeLongDate(locale, availableFrom);
+  const availability = sayAvailability(words.availability, { locale, availableFrom });
   const entryOf = (place: ReadablePlace): Entry => ({
     title: words.entries[place].title,
-    subtitle: subtitleOf(place, availability),
-    pages: pagesOf(words.entries[place].text.replace('{date}', availability)),
+    subtitle: subtitleOf(place, availability.when),
+    pages: pagesOf(words.entries[place].text.replace('{availability}', availability.text)),
   });
 
   return {
@@ -55,8 +55,8 @@ export function mountainCopyIn(locale: Locale, availableFrom = AVAILABLE_FROM): 
   };
 }
 
-function subtitleOf(place: ReadablePlace, availability: string): string {
-  if (place === 'summit') return availability;
+function subtitleOf(place: ReadablePlace, available: string): string {
+  if (place === 'summit') return available;
   if (place === 'tent') return 'Rémy Cassagne';
   if (place === 'radio') return EMAIL_ADDRESS;
   return periodOf(CAREER[place]);

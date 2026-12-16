@@ -1,14 +1,26 @@
-import { describe, expect, it } from 'vitest';
-import { PROJECTS } from '@/content/facts';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { AVAILABLE_FROM, PROJECTS } from '@/content/facts';
 import { routing } from '@/i18n/routing';
+import type { Locale } from '@/types/locale';
 import { mountainCopyIn } from './copy';
 import { SHOWN_PROJECTS } from './mountainScreen';
 import { LINE_LENGTH } from './pages';
 
 const COPIES = { fr: mountainCopyIn('fr'), en: mountainCopyIn('en') };
 
-describe.each(routing.locales)('the copy of the mountain in %s', (locale) => {
-  const copy = COPIES[locale];
+const copyOn = (moment: string, locale: Locale) => {
+  vi.useFakeTimers({ now: new Date(moment) });
+  const copy = mountainCopyIn(locale);
+  vi.useRealTimers();
+  return copy;
+};
+
+const COPIES_OVER_TIME = routing.locales.flatMap((locale) => [
+  { locale, moment: 'before Rémy is available', copy: copyOn('2026-12-16', locale) },
+  { locale, moment: 'since Rémy is available', copy: copyOn(AVAILABLE_FROM, locale) },
+]);
+
+describe.each(COPIES_OVER_TIME)('the copy of the mountain in $locale, $moment', ({ copy }) => {
   const entries = Object.entries(copy.entries);
 
   it('has something to read at every place', () => {
@@ -54,7 +66,7 @@ describe.each(routing.locales)('the copy of the mountain in %s', (locale) => {
     const words = [copy.signs, copy.menu, copy.projects].flatMap((group) => Object.values(group));
 
     expect(words.every(Boolean)).toBe(true);
-    expect(JSON.stringify(copy)).not.toContain('{date}');
+    expect(JSON.stringify(copy)).not.toMatch(/\{\w+\}/);
   });
 
   it('names the five projects, and the mission by its client', () => {
@@ -70,6 +82,9 @@ describe.each(routing.locales)('the copy of the mountain in %s', (locale) => {
 });
 
 describe('the dates of the mountain', () => {
+  beforeEach(() => void vi.useFakeTimers({ now: new Date('2031-02-12') }));
+  afterEach(() => void vi.useRealTimers());
+
   it('tells when Rémy is available, in the words of each language', () => {
     const french = mountainCopyIn('fr', '2031-03-01');
 
@@ -77,6 +92,15 @@ describe('the dates of the mountain', () => {
     expect(french.entries.summit.pages.flat().join(' ')).toContain('1er mars 2031');
     expect(french.years.summit).toBe('2031');
     expect(mountainCopyIn('en', '2031-03-01').entries.summit.subtitle).toBe('March 1, 2031');
+  });
+
+  it('tells that he is available now once the day has come', () => {
+    vi.setSystemTime('2031-03-01');
+    const { summit } = mountainCopyIn('fr', '2031-03-01').entries;
+
+    expect(summit.subtitle).toBe('Maintenant');
+    expect(summit.pages.flat().join(' ')).toContain('Je suis disponible maintenant');
+    expect(mountainCopyIn('en', '2031-03-01').entries.summit.subtitle).toBe('Now');
   });
 
   it('tells a step of one month, and one of several', () => {

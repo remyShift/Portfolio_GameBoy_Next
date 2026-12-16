@@ -1,4 +1,14 @@
 {
+  "availability": {
+    "later": {
+      "when": "{date}",
+      "text": "Je cherche un poste ou une mission à temps plein à partir du {date}"
+    },
+    "now": {
+      "when": "Disponible maintenant",
+      "text": "Je suis disponible maintenant pour un poste ou une mission à temps plein"
+    }
+  },
   "floors": {
     "maximo": {
       "hook": "Je vendais des surgelés en porte à porte. J'y ai appris à sonner sans trembler, et à écouter avant de vendre.",
@@ -65,7 +75,7 @@
       ]
     },
     "your-place": {
-      "hook": "Je cherche un poste ou une mission à temps plein à partir du {date}, côté front ou fullstack, à Lyon ou en télétravail. J'ai sonné, il ne reste plus qu'à m'ouvrir.",
+      "hook": "{availability}, côté front ou fullstack, à Lyon ou en télétravail. J'ai sonné, il ne reste plus qu'à m'ouvrir.",
       "story": []
     }
   },
