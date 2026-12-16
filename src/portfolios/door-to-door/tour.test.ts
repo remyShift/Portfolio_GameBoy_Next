@@ -66,6 +66,19 @@ describe('a tour of the building', () => {
     expect(tour.floor.get()).toBe('your-place');
   });
 
+  it.each([0.3, 0.6])('goes from the stairs to the door above or below, %s of the way up', (climbed) => {
+    const onTheStairs = scrollToDoorOf('school-42') + 0.175 + climbed * 0.65;
+    const tour = createVisitedTour();
+
+    tour.followScroll(onTheStairs);
+    tour.goUp();
+    expect(tour.floor.get()).toBe('ada');
+
+    tour.followScroll(onTheStairs);
+    tour.goDown();
+    expect(tour.floor.get()).toBe('school-42');
+  });
+
   it('tells the scene each time there is something to draw', () => {
     const tour = createTour();
     const draw = vi.fn();

@@ -25,6 +25,7 @@ export interface Tour extends Pick<Doorbell, 'answer' | 'isRinging' | 'openingOf
   /** The page is scrolled this far, in screens. */
   followScroll: (scrolled: number) => void;
   goTo: (floor: Floor) => void;
+  /** To the next door above, from a door or from the stairs. */
   goUp: () => void;
   goDown: () => void;
   /** Takes the character to a door to ring there. Closes it when it is open. */
@@ -46,27 +47,23 @@ export function createTour(): Tour {
   const doorbell = createDoorbell();
   const hasExplored = createObservable(false);
   const requests = createListeners<void>();
-  const { wish, floor, ask, goTo, onScrollRequest } = createItinerary(({ position }) => {
+  const { wish, ask, ...itinerary } = createItinerary(({ position }) => {
     doorbell.leaveUnless(doorAt(position));
     if (floorAt(position) !== FIRST_FLOOR) hasExplored.set(true);
     requests.tell();
   });
-  const climb = (floors: number) => goTo(FLOORS[FLOORS.indexOf(floor.get()) + floors] ?? floor.get());
   let character = characterAt(FIRST_FLOOR);
 
   return {
-    floor,
+    ...itinerary,
     answer: doorbell.answer,
     hasExplored,
     character: () => character,
     isRinging: doorbell.isRinging,
     openingOf: doorbell.openingOf,
     followScroll: (scrolled) => ask({ position: positionAt(scrolled) }),
-    goTo,
-    goUp: () => climb(1),
-    goDown: () => climb(-1),
     ring: (visited) => {
-      goTo(visited);
+      itinerary.goTo(visited);
       doorbell.ring(visited);
       hasExplored.set(true);
       requests.tell();
@@ -80,7 +77,6 @@ export function createTour(): Tour {
     },
     isAtRest: () => isAtRest(character, wish()) && doorbell.isAtRest(),
     onRequest: requests.listen,
-    onScrollRequest,
   };
 }
 
@@ -95,15 +91,19 @@ function createItinerary(onChange: (wish: Wish) => void) {
     floor.set(floorAt(wish.position));
     onChange(wish);
   };
+  const goTo = (destination: Floor | undefined) => {
+    if (!destination || doorAt(wish.position) === destination) return;
+    ask({ position: FLOORS.indexOf(destination) });
+    scrollRequests.tell(scrollToDoorOf(destination));
+  };
+
   return {
     wish: () => wish,
-    floor,
     ask,
-    goTo: (destination: Floor) => {
-      if (doorAt(wish.position) === destination) return;
-      ask({ position: FLOORS.indexOf(destination) });
-      scrollRequests.tell(scrollToDoorOf(destination));
-    },
+    floor,
+    goTo,
+    goUp: () => goTo(FLOORS[Math.floor(wish.position) + 1]),
+    goDown: () => goTo(FLOORS[Math.ceil(wish.position) - 1]),
     onScrollRequest: scrollRequests.listen,
   };
 }
