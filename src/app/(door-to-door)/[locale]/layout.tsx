@@ -11,7 +11,7 @@ type Params = Promise<{ locale: string }>;
 export const dynamicParams = false;
 
 export const viewport: Viewport = {
-  themeColor: '#ffffff',
+  themeColor: '#eee3cf',
 };
 
 // Built in production on a hidden address until the wheel can pick it (ADR 0001 and 0002).
@@ -37,7 +37,7 @@ export default async function RootLayout({
 
   return (
     <html lang={locale} className={`${londrinaSolid.variable} font-hand`}>
-      <body className="text-ink bg-white">{children}</body>
+      <body className="text-ink bg-wall">{children}</body>
     </html>
   );
 }

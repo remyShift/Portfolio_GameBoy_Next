@@ -6,7 +6,7 @@ import { INK, PAPER } from '../drawing/marks';
 import { type Box, FIGURE_MIDDLE, GROUND } from '../drawing/figure';
 
 export const PAPER_THICKNESS = 6;
-// The far edge of the slice is inked, or a white sheet would have no end on a white wall.
+// The far edge of the slice is inked, or a white sheet would have no end on a light wall.
 const INKED_SHARE = 0.4;
 
 /** The materials of a sheet, in the order of its groups. */
