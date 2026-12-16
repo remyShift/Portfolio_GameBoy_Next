@@ -34,15 +34,16 @@ export default function GameBoyStage({ title, unavailableMessage, controlLabels,
   return (
     <main className="relative">
       <h1
-        className={`px-6 pt-8 text-center text-base leading-relaxed sm:text-xl ${isUnavailable ? '' : 'absolute inset-x-0 top-0'}`}
+        className={`px-6 pt-8 text-center text-base leading-relaxed sm:text-xl ${isUnavailable ? '' : 'absolute inset-x-0 top-0 noscript:static'}`}
       >
         {title}
       </h1>
-      {isUnavailable && (
-        <p role="status" className="px-6 pt-6 text-center text-xs leading-relaxed">
-          {unavailableMessage}
-        </p>
-      )}
+      <p
+        role="status"
+        className={`px-6 pt-6 text-center text-xs leading-relaxed ${isUnavailable ? '' : 'hidden noscript:block'}`}
+      >
+        {unavailableMessage}
+      </p>
       <TextVersion copy={copy} isShown={isUnavailable} />
       {!isUnavailable && <Console copy={copy} labels={controlLabels} onFailure={giveUp} />}
     </main>
@@ -60,7 +61,7 @@ function Console({ copy, labels, onFailure }: ConsoleProps) {
   useRequests(gameBoy);
 
   return (
-    <div style={{ height: `calc(${JOURNEY_LENGTH + 1} * 100svh)` }}>
+    <div className="noscript:hidden" style={{ height: `calc(${JOURNEY_LENGTH + 1} * 100svh)` }}>
       <div className="sticky top-0 h-svh touch-pan-y touch-pinch-zoom select-none">
         <div aria-hidden="true" className="h-full active:[&_.cursor-grab]:cursor-grabbing">
           <SceneBoundary onFailure={onFailure}>
