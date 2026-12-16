@@ -29,8 +29,13 @@ const BOUNCE = 4;
 // Edge on, the shadow of the paper is still as wide as its layers.
 const THINNEST_SHADOW = 0.2;
 
+// A door that slams makes them jump this high, and lean back this much.
+const START = { height: 46, lean: 0.07 };
+
 interface Act {
   pose: Pose;
+  /** How much of the slam of a door they still have to recover from, from 1 to 0. */
+  jolt: number;
   /** Their steps swing their arms, unless the visitor prefers less motion. */
   prefersLessMotion: boolean;
 }
@@ -55,7 +60,7 @@ export function createPuppet(): Puppet {
 
   return {
     figure,
-    play: (character, { pose, prefersLessMotion }) => {
+    play: (character, { pose, jolt, prefersLessMotion }) => {
       costume.wear(character.wears, pose);
       swing(layers, prefersLessMotion ? 0 : stepsMadeBy(character));
 
@@ -68,6 +73,9 @@ export function createPuppet(): Puppet {
       shadow.scale.x = Math.max(Math.cos(angle), THINNEST_SHADOW);
       const { x, y, z } = spotAt(character.position);
       figure.position.set(x, y, z);
+      const start = Math.sin(jolt * Math.PI);
+      paper.position.y = start * START.height;
+      paper.rotation.z = -mirror * start * START.lean;
     },
     letterCooler: costume.letterCooler,
     prepare: costume.prepare,

@@ -4,17 +4,21 @@ The building of the door-to-door is ten times the same floor, seen in section: a
 
 Scrolling the page is what makes the character climb. The scroll says where they have to be, in floors, and they walk there at a pace that can be seen. They are never more than one floor behind: a visitor who goes straight to a distant floor sees them arrive by its stairs, and not ten flights in a blur. The building has one shape, its plan in `plan.ts`, which the domain uses to walk and the scene to draw.
 
+Every door opens when the character rings, but for the one of School 42, slammed twice in their face. The last one, the place of the visitor, opens like the others. Only then can the visitor read the email address, copy it, or choose to write. Until 16 December 2026 pressing that door opened the mail app at once: those who have none saw nothing happen, and the others had not asked for it.
+
 ## Considered Options
 
 - **Lines as thick on the screen wherever they are**, with the `Line2` of three.js as in the mock-up: rejected. It brings classes and shaders that the GameBoy does not use, and a line that gets no thinner with distance belongs less to the building.
 - **One mesh for each wall, step or line:** rejected. The cost of an image on a phone comes mostly from the number of drawing calls. A whole floor is one.
 - **Lines that tremble at every image:** rejected. It would keep a phone drawing sixty times a second for a page where nothing moves.
+- **The address as a drawing in the last room:** rejected. It could be neither selected nor read aloud. It is plain HTML, over the scene.
 - **A lift for the distant floors:** rejected for now. It is one more thing to draw and to wait for. Arriving by the stairs needs nothing new.
 
 ## Consequences
 
 - The lines stop trembling while the page is hidden, and for a visitor who prefers less motion, who also goes from door to door without seeing the climb.
-- The floors share the geometry of their landing and stairs. Only the plates of a floor, and later what is behind its door, are its own.
+- The floors share the geometry of their landing and stairs. Only the plates of a floor and what is behind its door are its own. A room is furnished the first time somebody rings there, and drawn while its door is open.
+- A room is composed for a phone held upright, where its door is less than half as wide as the screen: one idea, a few large things. The camera stands on the right, so the left wall of a room is seen, and hardly the right one.
 - What is out of view is not drawn: three.js skips it, floor by floor.
 - A decor has no say in how a visit goes: the domain opens the doors, and the scene shows the room behind the ones that are not closed.
 - Strong orange belongs to the rooms. The building is black, white and sand, so that an open door is what one sees first.

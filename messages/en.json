@@ -28,12 +28,15 @@
       "panel": "Floors",
       "ring": "Ring at {name}",
       "closeDoor": "Close the door",
-      "write": "Your place: ring to write to me"
+      "ringAtYourPlace": "Ring at your place"
     },
     "answers": {
       "opened": "The door opens: {name}.",
-      "slammed": "{name}: the door is slammed, twice."
+      "invited": "The door opens: your place. In the office of your team, a seat is free. To write to me: {address}.",
+      "slammed": "{name}: the door is slammed. {refusal} I ring again, it is slammed again. {refusal}"
     },
+    "refusal": "No.",
+    "invitation": { "write": "Write to me", "copy": "Copy", "copied": "Copied" },
     "floors": {
       "maximo": "Maximo",
       "school-42": "School 42",

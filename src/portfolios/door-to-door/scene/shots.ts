@@ -1,5 +1,7 @@
 import { MathUtils, type PerspectiveCamera, Vector3 } from 'three';
 import { fitShot, type Reach, type Shot, turnOf } from '@/scene/fitShot';
+import { floorAt } from '../character';
+import { FLOORS } from '../looks';
 import { STOREY } from '../plan';
 
 // From the right, to see into the rooms, and a little from above, to see the ground of the landings.
@@ -17,8 +19,10 @@ const WHOLE_FLOOR: Frame = { left: -400, right: 1130, bottom: -70, top: 770 };
 /** The door, its bell, the character and the stairs they come from. */
 const LANDING: Frame = { left: -215, right: 575, bottom: -60, top: 740 };
 const STAIRS: Frame = { left: 330, right: 1110, bottom: -60, top: 740 };
-/** The door and the character, once it is open. */
-const DOORWAY: Frame = { left: -205, right: 485, bottom: -50, top: 725 };
+/** The door and the character, once it is open, with what they carry on their right. */
+const DOORWAY: Frame = { left: -190, right: 535, bottom: -50, top: 725 };
+/** The last door, once it is open: closer, because what is said there covers more of the screen. */
+const INVITATION: Frame = { ...DOORWAY, bottom: -15, top: 605 };
 // A screen this much wider than needed for the landing shows the whole floor instead.
 const WIDE_SCREEN = 1.1;
 
@@ -27,6 +31,8 @@ export interface Shots {
   landing: Shot;
   stairs: Shot;
   doorway: Shot;
+  /** In front of the last door, once it is open. */
+  invitation: Shot;
 }
 
 /** The parts of the screen that the title and the controls cover, from 0 to 1. */
@@ -34,6 +40,8 @@ export interface Covered {
   top: number;
   bottom: number;
   side: number;
+  /** What the address at the last door covers, over what is at the bottom. */
+  invitation: number;
 }
 
 interface Lens {
@@ -43,30 +51,35 @@ interface Lens {
 
 export function shotsIn({ fov, aspect }: Lens, covered: Covered): Shots {
   const half = Math.tan(MathUtils.degToRad(fov / 2));
-  const reach: Reach = {
+  const reachOver = (bottom: number): Reach => ({
     top: half * (1 - 2 * covered.top),
-    bottom: half * (1 - 2 * covered.bottom),
+    bottom: half * (1 - 2 * bottom),
     side: half * aspect * (1 - covered.side),
-  };
-  const shotOf = ({ left, right, bottom, top }: Frame) =>
+  });
+  const shotOf = ({ left, right, bottom, top }: Frame, reach = reachOver(covered.bottom)) =>
     fitShot(
       [left, right].flatMap((x) => [bottom, top].map((y) => new Vector3(x, y, 120))),
       ANGLES,
       reach,
     );
 
-  const doorway = shotOf(DOORWAY);
-  if (aspect > WIDE_SCREEN) return { landing: shotOf(WHOLE_FLOOR), stairs: shotOf(WHOLE_FLOOR), doorway };
-  return { landing: shotOf(LANDING), stairs: shotOf(STAIRS), doorway };
+  const isWide = aspect > WIDE_SCREEN;
+  return {
+    landing: shotOf(isWide ? WHOLE_FLOOR : LANDING),
+    stairs: shotOf(isWide ? WHOLE_FLOOR : STAIRS),
+    doorway: shotOf(DOORWAY),
+    invitation: shotOf(INVITATION, reachOver(covered.bottom + covered.invitation)),
+  };
 }
 
 /** Follows the character up the building, and comes closer to a door that opens. */
 export function placeCamera(camera: PerspectiveCamera, shots: Shots, view: { position: number; opening: number }) {
   const floor = Math.floor(view.position);
+  const isAtTheLastDoor = floorAt(view.position) === FLOORS.at(-1);
   const climbed = view.position - floor;
   const shot = blend(
     blend(shots.landing, shots.stairs, Math.sin(climbed * Math.PI) ** 2),
-    shots.doorway,
+    isAtTheLastDoor ? shots.invitation : shots.doorway,
     ease(view.opening),
   );
   const turned = turnOf(ANGLES);

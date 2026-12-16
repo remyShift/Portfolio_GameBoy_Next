@@ -49,13 +49,12 @@ describe('DoorButtons', () => {
     expect(screen.getByRole('button')).toHaveAccessibleName('Close the door');
   });
 
-  it('writes to Rémy from the last door', () => {
-    const { show } = renderDoors();
+  it('rings at the last door as at the others', () => {
+    const { tour, show } = renderDoors();
     show('your-place');
+    act(() => screen.getByRole('button', { name: 'Ring at your-place' }).click());
 
-    expect(screen.getByRole('link', { name: 'Ring at your-place' })).toHaveAttribute(
-      'href',
-      'mailto:contact@remy-shift.dev',
-    );
+    expect(tour.floor.get()).toBe('your-place');
+    expect(screen.queryByRole('link')).toBeNull();
   });
 });

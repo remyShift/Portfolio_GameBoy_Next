@@ -7,6 +7,7 @@ import SceneBoundary from '@/scene/SceneBoundary';
 import DoorButtons from './controls/DoorButtons';
 import FloorPanel from './controls/FloorPanel';
 import Hint from './controls/Hint';
+import Invitation from './controls/Invitation';
 import SpokenTour from './controls/SpokenTour';
 import { useKeys } from './controls/useKeys';
 import { useMotionPreference } from './controls/useMotionPreference';
@@ -68,7 +69,13 @@ function Building({ floors, labels, onFailure }: BuildingProps) {
       <div ref={stageRef} className="sticky top-0 h-lvh overflow-clip">
         <div aria-hidden="true" className="h-full">
           <SceneBoundary onFailure={onFailure}>
-            <TourScene tour={tour} floors={floors} onDoorsMove={doorZones.tell} onFailure={onFailure} />
+            <TourScene
+              tour={tour}
+              floors={floors}
+              refusal={labels.refusal}
+              onDoorsMove={doorZones.tell}
+              onFailure={onFailure}
+            />
           </SceneBoundary>
         </div>
         <SpokenTour tour={tour} floors={floors} />
@@ -77,6 +84,7 @@ function Building({ floors, labels, onFailure }: BuildingProps) {
         </div>
         <div className="pointer-events-none absolute inset-x-0 top-0 flex h-dvh flex-col justify-end gap-2 p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] portrait:items-center landscape:items-end">
           <Hint tour={tour} text={labels.hint} />
+          <Invitation tour={tour} labels={labels.invitation} />
           <FloorPanel tour={tour} floors={floors} label={labels.panel} />
         </div>
       </div>

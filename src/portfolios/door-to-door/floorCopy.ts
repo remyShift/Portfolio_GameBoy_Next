@@ -21,6 +21,16 @@ export interface StageLabels {
   panel: string;
   closeDoor: string;
   hint: string;
+  /** What is heard each time a door is slammed. */
+  refusal: string;
+  invitation: InvitationLabels;
+}
+
+/** What can be done with the address that is behind the last door. */
+export interface InvitationLabels {
+  write: string;
+  copy: string;
+  copied: string;
 }
 
 export function writeEachFloor(write: (floor: Floor, number: number) => FloorCopy): FloorsCopy {

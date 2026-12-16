@@ -13,10 +13,9 @@ import {
 import { createDoorbell, type Doorbell } from './doorbell';
 import { type Floor, FLOORS } from './looks';
 import { positionAt, scrollToDoorOf } from './pageScroll';
-import type { VisitedFloor } from './visit';
 
 /** The character in the building, and what the visitor asks of them. */
-export interface Tour extends Pick<Doorbell, 'answer' | 'isRinging' | 'openingOf'> {
+export interface Tour extends Pick<Doorbell, 'answer' | 'refusals' | 'isRinging' | 'jolt' | 'openingOf'> {
   /** Where the visitor wants the character to be, even when they are still on their way. */
   floor: Observed<Floor>;
   /** Whether the visitor has already climbed or rung: they know what can be done here. */
@@ -29,7 +28,7 @@ export interface Tour extends Pick<Doorbell, 'answer' | 'isRinging' | 'openingOf
   goUp: () => void;
   goDown: () => void;
   /** Takes the character to a door to ring there. Closes it when it is open. */
-  ring: (floor: VisitedFloor) => void;
+  ring: (floor: Floor) => void;
   prefersLessMotion: () => boolean;
   preferLessMotion: (prefersLessMotion: boolean) => void;
   /** Lets some seconds go by. */
@@ -57,9 +56,11 @@ export function createTour(): Tour {
   return {
     ...itinerary,
     answer: doorbell.answer,
+    refusals: doorbell.refusals,
     hasExplored,
     character: () => character,
     isRinging: doorbell.isRinging,
+    jolt: doorbell.jolt,
     openingOf: doorbell.openingOf,
     followScroll: (scrolled) => ask({ position: positionAt(scrolled) }),
     ring: (visited) => {
