@@ -79,6 +79,27 @@ describe('a tour of the building', () => {
   });
 });
 
+describe('what the visitor already knows how to do', () => {
+  it('is nothing until they climb or ring', () => {
+    const tour = createVisitedTour();
+    tour.followScroll(0.05);
+    tour.preferLessMotion(true);
+
+    expect(tour.hasExplored.get()).toBe(false);
+  });
+
+  it('is not forgotten once they are back at the first door', () => {
+    const climber = createVisitedTour();
+    climber.goTo('ada');
+    climber.goTo('maximo');
+    expect(climber.hasExplored.get()).toBe(true);
+
+    const ringer = createVisitedTour();
+    ringer.ring('maximo');
+    expect(ringer.hasExplored.get()).toBe(true);
+  });
+});
+
 describe('ringing at a door', () => {
   it('opens it, once the bell has rung', () => {
     const tour = createVisitedTour();

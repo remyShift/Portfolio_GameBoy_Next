@@ -19,6 +19,8 @@ import type { VisitedFloor } from './visit';
 export interface Tour extends Pick<Doorbell, 'answer' | 'isRinging' | 'openingOf'> {
   /** Where the visitor wants the character to be, even when they are still on their way. */
   floor: Observed<Floor>;
+  /** Whether the visitor has already climbed or rung: they know what can be done here. */
+  hasExplored: Observed<boolean>;
   character: () => Character;
   /** The page is scrolled this far, in screens. */
   followScroll: (scrolled: number) => void;
@@ -42,9 +44,11 @@ const [FIRST_FLOOR] = FLOORS;
 
 export function createTour(): Tour {
   const doorbell = createDoorbell();
+  const hasExplored = createObservable(false);
   const requests = createListeners<void>();
   const { wish, floor, ask, goTo, onScrollRequest } = createItinerary(({ position }) => {
     doorbell.leaveUnless(doorAt(position));
+    if (floorAt(position) !== FIRST_FLOOR) hasExplored.set(true);
     requests.tell();
   });
   const climb = (floors: number) => goTo(FLOORS[FLOORS.indexOf(floor.get()) + floors] ?? floor.get());
@@ -53,6 +57,7 @@ export function createTour(): Tour {
   return {
     floor,
     answer: doorbell.answer,
+    hasExplored,
     character: () => character,
     isRinging: doorbell.isRinging,
     openingOf: doorbell.openingOf,
@@ -63,6 +68,7 @@ export function createTour(): Tour {
     ring: (visited) => {
       goTo(visited);
       doorbell.ring(visited);
+      hasExplored.set(true);
       requests.tell();
     },
     prefersLessMotion: () => wish().prefersLessMotion,

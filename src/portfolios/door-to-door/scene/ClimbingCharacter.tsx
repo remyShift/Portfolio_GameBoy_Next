@@ -44,6 +44,14 @@ export default function ClimbingCharacter({ tour, floors, onDoorsMove }: Climbin
   useLooksInAdvance(puppet, tour);
   useLettering({ puppet, building, floors });
 
+  useEffect(
+    () => () => {
+      puppet.dispose();
+      building.dispose();
+    },
+    [puppet, building],
+  );
+
   useFrame((_, elapsed) => {
     tour.advance(Math.min(elapsed, LONGEST_FRAME));
     const character = tour.character();
@@ -95,15 +103,10 @@ function useLettering({ puppet, building, floors }: { puppet: Puppet; building: 
   const fontFamily = useHandFont();
 
   useEffect(() => {
-    if (fontFamily) {
-      puppet.letterCooler(fontFamily);
-      building.nameFloors(floors, fontFamily);
-      invalidate();
-    }
-    return () => {
-      puppet.dispose();
-      building.dispose();
-    };
+    if (!fontFamily) return;
+    puppet.letterCooler(fontFamily);
+    building.nameFloors(floors, fontFamily);
+    invalidate();
   }, [puppet, building, fontFamily, floors, invalidate]);
 }
 
