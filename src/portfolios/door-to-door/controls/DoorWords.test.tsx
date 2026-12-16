@@ -12,6 +12,10 @@ const LABELS = {
   invitation: { write: 'Write to me', copy: 'Copy', copied: 'Copied' },
 };
 
+// Why: jsdom lays nothing out, so a sheet has no size there: it is a point at the top left of the screen.
+const ON_THE_SHEET = { clientX: 0, clientY: 0 };
+const AROUND_THE_SHEET = { clientX: 50, clientY: 50 };
+
 // Why: jsdom has no modal dialogs. What the browser does with them, the focus and the Escape key, is checked by hand.
 beforeAll(() => {
   HTMLDialogElement.prototype.showModal = vi.fn(function (this: HTMLDialogElement) {
@@ -74,8 +78,26 @@ describe('the words of a door', () => {
     await user.click(within(screen.getByRole('dialog')).getByRole('heading'));
     expect(tour.reading.get()?.isSheetOpen).toBe(true);
 
-    await user.click(screen.getByRole('dialog'));
+    await user.pointer({ keys: '[MouseLeft]', target: screen.getByRole('dialog'), coords: AROUND_THE_SHEET });
     expect(screen.queryByRole('dialog')).toBeNull();
+  });
+
+  it('keep the sheet open when a selection of its text ends around it, or when its edge is pressed', async () => {
+    const user = userEvent.setup();
+    const { tour, ringAt } = renderWords();
+    ringAt('ada');
+    act(tour.openSheet);
+    const sheet = screen.getByRole('dialog');
+
+    await user.pointer([
+      { keys: '[MouseLeft>]', target: within(sheet).getByRole('heading'), coords: ON_THE_SHEET },
+      { keys: '[/MouseLeft]', target: sheet, coords: AROUND_THE_SHEET },
+    ]);
+    fireEvent.click(sheet, AROUND_THE_SHEET);
+    expect(tour.reading.get()?.isSheetOpen).toBe(true);
+
+    await user.pointer({ keys: '[MouseLeft]', target: sheet, coords: ON_THE_SHEET });
+    expect(tour.reading.get()?.isSheetOpen).toBe(true);
   });
 
   it('know when the browser closes the sheet by itself, for the Escape key', () => {

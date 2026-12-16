@@ -1,9 +1,10 @@
-import { type MouseEvent, useId } from 'react';
+import { useId } from 'react';
 import Image from 'next/image';
 import { EMAIL_ADDRESS } from '@/content/facts';
 import type { FloorCopy } from '../floorCopy';
 import type { Story } from '../stories';
 import { useModal } from './useModal';
+import { usePressAround } from './usePressAround';
 
 interface StorySheetProps {
   floor: FloorCopy;
@@ -29,11 +30,7 @@ const PICTURE = { width: 1200, height: 900 };
 export default function StorySheet({ floor, isOpen, closeLabel, writeLabel, onClose }: StorySheetProps) {
   const { dialogRef, titleRef } = useModal({ isOpen });
   const titleId = useId();
-
-  const closeFromOutside = ({ target, currentTarget }: MouseEvent) => {
-    // What is around the sheet belongs to it, for the browser. Its content covers the rest.
-    if (target === currentTarget) onClose();
-  };
+  const pressAround = usePressAround(onClose);
 
   return (
     <dialog
@@ -41,7 +38,7 @@ export default function StorySheet({ floor, isOpen, closeLabel, writeLabel, onCl
       aria-labelledby={titleId}
       className={`${SHEET} ${SLIDE}`}
       onClose={onClose}
-      onClick={closeFromOutside}
+      {...pressAround}
     >
       <div className="pb-[env(safe-area-inset-bottom)]">
         <header className="border-ink sticky top-0 z-10 flex items-stretch justify-between border-b-4 bg-white">
