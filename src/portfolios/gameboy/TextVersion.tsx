@@ -26,7 +26,7 @@ export default function TextVersion({ copy, isShown }: TextVersionProps) {
 
   return (
     <div className={isShown ? undefined : HIDDEN_BY_THE_CONSOLE}>
-      <div className="[&_h2]:font-pixel [&_h3]:font-pixel mx-auto max-w-prose px-6 pb-16 font-sans leading-relaxed [&_a]:inline-block [&_a]:py-2 [&_a]:underline [&_a]:underline-offset-4 [&_h2]:mt-12 [&_h2]:text-base [&_h2]:leading-relaxed [&_h2]:uppercase [&_h3]:mt-8 [&_h3]:text-xs [&_h3]:leading-relaxed [&_p]:mt-2">
+      <div className="mx-auto max-w-prose px-6 pb-16 font-sans leading-relaxed [&_a]:inline-block [&_a]:py-2 [&_a]:underline [&_a]:underline-offset-4 [&_h2]:mt-12 [&_h2]:font-pixel [&_h2]:text-base [&_h2]:leading-relaxed [&_h2]:uppercase [&_h3]:mt-8 [&_h3]:font-pixel [&_h3]:text-xs [&_h3]:leading-relaxed [&_p]:mt-2">
         <h2>{summit.title}</h2>
         <Story {...summit} />
         <h2>{tent.title}</h2>
