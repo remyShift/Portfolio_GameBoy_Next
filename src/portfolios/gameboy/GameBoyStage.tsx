@@ -11,6 +11,7 @@ import { useRequests } from './controls/useRequests';
 import { createGameBoy } from './gameBoy';
 import { JOURNEY_LENGTH } from './journey';
 import type { MountainCopy } from './mountain/copy';
+import { useMusic } from './music/useMusic';
 import TextVersion from './TextVersion';
 
 // Why: three.js and the model come after the text of the page, which never waits for them.
@@ -59,6 +60,7 @@ interface ConsoleProps {
 function Console({ copy, labels, onFailure }: ConsoleProps) {
   const [gameBoy] = useState(() => createGameBoy(copy));
   useRequests(gameBoy);
+  useMusic(gameBoy);
 
   return (
     <div className="noscript:hidden" style={{ height: `calc(${JOURNEY_LENGTH + 1} * 100svh)` }}>

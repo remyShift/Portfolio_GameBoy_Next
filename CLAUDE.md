@@ -20,6 +20,7 @@ Versions here are majors: `package.json` is the reference. This Next.js may diff
 - `src/app/(gameboy-3d)/`: routes, thin. One group per portfolio, each with its own root layout, CSS and fonts (ADR 0001). There is no API route.
 - `src/app/global-not-found.tsx` and `src/app/global-error.tsx`: what answers when no root layout does.
 - `src/portfolios/gameboy/`: the 3D GameBoy, the home page in both languages. `TextVersion.tsx` puts its words in the HTML, for search engines, screen readers and browsers without 3D (ADR 0002).
+- `src/portfolios/gameboy/music/`: its background music, written as notes and played with Web Audio, without any sound file.
 - `src/scene/`: what every 3D scene shares, with React Three Fiber (ADR 0006): the canvas, the loading of a model, the framing of the camera, the drag of the pointer, the keys of the keyboard.
 - `src/content/facts.ts`: the facts that every portfolio shares (ADR 0003): projects, career, availability, email. `messages/*.json`: titles, descriptions and labels, one namespace per portfolio. The copy of a portfolio lives with it (ADR 0003): `src/portfolios/gameboy/mountain/words/`.
 - `src/lib/`: the addresses of the site and the sound, without React. Storage goes through `browserStorage.ts`: a browser can refuse it, and the site must still work. `src/types/`: the languages of the site.

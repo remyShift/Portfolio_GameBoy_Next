@@ -59,6 +59,8 @@
     "career": "PARCOURS",
     "about": "MOI",
     "contact": "CONTACT",
+    "music": "MUSIQUE : OUI",
+    "music-off": "MUSIQUE : NON",
     "language": "ENGLISH",
     "back": "RETOUR"
   },

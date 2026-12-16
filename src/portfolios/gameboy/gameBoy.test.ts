@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest';
+import { musicSwitch } from '@/lib/audioSettings';
 import type { Button } from './buttons';
 import { createGameBoy, type GameBoy } from './gameBoy';
 import { mountainCopyIn } from './mountain/copy';
@@ -31,6 +32,29 @@ describe('the buttons of the console', () => {
     press(gameBoy, 'light');
     press(gameBoy, 'down');
     expect(gameBoy.mountain.screen.get().place).toBe('kasten');
+  });
+});
+
+describe('the music of the console', () => {
+  beforeEach(() => musicSwitch.switchTo(true));
+
+  it.each(['a', 'down', 'start', 'light'] as const)('starts with the first button pressed, here %s', (button) => {
+    const gameBoy = createGameBoy(mountainCopyIn('en'));
+    expect(gameBoy.music.state.get()).toBe('silent');
+
+    press(gameBoy, button);
+
+    expect(gameBoy.music.state.get()).toBe('playing');
+  });
+
+  it('is turned off from the menu, which tells so when it opens again', () => {
+    const gameBoy = createGameBoy(mountainCopyIn('en'));
+
+    press(gameBoy, 'start', 'down', 'down', 'down', 'down', 'a');
+    expect(gameBoy.music.state.get()).toBe('silent');
+
+    press(gameBoy, 'start', 'start');
+    expect(gameBoy.mountain.screen.get().view).toMatchObject({ kind: 'menu', isMusicOn: false });
   });
 });
 
@@ -69,7 +93,7 @@ describe('the cartridges of the console', () => {
     press(gameBoy, 'start');
 
     expect(gameBoy.cartridges.deck.get().wanted).toBeNull();
-    expect(gameBoy.mountain.screen.get().view).toEqual({ kind: 'menu', choice: 'projects' });
+    expect(gameBoy.mountain.screen.get().view).toMatchObject({ kind: 'menu', choice: 'projects' });
   });
 
   it('turn the screen on when a project starts', () => {

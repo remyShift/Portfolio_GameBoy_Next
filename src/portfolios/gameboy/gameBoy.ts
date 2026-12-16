@@ -1,4 +1,4 @@
-import { musicVolume, uiVolume } from '@/lib/audioSettings';
+import { musicSwitch, musicVolume, uiVolume } from '@/lib/audioSettings';
 import { PROJECTS } from '@/content/facts';
 import { createObservable, type Observable } from '@/scene/observable';
 import { type Buttons, createButtons, type Press } from './buttons';
@@ -7,6 +7,7 @@ import { SCREEN_AT_START, type ScreenState, screenAfter } from './screen';
 import { createMountain, type Mountain } from './mountain/mountain';
 import type { MountainCopy } from './mountain/copy';
 import type { ShownProject } from './mountain/mountainScreen';
+import { createMusic, type Music } from './music/music';
 import { createVolumeWheel, type VolumeWheel } from './volumeWheel';
 
 export type TouchZone = 'dpad' | 'a' | 'b' | 'start' | 'select' | 'light' | 'volumeWheel';
@@ -34,6 +35,7 @@ export interface GameBoy {
   mountain: Mountain;
   cartridges: Cartridges;
   copy: MountainCopy;
+  music: Music;
   volumeWheel: VolumeWheel;
   /** Where each button can be touched. Nowhere when they are out of reach. */
   touchZones: Observable<TouchZones | null>;
@@ -48,7 +50,11 @@ export interface GameBoy {
 export function createGameBoy(copy: MountainCopy): GameBoy {
   const buttons = createButtons();
   const screen = createObservable(SCREEN_AT_START);
-  const mountain = createMountain((place) => copy.entries[place].pages.length);
+  const music = createMusic(musicSwitch);
+  const mountain = createMountain({
+    pageCount: (place) => copy.entries[place].pages.length,
+    isMusicOn: music.isOn,
+  });
   const cartridges = createCartridges((project) => ({
     pageCount: copy.cartridges[project].length,
     hasLink: PROJECTS[project].link !== undefined,
@@ -56,9 +62,11 @@ export function createGameBoy(copy: MountainCopy): GameBoy {
   buttons.onPress((press) => {
     if (screen.get().isLit) pressOnScreen(press, { mountain, cartridges });
     screen.set(screenAfter(screen.get(), press.button));
+    music.start();
   });
   mountain.onRequest((request) => {
     if (request.kind === 'open-project') cartridges.pressCartridge(request.project);
+    if (request.kind === 'switch-music') music.switchTo(request.isOn);
   });
   // Why: a visitor who turned the light off would see nothing of the project they asked for.
   cartridges.screen.subscribe(() => {
@@ -72,6 +80,7 @@ export function createGameBoy(copy: MountainCopy): GameBoy {
     mountain,
     cartridges,
     copy,
+    music,
     volumeWheel: createVolumeWheel({ music: musicVolume, sounds: uiVolume }),
     touchZones: createObservable<TouchZones | null>(null),
     cartridgeZones: createObservable<CartridgeZones | null>(null),

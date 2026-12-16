@@ -14,11 +14,12 @@ type NavigatorWithAudioSession = Navigator & {
   audioSession?: { type: string };
 };
 
-// Why: on iOS, Web Audio opens an "ambient" session by default, which the silent switch mutes. "playback" moves it to
-// the media channel, like music. It only counts when it is declared before the context is created.
-function declarePlaybackSession(): void {
+// Why: nobody asked the site for music. On iOS, "ambient" plays along with what the visitor already listens to, and obeys
+// the silent switch, where "playback" would cut the one and ignore the other. The price: no sound at all on a phone
+// switched to silent. It only counts when it is declared before the context is created.
+function declareAmbientSession(): void {
   const audioSession = (navigator as NavigatorWithAudioSession).audioSession;
-  if (audioSession) audioSession.type = 'playback';
+  if (audioSession) audioSession.type = 'ambient';
 }
 
 // Why: iOS only opens the output at the first render. A silent buffer triggers it, or the first sound comes late.
@@ -34,14 +35,25 @@ function warmUpOutput(ctx: AudioContext): void {
  * next gesture does not wake it up.
  */
 export function unlockAudioContext(): AudioContext {
-  declarePlaybackSession();
+  declareAmbientSession();
   const isFirstGesture = sharedContext === undefined;
   sharedContext ??= new AudioContext();
   // Why: resume() has to leave at once from the handler: after an await, WebKit no longer sees a gesture. Its promise
   // sometimes never settles, so nothing waits for it: the sounds already scheduled start when the context does.
-  if (sharedContext.state !== 'running') void sharedContext.resume().catch(() => undefined);
+  // Called even on a running context, which may have just been asked to pause.
+  void sharedContext.resume().catch(() => undefined);
   if (isFirstGesture) warmUpOutput(sharedContext);
   return sharedContext;
+}
+
+/** Whether the visitor already did something that lets the page play sounds. */
+export function isAudioUnlocked(): boolean {
+  return sharedContext !== undefined;
+}
+
+/** Stops the clock too: what is scheduled waits for the context to be unlocked again. */
+export function pauseAudioContext(): void {
+  void sharedContext?.suspend().catch(() => undefined);
 }
 
 export function playButtonBlip(ctx: AudioContext): void {

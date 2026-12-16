@@ -7,7 +7,7 @@ import {
   type MountainRequest,
   type MountainScreen,
   outcomeOf,
-  type ReadablePlace,
+  type Surroundings,
   withAddressCopied,
 } from './mountainScreen';
 
@@ -24,7 +24,7 @@ export interface Mountain {
   onRequest: (listener: (request: MountainRequest) => void) => () => void;
 }
 
-export function createMountain(pageCount: (place: ReadablePlace) => number): Mountain {
+export function createMountain(surroundings: Surroundings): Mountain {
   const screen = createObservable(MOUNTAIN_AT_START);
   const climber = createObservable(climberAt(MOUNTAIN_AT_START.place));
   const requests = createListeners<MountainRequest>();
@@ -34,7 +34,7 @@ export function createMountain(pageCount: (place: ReadablePlace) => number): Mou
     climber,
     press: (press) => {
       if (isAheadOfTheClimber(press, screen.get(), climber.get())) return;
-      const outcome = outcomeOf(screen.get(), press.button, pageCount);
+      const outcome = outcomeOf(screen.get(), press.button, surroundings);
       screen.set(outcome.screen);
       if (outcome.request) requests.tell(outcome.request);
     },
