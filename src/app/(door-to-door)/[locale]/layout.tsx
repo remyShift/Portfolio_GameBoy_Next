@@ -1,4 +1,6 @@
 import type { Metadata, Viewport } from 'next';
+import { Analytics } from '@vercel/analytics/next';
+import { SpeedInsights } from '@vercel/speed-insights/next';
 import { NextIntlClientProvider } from 'next-intl';
 import { setRequestLocale } from 'next-intl/server';
 import { routing } from '@/i18n/routing';
@@ -15,11 +17,9 @@ export const viewport: Viewport = {
   themeColor: '#ffffff',
 };
 
-// Built in production on a hidden address until the wheel can pick it (ADR 0001 and 0002).
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
-  robots: { index: false, follow: false },
-  icons: { icon: '/assets/icons/gameboy.ico' },
+  icons: { icon: '/assets/icons/door-to-door.ico' },
 };
 
 export function generateStaticParams() {
@@ -41,6 +41,8 @@ export default async function RootLayout({
       <body className="text-ink bg-white">
         {/* Every word comes with the page, and the links only need to know the language. */}
         <NextIntlClientProvider messages={null}>{children}</NextIntlClientProvider>
+        <Analytics />
+        <SpeedInsights />
       </body>
     </html>
   );

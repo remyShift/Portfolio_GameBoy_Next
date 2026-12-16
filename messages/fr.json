@@ -21,6 +21,7 @@
   "doorToDoor": {
     "title": "Rémy Cassagne, développeur par obstination",
     "description": "Le portfolio de Rémy Cassagne, développeur React, Next.js et TypeScript, dans un immeuble dessiné à l'encre. Monte les étages de son parcours et sonne aux portes.",
+    "sharingImage": "Rémy Cassagne, React, Next.js, TypeScript. Un immeuble dessiné à l'encre, vu en coupe, où un personnage à casquette se tient devant une porte ouverte.",
     "unavailable": "L'immeuble ne peut pas s'afficher dans ce navigateur.",
     "hint": "Défile pour monter, touche une porte pour sonner",
     "floor": "Étage {number}, {name}",
