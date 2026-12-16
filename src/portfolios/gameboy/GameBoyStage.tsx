@@ -8,6 +8,7 @@ import GameBoyControls, { type ControlLabels } from './controls/GameBoyControls'
 import ScrollInvitation from './controls/ScrollInvitation';
 import SpokenScreen from './controls/SpokenScreen';
 import { useRequests } from './controls/useRequests';
+import WheelLink from './controls/WheelLink';
 import { createGameBoy } from './gameBoy';
 import { JOURNEY_LENGTH } from './journey';
 import type { MountainCopy } from './mountain/copy';
@@ -21,10 +22,12 @@ interface GameBoyStageProps {
   title: string;
   unavailableMessage: string;
   controlLabels: ControlLabels;
+  /** The link to the wheel, named alike in every portfolio. */
+  wheelLabel: string;
   copy: MountainCopy;
 }
 
-export default function GameBoyStage({ title, unavailableMessage, controlLabels, copy }: GameBoyStageProps) {
+export default function GameBoyStage({ title, unavailableMessage, copy, ...labels }: GameBoyStageProps) {
   const [isUnavailable, setIsUnavailable] = useState(false);
 
   const giveUp = useCallback((reason: unknown) => {
@@ -46,18 +49,16 @@ export default function GameBoyStage({ title, unavailableMessage, controlLabels,
         {unavailableMessage}
       </p>
       <TextVersion copy={copy} isShown={isUnavailable} />
-      {!isUnavailable && <Console copy={copy} labels={controlLabels} onFailure={giveUp} />}
+      {!isUnavailable && <Console copy={copy} {...labels} onFailure={giveUp} />}
     </main>
   );
 }
 
-interface ConsoleProps {
-  copy: MountainCopy;
-  labels: ControlLabels;
+interface ConsoleProps extends Pick<GameBoyStageProps, 'copy' | 'controlLabels' | 'wheelLabel'> {
   onFailure: (reason: unknown) => void;
 }
 
-function Console({ copy, labels, onFailure }: ConsoleProps) {
+function Console({ copy, controlLabels, wheelLabel, onFailure }: ConsoleProps) {
   const [gameBoy] = useState(() => createGameBoy(copy));
   // The controls are laid over the scene, and the console turns from there too.
   const [stage, setStage] = useState<HTMLElement | null>(null);
@@ -75,10 +76,11 @@ function Console({ copy, labels, onFailure }: ConsoleProps) {
             {stage && <GameBoyScene gameBoy={gameBoy} stage={stage} onFailure={onFailure} />}
           </SceneBoundary>
         </div>
-        <GameBoyControls gameBoy={gameBoy} labels={labels} />
+        <GameBoyControls gameBoy={gameBoy} labels={controlLabels} />
         <CartridgeButtons gameBoy={gameBoy} />
         <SpokenScreen gameBoy={gameBoy} />
         <ScrollInvitation gameBoy={gameBoy} />
+        <WheelLink gameBoy={gameBoy} label={wheelLabel} />
       </div>
     </div>
   );

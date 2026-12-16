@@ -2,7 +2,7 @@ import createMiddleware from 'next-intl/middleware';
 import { type NextRequest, NextResponse } from 'next/server';
 import { routing } from './i18n/routing';
 import { isSomeoneWatching } from './lib/audience';
-import { answerTo, PORTFOLIO_KEY } from './lib/portfolioChoice';
+import { answerTo, LEAVING_KEY, PORTFOLIO_KEY } from './lib/portfolioChoice';
 
 const ONE_YEAR_IN_SECONDS = 31_536_000;
 
@@ -13,6 +13,7 @@ export default function proxy(request: NextRequest): NextResponse {
   const answer = answerTo({
     pathname,
     asked: searchParams.get(PORTFOLIO_KEY),
+    left: searchParams.get(LEAVING_KEY),
     remembered: request.cookies.get(PORTFOLIO_KEY)?.value,
     isSomeoneWatching: isSomeoneWatching({
       userAgent: request.headers.get('user-agent'),

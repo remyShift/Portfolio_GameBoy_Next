@@ -1,6 +1,6 @@
-import type { Portfolio } from '@/lib/portfolioChoice';
 import { store } from '@/lib/browserStorage';
-import { linkTo } from './portfolioLinks';
+import type { Portfolio } from '@/lib/portfolioChoice';
+import { linkTo } from '@/lib/portfolioLinks';
 
 /** Where the last image of the wheel waits for the next page. */
 export const VIEW_KEY = 'wheel-view';

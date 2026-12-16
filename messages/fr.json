@@ -56,6 +56,7 @@
     "otherLanguage": "English version"
   },
   "wheel": {
+    "link": "Relancer la roue",
     "explanation": "Une roue de la fortune tire au sort un de mes portfolios.",
     "spin": "Fais tourner la roue",
     "spinAgain": "Relancer",

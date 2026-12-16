@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { openingFor } from './arrival';
 
-const A_VISITOR = { canBeRemembered: true, prefersLessMotion: false, waited: 0.5 };
+const A_VISITOR = { canBeRemembered: true, isAskedFor: false, prefersLessMotion: false, waited: 0.5 };
 
 describe('what a first visit opens with', () => {
   it('is the wheel', () => {
@@ -22,4 +22,14 @@ describe('what a first visit opens with', () => {
       expect(openingFor({ ...A_VISITOR, canBeRemembered: false, prefersLessMotion })).toBe('first portfolio');
     },
   );
+
+  it('is the wheel for who asked for it, even when the browser refuses cookies', () => {
+    expect(openingFor({ ...A_VISITOR, canBeRemembered: false, isAskedFor: true })).toBe('wheel');
+  });
+
+  it('is the portfolio that was drawn for who asked for the wheel without cookies nor motion', () => {
+    const visitor = { ...A_VISITOR, canBeRemembered: false, isAskedFor: true, prefersLessMotion: true };
+
+    expect(openingFor(visitor)).toBe('portfolio');
+  });
 });

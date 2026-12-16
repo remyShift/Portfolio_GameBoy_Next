@@ -143,6 +143,10 @@ describe('the menu', () => {
     expect(choose('language')).toEqual({ screen: MOUNTAIN_AT_START, request: { kind: 'change-language' } });
   });
 
+  it('asks for the wheel that leads to the other portfolios, and closes', () => {
+    expect(choose('wheel')).toEqual({ screen: MOUNTAIN_AT_START, request: { kind: 'leave-for-the-wheel' } });
+  });
+
   it('tells whether the music is on, as it is when the menu opens', () => {
     const silent = { ...CONSOLE, isMusicOn: () => false };
 

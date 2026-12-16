@@ -12,6 +12,9 @@ export type Portfolio = (typeof PORTFOLIOS)[number];
 /** The name of the cookie, and of the parameter of a link. */
 export const PORTFOLIO_KEY = 'portfolio';
 
+/** The name of the parameter of the link that brings the wheel back. Its value is the portfolio that the visitor leaves. */
+export const LEAVING_KEY = 'leaving';
+
 /** The one that answers when nothing is chosen. Its pages are those of the home page, without any inner route. */
 export const FIRST_PORTFOLIO: Portfolio = 'gameboy';
 
@@ -19,6 +22,8 @@ interface Visit {
   pathname: string;
   /** The portfolio named by the link. */
   asked: string | null;
+  /** The portfolio that the visitor leaves for the wheel, named by the link. */
+  left: string | null;
   /** The portfolio named by the cookie. */
   remembered: string | undefined;
   /** Nothing is drawn for a robot, nor for a page that asks for another one in advance. */
@@ -49,16 +54,18 @@ export function answerTo(visit: Visit): Answer {
   return portfolio ? { kind: 'redirect', home, portfolio } : { kind: 'unknown' };
 }
 
-function homeOf({ asked, remembered, isSomeoneWatching, chance }: Visit, locale: Locale): Home {
+function homeOf({ asked, left, remembered, isSomeoneWatching, chance }: Visit, locale: Locale): Home {
   const askedPortfolio = portfolioNamed(asked);
-  const chosen = askedPortfolio ?? portfolioNamed(remembered) ?? (isSomeoneWatching ? undefined : FIRST_PORTFOLIO);
+  const leftPortfolio = isSomeoneWatching ? portfolioNamed(left) : undefined;
+  const rememberedPortfolio = leftPortfolio ? undefined : portfolioNamed(remembered);
+  const chosen = askedPortfolio ?? rememberedPortfolio ?? (isSomeoneWatching ? undefined : FIRST_PORTFOLIO);
   if (chosen) {
     const innerRoute = chosen === FIRST_PORTFOLIO ? null : `/${locale}/${chosen}`;
     const isToRemember = askedPortfolio !== undefined;
     return { portfolio: chosen, innerRoute, isToRemember, canBeKept: !isToRemember };
   }
 
-  const drawn = drawPortfolio(chance);
+  const drawn = drawPortfolio(chance, leftPortfolio);
   return {
     portfolio: drawn,
     innerRoute: `/${locale}/${underTheWheel(drawn)}`,

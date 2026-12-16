@@ -10,7 +10,9 @@ On a first visit, without a cookie or a `?portfolio=` link, the visitor stands i
 
 Under the wheel, before the spin and after it, a small "Cheat" opens a choice: the portfolios by name, as buttons or on the wheel itself, and the way back to the draw. It is not hidden. It is the shortcut of a recruiter in a hurry, in place of the press that used to skip the wheel.
 
-The cookie keeps the portfolio where the visitor went in, not the one that came out first. Standing in front of the wheel remembers nothing: a page reloaded there shows the wheel again, with a new draw. From then on the site opens straight on that portfolio, and a button in each portfolio will bring the wheel back. The wheel never comes when the page is reloaded once inside, nor on a `?portfolio=` link: that is the link Rémy sends to recruiters.
+The cookie keeps the portfolio where the visitor went in, not the one that came out first. Standing in front of the wheel remembers nothing: a page reloaded there shows the wheel again, with a new draw. From then on the site opens straight on that portfolio. The wheel never comes when the page is reloaded once inside, nor on a `?portfolio=` link: that is the link Rémy sends to recruiters.
+
+Every portfolio has a way back to the wheel, within reach as soon as it opens, without scrolling. It has the same name everywhere, "Spin the wheel", and the same small icon, a wheel with its pointer and its stand. How it is drawn and where it stands belong to each portfolio: pixels at the bottom left of the closed GameBoy, then a line of its Start menu, and ink at the bottom of the menu of the building. A new portfolio brings its own. It is a link, `?leaving=<portfolio>`: the server draws among the other portfolios and shows the wheel, still. The cookie does not change until the visitor goes in, so a reload shows the wheel again, and once they are in, the address loses the parameter. Who asks for the wheel gets it even from a browser that refuses cookies: there, the address names the portfolio that they went into.
 
 The server makes the first draw, not the wheel. `src/proxy.ts` picks the portfolio and shows its page with the wheel over it, from an inner route, `/<portfolio>/wheel`. The first spin shows a result that is already there. While the visitor looks at the wheel, what this portfolio needs is downloaded, and it starts when they go in, behind the last image of its miniature. Its words are in the HTML from the beginning. The next draws are made in the browser.
 
@@ -39,6 +41,7 @@ This is the sixth version of this decision. In the first, every portfolio answer
 - **Going in by itself two seconds after the wheel stops:** rejected. It saves a press, but a visitor who wants another portfolio would have to hurry.
 - **Hiding the choice by hand behind a gesture:** rejected. Without it, a visitor in a hurry needs two presses and a spin before they see the work.
 - **Remembering the first draw as soon as the page opens:** rejected. A reload in front of the wheel would open a portfolio that the visitor has not entered, and the wheel would be lost.
+- **The same button, at the same place, in every portfolio:** rejected. On a phone, the cartridges take the four corners around the open GameBoy, and a button that looks like none of them belongs to nobody.
 - **Loading another portfolio in the same page:** rejected. Its CSS and its fonts would mix with those of the first one, which the root layouts are there to prevent.
 - **The transitions between pages of the browser (`@view-transition`)**, to go to the other portfolio: rejected. They fade to the first image of the next page, before its scene is drawn.
 

@@ -3,6 +3,7 @@ import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { EMAIL_ADDRESS } from '@/content/facts';
 import { pageUrl, sharedUrl } from '@/lib/siteUrls';
 import DoorToDoorStage from '@/portfolios/door-to-door/DoorToDoorStage';
+import type { StageLabels } from '@/portfolios/door-to-door/floorCopy';
 import { recordOfFloors } from '@/portfolios/door-to-door/looks';
 import { storiesIn } from '@/portfolios/door-to-door/stories';
 import type { Locale } from '@/types/locale';
@@ -64,17 +65,24 @@ export default async function DoorToDoorPage({ params }: { params: Params }) {
       title={t('title')}
       unavailableMessage={t('unavailable')}
       floors={floors}
-      labels={{
-        menu: t('controls.menu'),
-        panel: t('controls.panel'),
-        otherLanguage: t('otherLanguage'),
-        closeDoor: t('controls.closeDoor'),
-        hint: t('hint'),
-        refusal: t('refusal'),
-        readMore: t('controls.readMore'),
-        closeStory: t('controls.closeStory'),
-        invitation: { write: t('invitation.write'), copy: t('invitation.copy'), copied: t('invitation.copied') },
-      }}
+      labels={await labelsIn(locale)}
     />
   );
+}
+
+async function labelsIn(locale: string): Promise<StageLabels> {
+  const t = await getTranslations({ locale, namespace: 'doorToDoor' });
+  const tWheel = await getTranslations({ locale, namespace: 'wheel' });
+  return {
+    menu: t('controls.menu'),
+    panel: t('controls.panel'),
+    otherLanguage: t('otherLanguage'),
+    wheel: tWheel('link'),
+    closeDoor: t('controls.closeDoor'),
+    hint: t('hint'),
+    refusal: t('refusal'),
+    readMore: t('controls.readMore'),
+    closeStory: t('controls.closeStory'),
+    invitation: { write: t('invitation.write'), copy: t('invitation.copy'), copied: t('invitation.copied') },
+  };
 }

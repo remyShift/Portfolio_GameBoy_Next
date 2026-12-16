@@ -3,6 +3,7 @@ import { useLocale } from 'next-intl';
 import { EMAIL_ADDRESS, PROJECTS, TALK_VIDEO_URL } from '@/content/facts';
 import { usePathname, useRouter } from '@/i18n/navigation';
 import { otherLocaleThan } from '@/i18n/routing';
+import { linkToTheWheel } from '@/lib/portfolioLinks';
 import { createAfterClick } from '@/scene/afterClick';
 import type { GameBoy } from '../gameBoy';
 
@@ -25,6 +26,7 @@ export function useRequests({ mountain, cartridges }: GameBoy) {
       if (kind === 'change-language') {
         router.replace(pathname, { locale: otherLocaleThan(locale), scroll: false });
       }
+      if (kind === 'leave-for-the-wheel') window.location.assign(linkToTheWheel('gameboy'));
     });
     return () => {
       stopListening();

@@ -2,7 +2,7 @@ import type { ProjectId } from '@/content/facts';
 import { type Button, type Direction, isDirection } from '../buttons';
 import { type Place, placeAfter } from './trail';
 
-export const MENU = ['projects', 'career', 'about', 'contact', 'music', 'language', 'back'] as const;
+export const MENU = ['projects', 'career', 'about', 'contact', 'music', 'language', 'wheel', 'back'] as const;
 /** The projects that this portfolio shows, in its own order. */
 export const SHOWN_PROJECTS = [
   'e-commerce',
@@ -39,6 +39,7 @@ export type MountainRequest =
   | { kind: 'watch-talk' }
   | { kind: 'write-email' }
   | { kind: 'change-language' }
+  | { kind: 'leave-for-the-wheel' }
   | { kind: 'switch-music'; isOn: boolean }
   | { kind: 'open-project'; project: ShownProject };
 
@@ -133,6 +134,7 @@ function inTheMenu(screen: MountainScreen, menu: MenuView, button: Button): Outc
       request: { kind: 'switch-music', isOn: !isMusicOn },
     },
     language: { screen: closed, request: { kind: 'change-language' } },
+    wheel: { screen: closed, request: { kind: 'leave-for-the-wheel' } },
     back: { screen: closed },
   };
   return outcomes[choice];

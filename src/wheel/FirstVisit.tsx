@@ -3,10 +3,11 @@
 import { type ReactNode, useEffect, useState } from 'react';
 import { keepsCookies } from '@/lib/browserStorage';
 import { FIRST_PORTFOLIO, type Portfolio } from '@/lib/portfolioChoice';
+import { isWheelAskedFor, linkTo } from '@/lib/portfolioLinks';
 import { useObservable } from '@/scene/useObservable';
 import { openingFor, PATIENCE } from './arrival';
 import { createDraw, type Draw, isOpen } from './draw';
-import { linkTo, remember } from './portfolioLinks';
+import { remember } from './remember';
 import SleepingPortfolio from './SleepingPortfolio';
 import type { WheelWords } from './WheelControls';
 import WheelOverlay from './WheelOverlay';
@@ -53,6 +54,7 @@ function useArrival(draw: Draw, portfolio: Portfolio) {
     const waited = performance.now() / MILLISECONDS;
     const opening = openingFor({
       canBeRemembered: keepsCookies(),
+      isAskedFor: isWheelAskedFor(window.location.search),
       prefersLessMotion: window.matchMedia('(prefers-reduced-motion: reduce)').matches,
       waited,
     });
