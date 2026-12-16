@@ -29,6 +29,11 @@ interface DoorToDoorStageProps {
   otherLanguage: string;
 }
 
+const TITLE_ON_THE_PAGE = 'px-4 pt-8 text-center text-3xl text-balance';
+// Without JavaScript the building never comes, and the title goes back to the page.
+const TITLE_OVER_THE_BUILDING =
+  'pointer-events-none fixed top-0 left-0 z-10 px-3 pt-3 text-lg lg:px-4 lg:pt-4 lg:text-3xl noscript:static noscript:px-4 noscript:pt-8 noscript:text-center noscript:text-3xl noscript:text-balance';
+
 export default function DoorToDoorStage({
   title,
   unavailableMessage,
@@ -45,12 +50,10 @@ export default function DoorToDoorStage({
 
   return (
     <main className="relative">
-      <h1
-        className={`px-3 pt-3 text-lg lg:px-4 lg:pt-4 lg:text-3xl ${isUnavailable ? 'text-center' : 'pointer-events-none fixed top-0 left-0 z-10 noscript:static'}`}
-      >
+      <h1 className={isUnavailable ? TITLE_ON_THE_PAGE : TITLE_OVER_THE_BUILDING}>
         <span className="bg-white px-2">{title}</span>
       </h1>
-      <p role="status" className={isUnavailable ? 'px-6 pt-6 text-center text-xl' : 'hidden noscript:block'}>
+      <p role="status" className={`px-6 pt-6 text-center text-xl ${isUnavailable ? '' : 'hidden noscript:block'}`}>
         {unavailableMessage}
       </p>
       <TextVersion floors={floors} otherLanguage={otherLanguage} isShown={isUnavailable} />

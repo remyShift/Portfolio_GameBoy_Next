@@ -1,8 +1,9 @@
-import { type MouseEvent, useEffect, useId, useRef } from 'react';
+import { type MouseEvent, useId } from 'react';
 import Image from 'next/image';
 import { EMAIL_ADDRESS } from '@/content/facts';
 import type { FloorCopy } from '../floorCopy';
 import type { Story } from '../stories';
+import { useModal } from './useModal';
 
 interface StorySheetProps {
   floor: FloorCopy;
@@ -24,17 +25,10 @@ const ACTION =
 // The pictures are all as wide and as high: 4 to 3.
 const PICTURE = { width: 1200, height: 900 };
 
-/** The whole story of a floor, over the building. The browser keeps the focus in it, and gives it back. */
+/** The whole story of a floor, over the building. */
 export default function StorySheet({ floor, isOpen, closeLabel, writeLabel, onClose }: StorySheetProps) {
-  const sheetRef = useRef<HTMLDialogElement>(null);
+  const { dialogRef, titleRef } = useModal({ isOpen });
   const titleId = useId();
-
-  useEffect(() => {
-    const sheet = sheetRef.current;
-    if (!sheet || sheet.open === isOpen) return;
-    if (isOpen) sheet.showModal();
-    else sheet.close();
-  }, [isOpen]);
 
   const closeFromOutside = ({ target, currentTarget }: MouseEvent) => {
     // What is around the sheet belongs to it, for the browser. Its content covers the rest.
@@ -43,7 +37,7 @@ export default function StorySheet({ floor, isOpen, closeLabel, writeLabel, onCl
 
   return (
     <dialog
-      ref={sheetRef}
+      ref={dialogRef}
       aria-labelledby={titleId}
       className={`${SHEET} ${SLIDE}`}
       onClose={onClose}
@@ -51,7 +45,12 @@ export default function StorySheet({ floor, isOpen, closeLabel, writeLabel, onCl
     >
       <div className="pb-[env(safe-area-inset-bottom)]">
         <header className="border-ink sticky top-0 z-10 flex items-stretch justify-between border-b-4 bg-white">
-          <h2 id={titleId} className="content-center px-4 py-2 text-3xl leading-none">
+          <h2
+            ref={titleRef}
+            id={titleId}
+            tabIndex={-1}
+            className="content-center px-4 py-2 text-3xl leading-none outline-none"
+          >
             {floor.name}
           </h2>
           <button
