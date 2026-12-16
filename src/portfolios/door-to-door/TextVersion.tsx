@@ -46,7 +46,7 @@ export default function TextVersion({ floors, otherLanguage, isShown }: TextVers
           {EMAIL_ADDRESS}
         </a>
         <p>
-          <Link href="/door-to-door" locale={otherLocale} lang={otherLocale} prefetch={false} {...focus}>
+          <Link href="/" locale={otherLocale} lang={otherLocale} prefetch={false} {...focus}>
             {otherLanguage}
           </Link>
         </p>

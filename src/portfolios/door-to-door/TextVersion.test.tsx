@@ -40,7 +40,7 @@ describe.each(routing.locales)('the building told in plain text in %s', (locale)
     const links = screen.getAllByRole('link');
     const works = FLOORS.flatMap((floor) => stories[floor].link?.url ?? []);
     // The prefix is there even for English, which tells the site to change the language it remembers.
-    const otherPage = locale === 'fr' ? '/en/door-to-door' : '/fr/door-to-door';
+    const otherPage = locale === 'fr' ? '/en' : '/fr';
     expect(links.map((link) => link.getAttribute('href'))).toEqual([...works, `mailto:${EMAIL_ADDRESS}`, otherPage]);
     expect(new Set(links.map(({ textContent }) => textContent)).size).toBe(links.length);
   });
