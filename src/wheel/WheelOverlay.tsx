@@ -1,7 +1,6 @@
 'use client';
 
 import { type CSSProperties, type MouseEvent, useCallback, useEffect, useState } from 'react';
-import { preload } from 'react-dom';
 import type { Portfolio } from '@/lib/portfolioChoice';
 import SceneBoundary from '@/scene/SceneBoundary';
 import { useObservable } from '@/scene/useObservable';
@@ -16,9 +15,12 @@ export interface WheelWords {
   skip: string;
 }
 
-interface WheelOverlayProps {
+interface DrawnWheel {
   draw: Draw;
   portfolio: Portfolio;
+}
+
+interface WheelOverlayProps extends DrawnWheel {
   words: WheelWords;
   /** Where a press leads before the page can answer by itself. */
   link: string;
@@ -30,15 +32,6 @@ const FADE_MILLISECONDS = 200;
 export default function WheelOverlay({ draw, portfolio, words, link }: WheelOverlayProps) {
   const stage = useObservable(draw.stage);
   const isGone = useIsGone(draw);
-  const giveUp = useCallback(
-    (reason: unknown) => {
-      console.error(reason);
-      draw.skip();
-    },
-    [draw],
-  );
-  preload(WHEEL_MODEL, { as: 'fetch', crossOrigin: 'anonymous' });
-
   if (isGone) return null;
 
   const skip = (event: MouseEvent) => {
@@ -56,13 +49,38 @@ export default function WheelOverlay({ draw, portfolio, words, link }: WheelOver
       style={{ '--patience': `${PATIENCE}s`, '--fade': `${FADE_MILLISECONDS}ms` } as CSSProperties}
     >
       <div aria-hidden="true" className={styles.scene}>
-        <SceneBoundary onFailure={giveUp}>
-          <WheelScene portfolio={portfolio} draw={draw} onFailure={giveUp} />
-        </SceneBoundary>
+        <WheelPicture draw={draw} portfolio={portfolio} />
       </div>
       <span className={styles.spoken}>{words.explanation}</span>
       <span className={styles.skip}>{words.skip}</span>
     </a>
+  );
+}
+
+/** The wheel itself, as soon as the page knows that it will turn. The draw goes on without it when it cannot be drawn. */
+function WheelPicture({ draw, portfolio }: DrawnWheel) {
+  const isWanted = useObservable(draw.stage) !== 'arriving';
+  const goOnWithoutIt = useCallback(
+    (reason: unknown) => {
+      console.error(reason);
+      draw.skip();
+    },
+    [draw],
+  );
+
+  return (
+    <>
+      <link
+        rel="preload"
+        as="fetch"
+        href={WHEEL_MODEL}
+        crossOrigin="anonymous"
+        media="(prefers-reduced-motion: no-preference)"
+      />
+      <SceneBoundary onFailure={goOnWithoutIt}>
+        {isWanted && <WheelScene portfolio={portfolio} draw={draw} onFailure={goOnWithoutIt} />}
+      </SceneBoundary>
+    </>
   );
 }
 

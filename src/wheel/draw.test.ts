@@ -3,18 +3,25 @@ import { createDraw, type Draw, ENTRY_SECONDS } from './draw';
 import { SPIN_SECONDS } from './spin';
 
 describe('the draw', () => {
+  it('does not wait for the wheel until the page knows that it will turn', () => {
+    const draw = createDraw();
+
+    draw.start();
+
+    expect(draw.stage.get()).toBe('arriving');
+  });
+
   it('waits for the wheel to be there before it turns', () => {
     const draw = createDraw();
 
+    draw.awaitWheel();
     draw.advance(10);
 
     expect(draw.stage.get()).toBe('waiting');
   });
 
   it('turns once the wheel is there', () => {
-    const draw = createDraw();
-
-    draw.start();
+    const draw = startedDraw();
 
     expect(draw.stage.get()).toBe('spinning');
   });
@@ -56,10 +63,11 @@ describe('the draw', () => {
     expect(draw.seconds()).toBeLessThan(0.2);
   });
 
-  it.each(['waiting', 'spinning', 'entering'] as const)('can be skipped while %s, for good', (stage) => {
+  it.each(['arriving', 'waiting', 'spinning', 'entering'] as const)('can be skipped while %s, for good', (stage) => {
     const draw = drawAt(stage);
 
     draw.skip();
+    draw.awaitWheel();
     draw.start();
     letPass(0.5, draw);
 
@@ -67,7 +75,7 @@ describe('the draw', () => {
   });
 
   it('gives up on a wheel that does not come', () => {
-    const draw = createDraw();
+    const draw = drawAt('waiting');
 
     draw.giveUp();
 
@@ -115,13 +123,17 @@ function letPass(seconds: number, draw: Draw) {
 
 function startedDraw(): Draw {
   const draw = createDraw();
+  draw.awaitWheel();
   draw.start();
   return draw;
 }
 
-function drawAt(stage: 'waiting' | 'spinning' | 'entering'): Draw {
-  if (stage === 'waiting') return createDraw();
-  const draw = startedDraw();
+function drawAt(stage: 'arriving' | 'waiting' | 'spinning' | 'entering'): Draw {
+  const draw = createDraw();
+  if (stage === 'arriving') return draw;
+  draw.awaitWheel();
+  if (stage === 'waiting') return draw;
+  draw.start();
   if (stage === 'entering') letPass(SPIN_SECONDS + 0.1, draw);
   return draw;
 }

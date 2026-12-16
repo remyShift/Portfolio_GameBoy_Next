@@ -34,7 +34,6 @@ export default function FirstVisit({ portfolio, words, onSpin, children }: First
   const stage = useObservable(draw.stage);
   useArrival(draw, portfolio);
   useSkipKeys(draw);
-
   useEffect(() => {
     if (stage === 'spinning') onSpin();
   }, [stage, onSpin]);
@@ -79,6 +78,7 @@ function useArrival(draw: Draw, portfolio: Portfolio) {
       return;
     }
 
+    draw.awaitWheel();
     const timer = setTimeout(draw.giveUp, (PATIENCE - waited) * MILLISECONDS);
     return () => clearTimeout(timer);
   }, [draw, portfolio]);

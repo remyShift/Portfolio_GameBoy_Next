@@ -13,6 +13,7 @@
 }
 
 /* Until the page can tell by itself that the wheel takes too long, or if it never can. */
+.overlay[data-stage='arriving'],
 .overlay[data-stage='waiting'] {
   animation: give-up 0s linear var(--patience) forwards;
 }

@@ -7,7 +7,7 @@ export const ENTRY_SECONDS = 0.75;
 // Why: the portfolio starts behind the wheel and may hold the page for a while. The way in waits for it.
 const LONGEST_FRAME = 0.1;
 
-export type Stage = 'waiting' | 'spinning' | 'entering' | 'over';
+export type Stage = 'arriving' | 'waiting' | 'spinning' | 'entering' | 'over';
 
 const NEXT_STAGES: Partial<Record<Stage, { next: Stage; after: number }>> = {
   spinning: { next: 'entering', after: SPIN_SECONDS },
@@ -20,6 +20,8 @@ export interface Draw {
   opening: Promise<void>;
   /** Since the beginning of the stage. */
   seconds: () => number;
+  /** The page knows that the wheel will turn, and draws it. */
+  awaitWheel: () => void;
   /** The wheel can be seen. */
   start: () => void;
   /** Lets this many seconds pass. */
@@ -37,7 +39,7 @@ export function isOpen(stage: Stage): boolean {
 
 /** What happens on a first visit, from the empty page to the portfolio. The server has already drawn the winner. */
 export function createDraw(): Draw {
-  const stage = createObservable<Stage>('waiting');
+  const stage = createObservable<Stage>('arriving');
   let seconds = 0;
   const opening = new Promise<void>((resolve) => {
     stage.subscribe(() => {
@@ -45,13 +47,16 @@ export function createDraw(): Draw {
     });
   });
 
+  const leave = (current: Stage, next: Stage) => {
+    if (stage.get() === current) stage.set(next);
+  };
+
   return {
     stage,
     opening,
     seconds: () => seconds,
-    start: () => {
-      if (stage.get() === 'waiting') stage.set('spinning');
-    },
+    awaitWheel: () => leave('arriving', 'waiting'),
+    start: () => leave('waiting', 'spinning'),
     advance: (elapsed) => {
       const step = NEXT_STAGES[stage.get()];
       if (!step) return;
@@ -62,8 +67,6 @@ export function createDraw(): Draw {
       stage.set(step.next);
     },
     skip: () => stage.set('over'),
-    giveUp: () => {
-      if (stage.get() === 'waiting') stage.set('over');
-    },
+    giveUp: () => leave('waiting', 'over'),
   };
 }

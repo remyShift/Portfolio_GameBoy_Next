@@ -1,5 +1,5 @@
 /** How long a visitor waits for the wheel, in seconds from the request of the page. Then the portfolio opens without it. */
-export const PATIENCE = 4;
+export const PATIENCE = 3;
 
 interface Arrival {
   /** The browser kept the cookie that came with the page. */
