@@ -4,17 +4,23 @@ Each portfolio chooses its own pages. The only one it has to answer on is the ho
 
 The addresses of the former site, `/projects`, `/projects/fun-stats`, `/about`, `/contact`, `/settings` and `/gameboy-3d`, and the same under `/fr`, redirect to the home page in the same language. Any other unknown address stays a 404, on a page that links to the home page.
 
-A cookie holds the portfolio the wheel picked, and `src/proxy.ts` rewrites the home page to it after next-intl has settled the language. Without the cookie the GameBoy answers. A `?portfolio=` parameter forces one, to share a given portfolio. Changing portfolio reloads the page, so nothing of the previous one is left behind. None of this is built before the second portfolio exists.
+A cookie holds the portfolio that the visitor chose, and `src/proxy.ts` rewrites the home page to it after next-intl has settled the language. Without the cookie, or with one that names no portfolio, the GameBoy answers. A `?portfolio=` parameter forces one, to share a given portfolio, and is remembered. Changing portfolio reloads the page, so nothing of the previous one is left behind.
 
-The wheel turns on the first visit to the home page and when the home page is reloaded. A browser gives a page no way to tell a hard refresh from a normal one, and phones have none, so any reload of the home page counts.
+The site opens on the GameBoy, and a button starts the wheel that leads to another portfolio. The wheel does not turn on arrival or when the page is reloaded.
 
-This is the third version of this decision. In the first, every portfolio answered on the same URLs, which forced the same pages on worlds that have no use for them. In the second, the inner URLs belonged to a simple version, decided against on 16 December 2026.
+Search engines only see the GameBoy for now. They come without a cookie, every portfolio gives the plain home page as its canonical address, and the sitemap only lists that page. The portfolios tell the same career under the same title: indexed together they would compete with each other.
+
+The rules are in `src/lib/portfolioChoice.ts`. A portfolio is one name in its list, and that name is also the folder of its pages.
+
+This is the fourth version of this decision. In the first, every portfolio answered on the same URLs, which forced the same pages on worlds that have no use for them. In the second, the inner URLs belonged to a simple version, decided against on 16 December 2026. In the third, the wheel turned on the first visit and at each reload. Rémy decided against it the same day.
 
 ## Considered Options
 
 - **A simple version, in plain pages, next to the portfolios:** rejected. It is one more site to design and keep up to date, to say what the portfolios already say. What it was for, search engines and browsers without 3D, only needs the words.
 - **The same pages in every portfolio:** rejected. A village, a building or a pile of boxes has its own way of showing projects, and copying a list of pages into each would flatten them.
 - **One URL per portfolio** (`/gameboy/projects`): rejected. The same content on several URLs competes with itself in search results, and the current URLs would need redirects.
+- **Turning the wheel on arrival and at each reload:** rejected. It stands between a visitor in a hurry and the work, and a browser gives a page no way to tell a hard refresh from a normal one.
+- **Sending a shared link to the bare home page once the cookie is set:** rejected. The robots of social networks keep no cookie: they would show the GameBoy for every link.
 - **Choosing in the browser:** rejected. The visitor would see one portfolio flash before another, and every portfolio would be downloaded.
 
 ## Consequences
@@ -24,4 +30,7 @@ This is the third version of this decision. In the first, every portfolio answer
 - While the scene is there, the links of that text are out of the reach of the Tab key: the focus never lands on something that nobody sees.
 - A mistyped address is never answered by the home page with a success: search engines would index it as a copy of `/`. The 404 page of ADR 0001 is still needed.
 - A shared link to the home page may show another portfolio than the sender saw, unless it carries the parameter.
-- The internal routes must not be reachable or indexed on their own.
+- The address that a shared portfolio gives to social networks (`og:url`) carries the parameter, unlike its canonical address. Some networks read that address again to find the image.
+- The GameBoy answers on the route of the home page itself, so nothing is rewritten for a first visit. The pages of another portfolio are on an inner route, `/door-to-door`, that redirects to the home page with this portfolio. They cannot be reached or indexed on their own, and the hidden address where one was built keeps working.
+- The pages stay static. The proxy runs before the cache of Vercel, which keeps one page for each inner route, and browsers check with the server before they show a page again. Neither can give the portfolio of somebody else, or the previous one after a change.
+- A visitor whose browser refuses cookies gets the GameBoy back when they change the language.

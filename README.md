@@ -35,7 +35,7 @@ pnpm build
 |---|---|
 | `src/app/` | Routes, one group per portfolio |
 | `src/portfolios/gameboy/` | The 3D GameBoy: its scene, its buttons, its words in both languages |
-| `src/portfolios/door-to-door/` | The next portfolio, being built on a hidden address |
+| `src/portfolios/door-to-door/` | The second portfolio, a building to climb. Run the site and open `/?portfolio=door-to-door` |
 | `src/scene/` | What every 3D scene shares |
 | `src/content/facts.ts` | The facts about the projects and the career: dates, links, stacks |
 | `messages/` | Titles, descriptions and labels, in both languages |
