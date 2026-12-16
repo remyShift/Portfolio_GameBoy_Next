@@ -29,13 +29,15 @@ interface WheelControlsProps {
 /** What the visitor can do, under the wheel. Everything that a finger does on it can be done here from the keyboard. */
 export default function WheelControls({ draw, words }: WheelControlsProps) {
   const stage = useObservable(draw.stage);
-  const controlsRef = useFocusOnMainButton(draw);
+  const { controlsRef, followFocus } = useFocusAfterPress(draw);
   const closeWithEscape = ({ key }: KeyboardEvent) => {
-    if (key === 'Escape') draw.closeChoice();
+    if (key !== 'Escape') return;
+    followFocus();
+    draw.closeChoice();
   };
 
   return (
-    <div ref={controlsRef} className={styles.controls} onKeyDown={closeWithEscape}>
+    <div ref={controlsRef} className={styles.controls} onClickCapture={followFocus} onKeyDown={closeWithEscape}>
       <p className={styles.spoken}>{words.explanation}</p>
       {/* Why always there: a screen reader only tells what changes in a place that it already knows. */}
       <p role="status" className={styles.title}>
@@ -106,19 +108,29 @@ function Choice({ draw, words }: WheelControlsProps) {
   );
 }
 
+interface FollowedFocus {
+  controlsRef: RefObject<HTMLDivElement | null>;
+  followFocus: () => void;
+}
+
 /**
- * The first button of each stage takes the focus, since the one that led there is gone. Not on arrival, where the visitor
- * has not pressed anything.
+ * The button that was pressed is gone at the next stage: the first one there takes the focus. Not after a finger on the
+ * wheel, which has no focus to lose, and Safari would draw a ring around the button.
  */
-function useFocusOnMainButton(draw: Draw): RefObject<HTMLDivElement | null> {
+function useFocusAfterPress(draw: Draw): FollowedFocus {
   const controlsRef = useRef<HTMLDivElement>(null);
+  const isFocusLostRef = useRef(false);
   const stage = useObservable(draw.stage);
-  const hasArrivedRef = useRef(false);
 
   useEffect(() => {
-    if (hasArrivedRef.current) controlsRef.current?.querySelector('button')?.focus({ preventScroll: true });
-    if (stage === 'still') hasArrivedRef.current = true;
+    const button = controlsRef.current?.querySelector('button');
+    if (!isFocusLostRef.current || !button) return;
+    button.focus({ preventScroll: true });
+    isFocusLostRef.current = false;
   }, [stage]);
 
-  return controlsRef;
+  const followFocus = () => {
+    isFocusLostRef.current = true;
+  };
+  return { controlsRef, followFocus };
 }
