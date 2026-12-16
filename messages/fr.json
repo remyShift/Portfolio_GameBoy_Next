@@ -35,7 +35,7 @@
     "answers": {
       "opened": "La porte s'ouvre : {name}. {hook}",
       "invited": "La porte s'ouvre : chez vous. {hook} Pour m'écrire : {address}.",
-      "slammed": "{name} : la porte claque. {refusal} Je resonne, elle claque encore. {refusal} {hook}"
+      "slammed": "{name} : la porte claque. {refusal} Elle claque encore. {refusal} {hook}"
     },
     "refusal": "Non.",
     "invitation": { "write": "M'écrire", "copy": "Copier", "copied": "Copiée" },

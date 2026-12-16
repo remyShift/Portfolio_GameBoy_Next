@@ -35,7 +35,7 @@
     "answers": {
       "opened": "The door opens: {name}. {hook}",
       "invited": "The door opens: your place. {hook} To write to me: {address}.",
-      "slammed": "{name}: the door is slammed. {refusal} I ring again, it is slammed again. {refusal} {hook}"
+      "slammed": "{name}: the door is slammed. {refusal} It is slammed again. {refusal} {hook}"
     },
     "refusal": "No.",
     "invitation": { "write": "Write to me", "copy": "Copy", "copied": "Copied" },

@@ -12,12 +12,15 @@ export interface Story {
   dates: string;
   /** A few words under the door, while the room stays in view. */
   hook: string;
+  /** None behind the last door: its hook and the address are all there is to say. */
   paragraphs: string[];
   /** What the project of that floor is made of, on one line. */
   stack: string | null;
   link: { url: string; label: string } | null;
   /** Its address on the site, and what can be seen on it. */
   picture: { address: string; description: string } | null;
+  /** Shown instead of the picture. */
+  video: { address: string; poster: string; description: string } | null;
 }
 
 export type Stories = Record<Floor, Story>;
@@ -47,27 +50,29 @@ interface Words {
   floors: Record<Floor, { hook: string; story: string[] }>;
   links: Partial<Record<Floor, string>>;
   pictures: Partial<Record<Floor, string>>;
+  videos: Partial<Record<Floor, string>>;
 }
 
 const NO_PROJECT: Partial<(typeof PROJECTS)[ProjectId]> = {};
 const WORDS: Record<Locale, Words> = { en, fr };
 
 export function storiesIn(locale: Locale, availableFrom = AVAILABLE_FROM): Stories {
-  const { floors, links, pictures } = WORDS[locale];
+  const { floors, links, pictures, videos } = WORDS[locale];
   const availability = writeLongDate(locale, availableFrom);
   const say = (text: string) => keepMarksWithTheirWord(text.replace('{date}', availability));
 
   return recordOfFloors((floor) => {
     const { periods, project, url } = FACTS[floor];
-    const { stacks, link = url, image } = project ? PROJECTS[project] : NO_PROJECT;
-    const [label, description] = [links[floor], pictures[floor]];
+    const { stacks, link = url, image, video } = project ? PROJECTS[project] : NO_PROJECT;
+    const [label, pictured, filmed] = [links[floor], pictures[floor], videos[floor]];
     return {
       dates: floor === 'your-place' ? availability : writePeriods(locale, periods),
       hook: say(floors[floor].hook),
       paragraphs: floors[floor].story.map(say),
       stack: stacks ? nameStacks(stacks) : null,
       link: link && label ? { url: link, label } : null,
-      picture: image && description ? { address: image, description: say(description) } : null,
+      picture: image && pictured ? { address: image, description: say(pictured) } : null,
+      video: video && filmed ? { address: video.file, poster: video.poster, description: say(filmed) } : null,
     };
   });
 }

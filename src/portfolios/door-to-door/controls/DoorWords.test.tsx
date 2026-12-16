@@ -57,7 +57,7 @@ describe('the words of a door', () => {
     ringAt('kasten');
     expect(screen.queryByRole('dialog')).toBeNull();
 
-    await user.click(screen.getByRole('button', { name: 'Read more' }));
+    await user.click(screen.getByRole('button', { name: 'Read more, kasten' }));
 
     const sheet = screen.getByRole('dialog', { name: 'kasten' });
     const { paragraphs, link, stack } = FLOORS_COPY.kasten.story;
@@ -122,6 +122,14 @@ describe('the words of the last door', () => {
 
     act(() => tour.goDown());
     expect(screen.queryByRole('link')).toBeNull();
+  });
+
+  it('have nothing more to read than their hook', () => {
+    const { ringAt } = renderWords();
+    ringAt('your-place');
+
+    expect(screen.getAllByRole('button')).toHaveLength(1);
+    expect(screen.getByRole('button')).toHaveAccessibleName('Copy');
   });
 
   it('show the address, and copy it for who has no mail app', async () => {

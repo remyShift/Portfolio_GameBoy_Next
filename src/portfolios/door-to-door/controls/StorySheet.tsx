@@ -1,8 +1,8 @@
 import { useId } from 'react';
 import Image from 'next/image';
-import { EMAIL_ADDRESS } from '@/content/facts';
 import type { FloorCopy } from '../floorCopy';
 import type { Story } from '../stories';
+import StoryVideo from './StoryVideo';
 import { useModal } from './useModal';
 import { usePressAround } from './usePressAround';
 
@@ -10,8 +10,6 @@ interface StorySheetProps {
   floor: FloorCopy;
   isOpen: boolean;
   closeLabel: string;
-  /** Where the visitor can write to Rémy. */
-  writeLabel: string | null;
   onClose: () => void;
 }
 
@@ -27,7 +25,7 @@ const ACTION =
 const PICTURE = { width: 1200, height: 900 };
 
 /** The whole story of a floor, over the building. */
-export default function StorySheet({ floor, isOpen, closeLabel, writeLabel, onClose }: StorySheetProps) {
+export default function StorySheet({ floor, isOpen, closeLabel, onClose }: StorySheetProps) {
   const { dialogRef, titleRef } = useModal({ isOpen });
   const titleId = useId();
   const pressAround = usePressAround(onClose);
@@ -58,14 +56,14 @@ export default function StorySheet({ floor, isOpen, closeLabel, writeLabel, onCl
             {closeLabel}
           </button>
         </header>
-        <StoryInFull story={floor.story} writeLabel={writeLabel} />
+        <StoryInFull story={floor.story} isInView={isOpen} />
       </div>
     </dialog>
   );
 }
 
-function StoryInFull({ story, writeLabel }: { story: Story } & Pick<StorySheetProps, 'writeLabel'>) {
-  const { dates, paragraphs, stack, link, picture } = story;
+function StoryInFull({ story, isInView }: { story: Story; isInView: boolean }) {
+  const { dates, paragraphs, stack, link, picture, video } = story;
 
   return (
     <div className="flex flex-col gap-4 p-4 text-xl leading-snug font-normal">
@@ -82,17 +80,13 @@ function StoryInFull({ story, writeLabel }: { story: Story } & Pick<StorySheetPr
           className="border-ink w-full border-4"
         />
       )}
+      {video && <StoryVideo video={video} isInView={isInView} />}
       {paragraphs.map((paragraph) => (
         <p key={paragraph}>{paragraph}</p>
       ))}
       {link && (
         <a href={link.url} target="_blank" rel="noopener" className={ACTION}>
           {link.label}
-        </a>
-      )}
-      {writeLabel && (
-        <a href={`mailto:${EMAIL_ADDRESS}`} className={ACTION}>
-          {writeLabel}
         </a>
       )}
     </div>

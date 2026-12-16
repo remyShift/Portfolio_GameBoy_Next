@@ -16,18 +16,19 @@ describe('the words of the doors', () => {
     for (const floor of FLOORS) expect(en.floors[floor].story).toHaveLength(fr.floors[floor].story.length);
     expect(Object.keys(en.links)).toEqual(Object.keys(fr.links));
     expect(Object.keys(en.pictures)).toEqual(Object.keys(fr.pictures));
+    expect(Object.keys(en.videos)).toEqual(Object.keys(fr.videos));
   });
 });
 
 describe.each(routing.locales)('the stories behind the doors in %s', (locale) => {
   const stories = STORIES[locale];
 
-  it.each(FLOORS)('have a date, a hook and more to read at %s', (floor) => {
+  it.each(FLOORS)('have a date, a hook and more to read at %s, but for the last door', (floor) => {
     const { dates, hook, paragraphs } = stories[floor];
 
     for (const words of [dates, hook, ...paragraphs]) expect(words).toBeTruthy();
-    expect(paragraphs.length).toBeGreaterThan(1);
-    expect(paragraphs.join(' ').length).toBeGreaterThan(hook.length);
+    if (floor === 'your-place') expect(paragraphs).toEqual([]);
+    else expect(paragraphs.join(' ').length).toBeGreaterThan(hook.length);
     expect(JSON.stringify(stories[floor])).not.toContain('{date}');
   });
 
@@ -44,15 +45,16 @@ describe.each(routing.locales)('the stories behind the doors in %s', (locale) =>
     expect(new Set(links.map(({ label }) => label)).size).toBe(links.length);
   });
 
-  it('show the projects that have a picture, and say what is on it', () => {
-    const pictures = FLOORS.flatMap((floor) => stories[floor].picture ?? []);
+  it('show every project, by its video when it has one, and say what is on it', () => {
+    const shown = FLOORS.flatMap((floor) => stories[floor].video ?? stories[floor].picture ?? []);
 
-    expect(pictures.map(({ address }) => address).toSorted()).toEqual(
+    expect(shown.map(({ address }) => address).toSorted()).toEqual(
       Object.values(PROJECTS)
-        .map(({ image }) => image)
+        .map(({ image, video }) => video?.file ?? image)
         .toSorted(),
     );
-    expect(pictures.every(({ description }) => description)).toBe(true);
+    expect(shown.every(({ description }) => description)).toBe(true);
+    expect(stories.kasten.picture).toBeNull();
   });
 
   it('tell what the projects are made of, and nothing for the other floors', () => {
@@ -81,11 +83,10 @@ describe('the dates of the stories', () => {
   });
 
   it('say at the last door when Rémy is available', () => {
-    const { dates, hook, paragraphs } = storiesIn('fr', '2031-03-01')['your-place'];
+    const { dates, hook } = storiesIn('fr', '2031-03-01')['your-place'];
 
     expect(dates).toBe('1er mars 2031');
     expect(hook).toContain('à partir du 1er mars 2031');
-    expect(paragraphs[0]).toContain('à partir du 1er mars 2031');
     expect(storiesIn('en', '2031-03-01')['your-place'].hook).toContain('from March 1, 2031');
   });
 });

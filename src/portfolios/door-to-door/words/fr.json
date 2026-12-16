@@ -3,8 +3,7 @@
     "maximo": {
       "hook": "Je vendais des surgelés en porte à porte. J'y ai appris à sonner sans trembler, et à écouter avant de vendre.",
       "story": [
-        "Des surgelés, en porte à porte. Sonner chez des inconnus, encaisser les refus, recommencer à la porte d'à côté.",
-        "J'y ai surtout appris à poser des questions avant de parler du produit. Je fais pareil aujourd'hui avec un projet : je demande d'abord à quoi il va servir."
+        "Je vendais des surgelés en porte à porte. J'y ai appris à vendre : sonner chez des inconnus, encaisser les refus, poser les bonnes questions et cerner le besoin avant de parler du produit."
       ]
     },
     "school-42": {
@@ -33,21 +32,22 @@
       "hook": "Une IA y analyse des matchs de padel filmés. J'ai codé l'outil qui montre ce qu'elle voit, et ce qu'elle rate.",
       "story": [
         "Spash filme des matchs de padel et les fait analyser par une IA. Encore faut-il savoir si elle voit juste.",
-        "J'ai codé l'outil de debug de l'équipe : il affiche sur la vidéo ce que l'IA a repéré, comme la balle ou les joueurs. Dès la première semaine, il a aidé à trouver des bugs."
+        "J'ai codé l'outil de debug de l'équipe : il affiche sur la vidéo ce que l'IA a repéré, comme la balle ou les joueurs. Dès la première semaine, il a aidé à trouver des bugs.",
+        "J'en avais soigné l'interface, alors les commerciaux s'en sont servis aussi, pour vendre la solution. Il est toujours utilisé aujourd'hui."
       ]
     },
     "kicksfolio": {
       "hook": "Je cherchais une app pour gérer mes sneakers, alors je l'ai codée. Plus de cent téléchargements le premier week-end.",
       "story": [
         "Je cherchais une app simple pour gérer mes sneakers, alors je l'ai codée. On scanne le code-barres de la boîte, la paire s'ajoute et l'app estime sa valeur. On peut suivre d'autres passionnés, ou montrer sa collection avec un simple lien, même à quelqu'un sans compte.",
-        "Je l'ai menée seul jusqu'à l'App Store, avec plus de cent téléchargements le premier week-end."
+        "Je l'ai menée seul jusqu'à l'App Store, avec plus de cent téléchargements le premier week-end, puis environ 200 utilisateurs actifs en moyenne."
       ]
     },
     "olis-lab": {
       "hook": "Une boutique en ligne à reconstruire en équipe, sans jamais baisser le rideau. Si les clients n'ont rien remarqué, c'est réussi.",
       "story": [
         "Refaire une boutique de cosmétiques pendant que les clients achètent. En équipe, on remplaçait petit à petit un ancien code React et Express par Next.js, TypeScript et un nouveau CMS. De l'extérieur, presque rien ne devait changer.",
-        "J'ai travaillé sur la recherche, le panier, la commande et l'administration. On a aussi testé ce qui compte pour le client : un code promo valide doit baisser le total du bon montant."
+        "J'ai porté le nouveau CMS, du premier prototype à la mise en place avec l'équipe, et travaillé sur la recherche, le panier et la commande. On a aussi monté les tests automatisés, pour toucher au code d'une boutique ouverte sans croiser les doigts."
       ]
     },
     "lyon-craft": {
@@ -66,10 +66,7 @@
     },
     "your-place": {
       "hook": "Je cherche une mission à partir du {date}, à Lyon ou en télétravail. J'ai sonné, il ne reste plus qu'à m'ouvrir.",
-      "story": [
-        "Je cherche une mission freelance à temps plein à partir du {date}, en télétravail ou à Lyon, côté front ou fullstack. Je travaille surtout en React, Next.js et TypeScript.",
-        "La chaise est libre, et j'ai déjà sonné."
-      ]
+      "story": []
     }
   },
   "links": {
@@ -83,7 +80,9 @@
     "ada": "Enigma : un jeu en pixels, avec un pont sur une rivière et des buissons tout autour.",
     "le-wagon": "L'accueil de Drum'n Learn : des styles de musique à choisir et une recherche.",
     "kicksfolio": "KicksFolio sur un téléphone : un profil avec une paire de sneakers et sa valeur.",
-    "olis-lab": "L'accueil d'Oli's Lab : une grande photo et des cosmétiques en vente.",
-    "kasten": "Le bureau de Kasten : des fiches, des tampons et une question à poser à l'archiviste."
+    "olis-lab": "L'accueil d'Oli's Lab : une grande photo et des cosmétiques en vente."
+  },
+  "videos": {
+    "kasten": "La démo de Kasten, en anglais et sans le son : le bureau, la recherche d'une fiche, le tableau de liège, un projet, les plugins et une question posée à l'archiviste."
   }
 }

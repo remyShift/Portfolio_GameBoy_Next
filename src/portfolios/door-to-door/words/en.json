@@ -3,8 +3,7 @@
     "maximo": {
       "hook": "That cooler is full of frozen food. I sold it door to door: it taught me to ring without shaking, and to listen before I sell.",
       "story": [
-        "Frozen food, door to door. Ring a stranger's bell, take the no, start again next door.",
-        "Above all, I learned to ask questions before I talk about the product. I do the same with a project today: first, I ask what it's for."
+        "I sold frozen food door to door. That's where I learned to sell: ring a stranger's bell, take a no, ask the right questions, and understand what people need before I talk about the product."
       ]
     },
     "school-42": {
@@ -33,21 +32,22 @@
       "hook": "They film padel matches, and an AI analyzes them. I built the tool that shows what it sees, and what it misses.",
       "story": [
         "Spash films padel matches and has an AI analyze them. Someone still has to check that it sees straight.",
-        "I built the team's debugging tool: it draws what the AI spotted over the video, like the ball or the players. From the first week, it helped find bugs."
+        "I built the team's debugging tool: it draws what the AI spotted over the video, like the ball or the players. From the first week, it helped find bugs.",
+        "I had put care into its interface, so the sales team used it too, to sell the product. It's still in use today."
       ]
     },
     "kicksfolio": {
       "hook": "I wanted an app to keep track of my sneakers, so I built it. Over a hundred downloads on its first weekend.",
       "story": [
         "I wanted a simple app to keep track of my sneakers, so I built it. Scan the barcode on the box, the pair is added and the app estimates what it's worth. You can follow other collectors, or show your collection with a simple link, even to someone with no account.",
-        "I took it to the App Store on my own, and it passed a hundred downloads on its first weekend."
+        "I took it to the App Store on my own. It passed a hundred downloads on its first weekend, then averaged around 200 active users."
       ]
     },
     "olis-lab": {
       "hook": "An online store to rebuild as a team, without ever closing up shop. If the customers didn't notice a thing, we did it right.",
       "story": [
         "Rebuilding a cosmetics store while people are shopping in it. As a team, we were replacing older React and Express code, bit by bit, with Next.js, TypeScript and a new CMS. From the outside, almost nothing was meant to change.",
-        "I worked on search, the cart, checkout and the admin interface. We also tested what matters to the customer: a valid promo code has to take the right amount off the total."
+        "I led the way on the new CMS, from the first prototype to building it with the team, and worked on search, the cart and checkout. We also set up the automated tests, to change the code of a live store without crossing our fingers."
       ]
     },
     "lyon-craft": {
@@ -66,10 +66,7 @@
     },
     "your-place": {
       "hook": "I'm looking for freelance work from {date}, in Lyon or remote. I've rung the bell, now it's your turn to open.",
-      "story": [
-        "I'm looking for full-time freelance work from {date}, remote or in Lyon, France. Front end or full stack. I mostly work with React, Next.js and TypeScript.",
-        "The chair is free, and I've already rung."
-      ]
+      "story": []
     }
   },
   "links": {
@@ -83,7 +80,9 @@
     "ada": "Enigma: a pixel game, with a bridge over a river and bushes all around.",
     "le-wagon": "The home page of Drum'n Learn: music styles to pick from, and a search box.",
     "kicksfolio": "KicksFolio on a phone: a profile with a pair of sneakers and what it's worth.",
-    "olis-lab": "The home page of Oli's Lab: a large photo, and cosmetics for sale.",
-    "kasten": "The desk of Kasten: index cards, stamps, and a question to ask the archivist."
+    "olis-lab": "The home page of Oli's Lab: a large photo, and cosmetics for sale."
+  },
+  "videos": {
+    "kasten": "The demo of Kasten, without sound: the desk, the search for a card, the corkboard, a project, the plugins and a question for the archivist."
   }
 }
