@@ -60,6 +60,9 @@
     "otherLanguage": "Version française"
   },
   "wheel": {
+    "title": "Rémy Cassagne, developer: spin the wheel",
+    "description": "A wheel of fortune draws one of the portfolios of Rémy Cassagne, a React, Next.js and TypeScript developer. Throw it, or cheat and pick your card.",
+    "sharingImage": "Grab the wheel, and fling it! A black, pink and ivory wheel of fortune on green felt, with a GameBoy and a building on its seats, and an ace to cheat.",
     "link": "Spin the wheel",
     "explanation": "A wheel of fortune draws one of my portfolios.",
     "hint": "Grab the wheel,\nand fling it!",

@@ -1,5 +1,5 @@
 import { getTranslations, setRequestLocale } from 'next-intl/server';
-import { homeMetadata } from '@/app/homeMetadata';
+import { homeMetadata } from '@/app/metadata';
 import GameBoyStage from '@/portfolios/gameboy/GameBoyStage';
 import { mountainCopyIn } from '@/portfolios/gameboy/mountain/copy';
 import type { Locale } from '@/types/locale';
