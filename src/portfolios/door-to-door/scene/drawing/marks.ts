@@ -1,4 +1,4 @@
-/** The three colours of the world, and no other. */
+/** The three colours of the pen, and no other. */
 export const INK = '#111111';
 export const PAPER = '#ffffff';
 export const ACCENT = '#ff8a00';

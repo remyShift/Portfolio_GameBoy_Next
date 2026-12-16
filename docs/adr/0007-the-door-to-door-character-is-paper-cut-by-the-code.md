@@ -15,4 +15,4 @@ A drawing is a list of paths in `scene/drawing/`, in three colours and no other:
 - Nothing is downloaded for the character but code and a font. A sheet is cut the first time it is worn, then kept.
 - A sheet is cut in one piece: a drawing in two parts that do not touch would lose the second one.
 - The back of the paper does not exist. Facing left is the same sheets seen in a mirror, swapped while only their edge shows. A word on an object sits on a sheet of its own, turned back to stay readable.
-- The thin white margin around each sheet is part of the style: it keeps a black sleeve apart from a black sweater.
+- The thin white margin around each sheet is part of the style: it keeps a black sleeve apart from a black sweater. The wall behind is the colour of sand, not white, so that this margin shows.
