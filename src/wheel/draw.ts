@@ -1,8 +1,9 @@
 import { drawPortfolio, type Portfolio, PORTFOLIOS } from '@/lib/portfolioChoice';
 import { createObservable, type Observable, type Observed } from '@/scene/observable';
 import { seatsFor } from './seats';
-import { createStages, type Stage } from './stages';
-import { createTurning, type Launch, type Turning } from './turning';
+import { type Launch, spinFor } from './spin';
+import { createStages, ENTRY_SECONDS, type Stage } from './stages';
+import { createTurning, type Turning } from './turning';
 
 /** Who sits where around the wheel. */
 export const SEATS = seatsFor(PORTFOLIOS);
@@ -19,15 +20,24 @@ export interface Draw {
   opening: Promise<void>;
   /** Since the beginning of the stage. */
   seconds: () => number;
+  /** Until the end of the stage, for one that ends by itself. */
+  secondsLeft: () => number;
   /** How far the wheel has turned clockwise, in turns. */
   turned: () => number;
   /** The page knows that the wheel can come, and draws it. */
   awaitWheel: () => void;
   /** The wheel can be seen. */
   show: () => void;
+  /** Whether a hand holds the wheel. */
+  isHeld: Observed<boolean>;
+  hold: () => void;
   /** Follows the hand that holds the wheel. */
   turnBy: (turns: number) => void;
   launch: (launch: Launch) => void;
+  /** The hand lets go without launching anything: the wheel rests again where it was drawn, or on the nearest seat. */
+  putDown: () => void;
+  /** Back to the still wheel, from a result that the visitor leaves. */
+  startOver: () => void;
   /** Goes into the portfolio that the wheel gave. */
   enter: () => void;
   openChoice: () => void;
@@ -44,19 +54,20 @@ export interface Draw {
 
 /**
  * What happens in front of the wheel, from the empty page to the portfolio. The first spin gives the one that the server
- * has drawn, loaded under the wheel. `chance` gives a number from 0 up to 1 for each of the next ones.
+ * has drawn, loaded under the wheel. `chance` gives a number from 0 up to 1, for each of the next ones and for the spin.
  */
 export function createDraw(loaded: Portfolio, chance: () => number): Draw {
   const portfolio = createObservable(loaded);
   const isWheelExpected = createObservable(false);
   const turning = createTurning(SEATS);
   const isLoaded = () => portfolio.get() === loaded;
-  const stages = createStages({ stageAfterEntering: () => (isLoaded() ? 'over' : 'leaving') });
-  const { stage, seconds, isAt, goTo } = stages;
+  const stages = createStages();
+  const { stage, seconds, secondsLeft, isAt, goTo } = stages;
+  const wheel = { stages, portfolio, turning };
 
   return {
-    ...{ stage, portfolio, isLoaded, isWheelExpected, seconds, turned: turning.turned },
-    ...{ opening: openingOf({ stage, isLoaded }), ...waysIn(stages, { portfolio, turning }) },
+    ...{ stage, portfolio, isLoaded, isWheelExpected, seconds, secondsLeft, turned: turning.turned },
+    ...{ opening: openingOf({ stage, isLoaded }), ...byHand(wheel, chance), ...waysIn(wheel, isLoaded) },
     awaitWheel: () => {
       if (!isAt('arriving')) return;
       isWheelExpected.set(true);
@@ -64,15 +75,6 @@ export function createDraw(loaded: Portfolio, chance: () => number): Draw {
     },
     show: () => {
       if (isAt('waiting')) goTo('still');
-    },
-    turnBy: (turns) => {
-      if (isAt('still', 'stopped')) turning.turnBy(turns);
-    },
-    launch: (launch) => {
-      if (!isAt('still', 'stopped')) return;
-      if (isAt('stopped')) portfolio.set(drawPortfolio(chance(), portfolio.get()));
-      turning.spinTo(portfolio.get(), launch);
-      goTo('spinning');
     },
     advance: (elapsed) => turning.advance(stages.advance(elapsed)),
     skip: () => {
@@ -85,21 +87,59 @@ export function createDraw(loaded: Portfolio, chance: () => number): Draw {
   };
 }
 
-interface Given {
+interface Wheel {
+  stages: ReturnType<typeof createStages>;
   portfolio: Observable<Portfolio>;
   turning: Turning<Portfolio>;
 }
 
+/** What a hand does to the wheel, and the spins that come out of it. */
+function byHand(
+  { stages: { isAt, goTo }, portfolio, turning }: Wheel,
+  chance: () => number,
+): Pick<Draw, 'isHeld' | 'hold' | 'turnBy' | 'launch' | 'putDown' | 'startOver'> {
+  const isHeld = createObservable(false);
+  let isFirstSpin = true;
+  const isAtRest = () => isAt('still', 'stopped');
+
+  return {
+    isHeld,
+    hold: () => {
+      if (isAtRest()) isHeld.set(true);
+    },
+    turnBy: (turns) => {
+      if (isAtRest()) turning.turnBy(turns);
+    },
+    launch: (launch) => {
+      isHeld.set(false);
+      if (!isAtRest()) return;
+      if (!isFirstSpin) portfolio.set(drawPortfolio(chance(), portfolio.get()));
+      isFirstSpin = false;
+      const spin = spinFor(launch, chance());
+      turning.spinTo(portfolio.get(), spin);
+      goTo('spinning', { after: spin.seconds, next: 'stopped' });
+    },
+    putDown: () => {
+      isHeld.set(false);
+      if (isAt('stopped')) turning.rollTo(portfolio.get());
+      if (isAt('still')) turning.settle();
+    },
+    startOver: () => {
+      if (isAt('stopped')) goTo('still');
+    },
+  };
+}
+
 /** Into the portfolio that came out, or into one chosen by hand. */
 function waysIn(
-  { stage, isAt, goTo }: ReturnType<typeof createStages>,
-  { portfolio, turning }: Given,
+  { stages: { stage, isAt, goTo }, portfolio, turning }: Wheel,
+  isLoaded: () => boolean,
 ): Pick<Draw, 'enter' | 'openChoice' | 'closeChoice' | 'choose'> {
   let stageBeforeChoice: Stage = 'still';
   const goIn = () => {
     // Why: the camera goes to the top, and a hand may have turned the wheel since it stopped.
     turning.rollTo(portfolio.get());
-    goTo('entering');
+    goTo('entering', { after: ENTRY_SECONDS, next: isLoaded() ? 'over' : 'leaving' });
   };
 
   return {

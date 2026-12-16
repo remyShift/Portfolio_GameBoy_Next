@@ -40,7 +40,11 @@
       "slammed": "{name}: the door is slammed. {refusal} It is slammed again. {refusal} {hook}"
     },
     "refusal": "No.",
-    "invitation": { "write": "Write to me", "copy": "Copy", "copied": "Copied" },
+    "invitation": {
+      "write": "Write to me",
+      "copy": "Copy",
+      "copied": "Copied"
+    },
     "floors": {
       "maximo": "Maximo",
       "school-42": "School 42",
@@ -58,13 +62,16 @@
   "wheel": {
     "link": "Spin the wheel",
     "explanation": "A wheel of fortune draws one of my portfolios.",
+    "hint": "Grab the wheel, and fling it!",
     "spin": "Spin the wheel",
     "spinAgain": "Spin again",
+    "startOver": "Start over",
     "drawn": "Portfolio drawn:",
     "enter": "Enter",
     "cheat": "Cheat",
     "choose": "Pick your portfolio",
     "backToTheDraw": "Back to the draw",
+    "otherLanguage": "Français",
     "names": {
       "gameboy": "The GameBoy",
       "door-to-door": "The building"

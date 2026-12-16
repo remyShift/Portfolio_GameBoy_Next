@@ -95,6 +95,186 @@
   font-size: 1.125rem;
 }
 
+.forKeyboard:not(:focus-visible) {
+  position: absolute;
+  width: 1px;
+  min-height: 0;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.invitation {
+  font-size: 1.125rem;
+  font-weight: 600;
+}
+
+/* The button of the keyboard takes its place. */
+.controls:has(.forKeyboard:focus-visible) .invitation {
+  display: none;
+}
+
+.language {
+  position: absolute;
+  top: env(safe-area-inset-top);
+  right: env(safe-area-inset-right);
+  min-height: 2.75rem;
+  padding: 0.625rem 1rem;
+  font:
+    500 1rem/1.5 system-ui,
+    sans-serif;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.25em;
+}
+
+.language:focus-visible {
+  outline: 3px solid #17130f;
+  outline-offset: -3px;
+}
+
+/* The hand that shows how to throw the wheel. */
+.hint {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  /* After the camera is back from a result. */
+  animation: appear 0.3s ease-out 0.9s both;
+}
+
+.hint > *,
+.invitation {
+  transition: opacity 0.15s ease-out;
+}
+
+.hint[data-held='true'] > *,
+.invitation[data-held='true'] {
+  opacity: 0;
+}
+
+.throw {
+  position: absolute;
+  width: calc(2 * var(--reach));
+  height: calc(2 * var(--reach));
+  translate: -50% -50%;
+}
+
+.way {
+  position: absolute;
+  inset: 0;
+  overflow: visible;
+  fill: none;
+  stroke: #17130f;
+  stroke-width: 9;
+  stroke-linecap: round;
+  stroke-dasharray: 1;
+  /* The drawing fades in one piece: its two lines would show through each other. */
+  animation: come-and-go 2.4s linear infinite;
+}
+
+.way path {
+  animation: follow-the-finger 2.4s ease-in infinite;
+}
+
+.way path + path {
+  stroke: #fff;
+  stroke-width: 5.5;
+}
+
+/* Turns around the center of the wheel, with the fingertip at its top. */
+.arm {
+  position: absolute;
+  inset: 0;
+  animation: throw 2.4s ease-in infinite;
+}
+
+.hand {
+  position: absolute;
+  /* The fingertip is there in the drawing. */
+  top: -0.25rem;
+  left: calc(50% - 1.45rem);
+  width: 4rem;
+  overflow: visible;
+  fill: #fff;
+  stroke: #17130f;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transform-origin: 1.45rem 0.25rem;
+  animation: stay-upright 2.4s ease-in infinite;
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes come-and-go {
+  0%,
+  25%,
+  75%,
+  100% {
+    opacity: 0;
+  }
+
+  26%,
+  60% {
+    opacity: 1;
+  }
+}
+
+@keyframes follow-the-finger {
+  0%,
+  25% {
+    stroke-dashoffset: 1;
+  }
+
+  60%,
+  100% {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes throw {
+  0%,
+  25% {
+    transform: rotate(40deg);
+  }
+
+  60%,
+  100% {
+    transform: rotate(122deg);
+  }
+}
+
+/* A hand leans with its arm, but does not turn with the wheel. */
+@keyframes stay-upright {
+  0% {
+    opacity: 0;
+    transform: rotate(-65deg) scale(1.25);
+  }
+
+  15%,
+  25% {
+    opacity: 1;
+    transform: rotate(-65deg);
+  }
+
+  60% {
+    opacity: 1;
+    transform: rotate(-135deg);
+  }
+
+  75%,
+  100% {
+    opacity: 0;
+    transform: rotate(-135deg) scale(1.25);
+  }
+}
+
 .row {
   display: flex;
   flex-wrap: wrap;

@@ -58,6 +58,26 @@ describe('a visit to the home page', () => {
   });
 });
 
+describe('a visitor in front of the wheel', () => {
+  const BROWSER = { 'user-agent': 'Mozilla/5.0 (iPhone) Safari/604.1', 'sec-fetch-dest': 'document' };
+
+  it.each([
+    { from: 'fr', to: 'en', home: '/', page: '/en/door-to-door/wheel' },
+    { from: 'en', to: 'fr', home: '/fr', page: '/fr/door-to-door/wheel' },
+  ])('changes from $from to $to, and stays there', ({ from, to, home, page }) => {
+    const cookie = `NEXT_LOCALE=${from}; portfolio=gameboy`;
+    const open = (address: string, cookies: string) =>
+      proxy(new NextRequest(SITE + address, { headers: { ...BROWSER, 'accept-language': from, cookie: cookies } }));
+
+    const answer = open(`/${to}?leaving=gameboy`, cookie);
+    const language = answer.cookies.get('NEXT_LOCALE')?.value;
+    const wheel = open(`${home}?leaving=gameboy`, `NEXT_LOCALE=${language}; portfolio=gameboy`);
+
+    expect(language).toBe(to);
+    expect(getRewrittenUrl(wheel)).toBe(`${SITE}${page}?leaving=gameboy`);
+  });
+});
+
 describe('a visit to another address', () => {
   it('goes from an inner route to the home page, with the rest of the link', () => {
     expect(getRedirectUrl(visit('/fr/door-to-door?from=phone'))).toBe(`${SITE}/fr?from=phone&portfolio=door-to-door`);

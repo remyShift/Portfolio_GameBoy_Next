@@ -16,7 +16,7 @@ export function pegCountFor(seatCount: number): number {
 }
 
 /** 1 is clockwise. */
-export type Direction = 1 | -1;
+type Direction = 1 | -1;
 
 interface TurnedSeats<Name> {
   /** From the top and clockwise, before the wheel has turned. */
@@ -31,14 +31,16 @@ export function seatAt<Name>(place: number, { seats, turned }: TurnedSeats<Name>
   return seats.at(seat % seats.length);
 }
 
-// Less than this, and the wheel hardly spins.
-const FEWEST_TURNS = 1.5;
+/** How far the wheel has turned when it stops with this name at the top, after at least this many turns, clockwise. */
+export function stopAfterSpin<Name>(name: Name, { turns, ...wheel }: TurnedSeats<Name> & { turns: number }): number {
+  const direction = turns < 0 ? -1 : 1;
+  const started = wheel.turned + turns;
+  return started + direction * shortestWayTo(name, { ...wheel, turned: started, direction });
+}
 
-/** How far the wheel has turned when it stops with this name at the top, after a spin that looks like one. */
-export function stopAfterSpin<Name>(name: Name, wheel: TurnedSeats<Name> & { direction: Direction }): number {
-  const { turned, direction } = wheel;
-  const started = turned + FEWEST_TURNS * direction;
-  return started + direction * shortestWayTo(name, { ...wheel, turned: started });
+/** How far the wheel has turned once the nearest seat is at the top, whoever sits there. */
+export function nearestSeat<Name>({ seats, turned }: TurnedSeats<Name>): number {
+  return Math.round(turned * seats.length) / seats.length;
 }
 
 /** How far the wheel has turned once this name is at the top, by the shortest way. */

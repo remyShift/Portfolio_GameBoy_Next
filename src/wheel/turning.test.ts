@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
 import { seatAt } from './seats';
-import { SPIN_SECONDS } from './spin';
 import { createTurning, ROLL_SECONDS } from './turning';
 
 const SEATS = ['one', 'two', 'three', 'four', 'five'];
@@ -24,18 +23,28 @@ describe('the turning of the wheel', () => {
   });
 
   it.each([
-    { way: 'clockwise', direction: 1 },
-    { way: 'anticlockwise', direction: -1 },
-  ] as const)('spins $way until the one that was drawn is at the top', ({ direction }) => {
+    { way: 'clockwise', turns: 2 },
+    { way: 'anticlockwise', turns: -2 },
+  ])('spins $way until the one that was drawn is at the top', ({ turns }) => {
     const turning = createTurning(SEATS);
     turning.turnBy(0.07);
 
-    turning.spinTo('four', { direction, isThrown: true });
-    turning.advance(SPIN_SECONDS / 2);
-    expect(Math.sign(turning.turned())).toBe(direction);
+    turning.spinTo('four', { turns, seconds: 2.5, isThrown: true });
+    turning.advance(1);
+    expect(Math.sign(turning.turned())).toBe(Math.sign(turns));
 
-    turning.advance(SPIN_SECONDS / 2);
+    turning.advance(1.5);
     expect(seatAt(0, { seats: SEATS, turned: turning.turned() })).toBe('four');
+  });
+
+  it('settles on the nearest seat when a hand leaves it between two', () => {
+    const turning = createTurning(SEATS);
+    turning.turnBy(0.27);
+
+    turning.settle();
+    turning.advance(ROLL_SECONDS);
+
+    expect(turning.turned()).toBeCloseTo(0.2);
   });
 
   it('rolls to a seat by the shortest way, and stays there', () => {

@@ -81,7 +81,7 @@ export function shotsFor({ portfolio, entrance }: Destination, view: View): Shot
 }
 
 /** As close as can be to the whole wheel. */
-function wheelShot(view: View): Shot {
+export function wheelShot(view: View): Shot {
   const { proportions, covered } = view;
   const [high, wide] = [1 - covered.bottom, (1 - covered.right) * proportions];
   const halfView = Math.max(HALF_WHEEL.height / high, HALF_WHEEL.width / wide);

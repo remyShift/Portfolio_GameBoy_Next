@@ -2,10 +2,11 @@ import { describe, expect, it } from 'vitest';
 import type { Portfolio } from '@/lib/portfolioChoice';
 import { createDraw, type Draw, SEATS } from './draw';
 import { seatAt } from './seats';
-import { SPIN_SECONDS } from './spin';
+import { LONGEST_SPIN, PRESS, SHORTEST_SPIN } from './spin';
 import { ENTRY_SECONDS, type Stage } from './stages';
 
-const PRESS = { direction: 1, isThrown: false } as const;
+const THROW = { speed: 2.5, isThrown: true };
+const THROW_BACK = { ...THROW, speed: -2.5 };
 
 describe('the arrival of the wheel', () => {
   it('does not wait for the wheel until the page knows that it can come', () => {
@@ -58,7 +59,7 @@ describe('the spin', () => {
     const draw = drawAt('still', { loaded: 'door-to-door' });
 
     draw.launch(PRESS);
-    letPass(SPIN_SECONDS + 0.1, draw);
+    letPass(LONGEST_SPIN + 0.1, draw);
 
     expect(draw.stage.get()).toBe('stopped');
     expect(draw.portfolio.get()).toBe('door-to-door');
@@ -71,21 +72,33 @@ describe('the spin', () => {
     draw.turnBy(-0.1);
     expect(draw.turned()).toBeCloseTo(-0.1);
 
-    draw.launch({ direction: -1, isThrown: true });
+    draw.launch(THROW_BACK);
     letPass(0.5, draw);
     expect(draw.turned()).toBeLessThan(-0.5);
   });
 
-  it('gives the same portfolio whichever way it is launched', () => {
-    const results = ([1, -1] as const).map((direction) => {
+  it('gives the same portfolio whichever way it is launched, and however hard', () => {
+    const results = [THROW, THROW_BACK].map((launch) => {
       const draw = drawAt('still');
-      draw.turnBy(0.2 * direction);
-      draw.launch({ direction, isThrown: true });
-      letPass(SPIN_SECONDS + 0.1, draw);
+      draw.turnBy(0.1 * Math.sign(launch.speed));
+      draw.launch(launch);
+      letPass(LONGEST_SPIN + 0.1, draw);
       return portfolioAtTheTop(draw);
     });
 
     expect(results).toEqual(['gameboy', 'gameboy']);
+  });
+
+  it('is over in time, even after the wildest throw', () => {
+    const draw = drawAt('still', { chance: () => 0.999 });
+
+    draw.launch({ speed: 50, isThrown: true });
+    letPass(SHORTEST_SPIN - 0.1, draw);
+    expect(draw.stage.get()).toBe('spinning');
+    expect(draw.secondsLeft()).toBeLessThan(LONGEST_SPIN - SHORTEST_SPIN + 0.2);
+
+    letPass(LONGEST_SPIN - SHORTEST_SPIN + 0.1, draw);
+    expect(draw.stage.get()).toBe('stopped');
   });
 
   it('cannot be launched again, nor held, before it has stopped', () => {
@@ -93,7 +106,7 @@ describe('the spin', () => {
     const turned = draw.turned();
 
     draw.turnBy(0.3);
-    draw.launch({ direction: -1, isThrown: true });
+    draw.launch(THROW_BACK);
 
     expect(draw.turned()).toBe(turned);
     expect(draw.portfolio.get()).toBe('gameboy');
@@ -106,6 +119,90 @@ describe('the spin', () => {
 
     expect(draw.stage.get()).toBe('spinning');
     expect(draw.seconds()).toBeLessThan(0.2);
+  });
+});
+
+describe('a hand that does not throw the wheel', () => {
+  it('holds it until it lets go', () => {
+    const draw = drawAt('still');
+
+    draw.hold();
+    expect(draw.isHeld.get()).toBe(true);
+
+    draw.putDown();
+    expect(draw.isHeld.get()).toBe(false);
+  });
+
+  it('no longer holds it once it is launched', () => {
+    const draw = drawAt('still');
+    draw.hold();
+
+    draw.launch(THROW);
+
+    expect(draw.isHeld.get()).toBe(false);
+  });
+
+  it.each(['waiting', 'spinning', 'choosing'] as const)('cannot hold it while the wheel is %s', (stage) => {
+    const draw = drawAt(stage);
+
+    draw.hold();
+
+    expect(draw.isHeld.get()).toBe(false);
+  });
+
+  it('draws nothing, and lets it rest on the nearest seat', () => {
+    const draw = drawAt('still');
+    draw.hold();
+    draw.turnBy(0.9 / SEATS.length);
+
+    draw.putDown();
+    letPass(1, draw);
+
+    expect(draw.stage.get()).toBe('still');
+    expect(draw.turned()).toBeCloseTo(1 / SEATS.length);
+  });
+
+  it('gets the result back at the top when there is one', () => {
+    const draw = drawAt('stopped');
+    draw.hold();
+    draw.turnBy(1 / SEATS.length);
+    expect(portfolioAtTheTop(draw)).toBe('door-to-door');
+
+    draw.putDown();
+    letPass(1, draw);
+
+    expect(draw.stage.get()).toBe('stopped');
+    expect(portfolioAtTheTop(draw)).toBe('gameboy');
+  });
+});
+
+describe('the way back to the beginning', () => {
+  it('leaves the wheel still, for the visitor to launch it again', () => {
+    const draw = drawAt('stopped');
+    const turned = draw.turned();
+
+    draw.startOver();
+    letPass(5, draw);
+
+    expect(draw.stage.get()).toBe('still');
+    expect(draw.turned()).toBe(turned);
+  });
+
+  it('does not bring back the portfolio that came out before it', () => {
+    const draw = drawAt('stopped', { chance: () => 0 });
+
+    draw.startOver();
+    draw.launch(PRESS);
+
+    expect(draw.portfolio.get()).toBe('door-to-door');
+  });
+
+  it.each(['still', 'spinning', 'choosing', 'entering'] as const)('is closed while the wheel is %s', (stage) => {
+    const draw = drawAt(stage);
+
+    draw.startOver();
+
+    expect(draw.stage.get()).toBe(stage);
   });
 });
 
@@ -123,7 +220,7 @@ describe('the result', () => {
 
     const results = Array.from({ length: 6 }, () => {
       draw.launch(PRESS);
-      letPass(SPIN_SECONDS + 0.1, draw);
+      letPass(LONGEST_SPIN + 0.1, draw);
       expect(portfolioAtTheTop(draw)).toBe(draw.portfolio.get());
       return draw.portfolio.get();
     });
@@ -146,7 +243,7 @@ describe('the way in', () => {
   it('leaves the page when the portfolio is another one', () => {
     const draw = drawAt('stopped');
     draw.launch(PRESS);
-    letPass(SPIN_SECONDS + 0.1, draw);
+    letPass(LONGEST_SPIN + 0.1, draw);
 
     draw.enter();
     letPass(ENTRY_SECONDS + 0.1, draw);
@@ -332,7 +429,7 @@ function launch(draw: Draw) {
 }
 
 function waitForTheStop(draw: Draw) {
-  letPass(SPIN_SECONDS + 0.1, draw);
+  letPass(LONGEST_SPIN + 0.1, draw);
 }
 
 function openChoice(draw: Draw) {

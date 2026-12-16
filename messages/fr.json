@@ -40,7 +40,11 @@
       "slammed": "{name} : la porte claque. {refusal} Elle claque encore. {refusal} {hook}"
     },
     "refusal": "Non.",
-    "invitation": { "write": "M'écrire", "copy": "Copier", "copied": "Copiée" },
+    "invitation": {
+      "write": "M'écrire",
+      "copy": "Copier",
+      "copied": "Copiée"
+    },
     "floors": {
       "maximo": "Maximo",
       "school-42": "École 42",
@@ -58,13 +62,16 @@
   "wheel": {
     "link": "Relancer la roue",
     "explanation": "Une roue de la fortune tire au sort un de mes portfolios.",
+    "hint": "Attrape la roue, et lance !",
     "spin": "Fais tourner la roue",
     "spinAgain": "Relancer",
+    "startOver": "Recommencer",
     "drawn": "Portfolio tiré au sort :",
     "enter": "Entrer",
     "cheat": "Tricher",
     "choose": "Choisis ton portfolio",
     "backToTheDraw": "Revenir au tirage",
+    "otherLanguage": "English",
     "names": {
       "gameboy": "La GameBoy",
       "door-to-door": "L'immeuble"

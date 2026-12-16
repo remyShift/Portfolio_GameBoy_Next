@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { nearestStopOn, pegCountFor, seatAt, seatsFor, stopAfterSpin } from './seats';
+import { nearestSeat, nearestStopOn, pegCountFor, seatAt, seatsFor, stopAfterSpin } from './seats';
 
 describe('the seats of the wheel', () => {
   it('repeats two portfolios around six seats, in turn', () => {
@@ -47,29 +47,39 @@ describe('the seat at a place of the wheel', () => {
 });
 
 describe.each([
-  { way: 'clockwise', direction: 1 },
-  { way: 'anticlockwise', direction: -1 },
-] as const)('where the wheel stops when it is launched $way', ({ direction }) => {
+  { way: 'clockwise', turns: 1.7 },
+  { way: 'anticlockwise', turns: -1.7 },
+])('where the wheel stops when it is launched $way', ({ turns }) => {
   it.each([
     { seats: SIX_SEATS, name: 'one', turned: 0 },
     { seats: SIX_SEATS, name: 'two', turned: 0 },
     { seats: SIX_SEATS, name: 'one', turned: 1.87 },
     { seats: FIVE_SEATS, name: 'four', turned: -3.3 },
   ])('has $name at the top, from $turned', ({ seats, name, turned }) => {
-    const stop = stopAfterSpin(name, { seats, turned, direction });
+    const stop = stopAfterSpin(name, { seats, turned, turns });
 
     expect(seatAt(0, { seats, turned: stop })).toBe(name);
     expect(distanceToTheMiddleOfASeat(stop, seats.length)).toBeCloseTo(0);
   });
 
-  it('is between one and a half and two and a half turns away, for every spin to look like one', () => {
+  it('is the first one past the end of the spin, less than a turn further', () => {
     for (const name of FIVE_SEATS) {
       const turned = 0.13;
-      const way = (stopAfterSpin(name, { seats: FIVE_SEATS, turned, direction }) - turned) * direction;
+      const way = (stopAfterSpin(name, { seats: FIVE_SEATS, turned, turns }) - turned) * Math.sign(turns);
 
-      expect(way).toBeGreaterThanOrEqual(1.5);
-      expect(way).toBeLessThan(2.5);
+      expect(way).toBeGreaterThanOrEqual(Math.abs(turns));
+      expect(way).toBeLessThan(Math.abs(turns) + 1);
     }
+  });
+});
+
+describe('the nearest seat', () => {
+  it.each([
+    { turned: 0.07, stop: 0 },
+    { turned: 0.13, stop: 0.2 },
+    { turned: -1.13, stop: -1.2 },
+  ])('is at the top at $stop when a hand has left the wheel at $turned', ({ turned, stop }) => {
+    expect(nearestSeat({ seats: FIVE_SEATS, turned })).toBeCloseTo(stop);
   });
 });
 
