@@ -1,13 +1,6 @@
-import { BARE_EAR, FACE, SKULL } from './heads';
+import { BARE_EAR, FACE, NECK, SKULL } from './heads';
+import { handAt } from './limbs';
 import { ACCENT, INK, type Mark, PAPER } from './marks';
-import { ovalPath } from './paths';
-
-const NECK: Mark = { path: 'M152 138 L152 172', thickness: 24, fill: PAPER };
-const hand = (x: number, y: number): Mark => ({
-  path: ovalPath({ x, y, width: 27, height: 27 }),
-  fill: PAPER,
-  line: 4.5,
-});
 
 /** Reads the label of a bottle, with a full bag on her arm. */
 export const SHOPPER: Mark[] = [
@@ -33,13 +26,13 @@ export const SHOPPER: Mark[] = [
   { path: 'M216 150 L246 150 L246 206 L216 206 Z', fill: ACCENT, line: 5 },
   { path: 'M223 150 L223 134 L239 134 L239 150', fill: PAPER, line: 5 },
   { path: 'M222 170 L240 170 M222 182 L240 182', line: 4 },
-  hand(220, 204),
+  handAt(220, 204),
   { path: 'M62 318 Q64 282 90 282 Q116 282 116 318', line: 5.5 },
   { path: 'M40 318 L138 318 L132 404 L46 404 Z', fill: PAPER, line: 6 },
   { path: 'M89 346 L89.100 346', line: 26, ink: ACCENT },
   { path: 'M89 358 L89 384 M89 374 Q104 374 106 362 M89 380 Q74 380 72 368', line: 5 },
   { path: 'M120 192 Q84 230 90 284', thickness: 24, fill: INK, ink: PAPER },
-  hand(90, 290),
+  handAt(90, 290),
 ];
 
 /** In overalls and a hard hat, with both arms up to hold what is hung on the wall. */
@@ -49,7 +42,7 @@ export const WORKER: Mark[] = [
   { path: 'M106 494 L108 466 L144 466 Q162 480 160 494 Z', fill: INK, line: 4 },
   { path: 'M150 462 L152 436 L188 436 Q206 448 204 462 Z', fill: INK, line: 4 },
   { path: 'M180 188 Q222 168 240 110', thickness: 22, fill: INK, ink: PAPER },
-  hand(242, 100),
+  handAt(242, 100),
   NECK,
   { path: 'M112 170 Q148 152 186 170 Q199 250 191 334 Q150 346 109 334 Q98 246 112 170 Z', fill: INK, line: 6 },
   { path: 'M120 236 L182 236 L192 334 Q150 346 109 334 Z', fill: PAPER, line: 5 },
@@ -61,5 +54,5 @@ export const WORKER: Mark[] = [
   { path: 'M100 78 Q98 22 152 20 Q200 22 202 74 L220 78 Q222 88 208 88 L96 86 Q92 80 100 78 Z', fill: ACCENT, line: 6 },
   { path: 'M140 22 Q134 48 136 76 M164 22 Q172 48 170 76', line: 4.5 },
   { path: 'M120 192 Q158 250 208 202', thickness: 22, fill: INK, ink: PAPER },
-  hand(218, 194),
+  handAt(218, 194),
 ];

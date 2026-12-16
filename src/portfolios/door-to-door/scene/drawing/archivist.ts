@@ -1,4 +1,5 @@
-import { FACE, SKULL } from './heads';
+import { FACE, NECK, SKULL } from './heads';
+import { handAt } from './limbs';
 import { ACCENT, INK, type Mark, PAPER } from './marks';
 import { ovalPath } from './paths';
 
@@ -10,7 +11,7 @@ const CARD: Mark[] = [
 
 /** Behind his desk, with a moustache, an eyeshade, and the card that was asked for. */
 export const ARCHIVIST: Mark[] = [
-  { path: 'M152 138 L152 172', thickness: 24, fill: PAPER },
+  NECK,
   { path: 'M112 170 Q148 152 186 170 Q198 250 194 344 L106 344 Q98 246 112 170 Z', fill: PAPER, line: 6 },
   {
     path: 'M122 164 L136 344 L106 344 Q98 246 112 170 Z M182 166 L176 344 L194 344 Q199 250 186 170 Z',
@@ -30,5 +31,5 @@ export const ARCHIVIST: Mark[] = [
   ...CARD,
   { path: 'M120 194 Q90 290 196 236', thickness: 24, fill: PAPER },
   { path: 'M104 232 L130 240', line: 9 },
-  { path: ovalPath({ x: 204, y: 232, width: 28, height: 27 }), fill: PAPER, line: 4.5 },
+  handAt(204, 232),
 ];

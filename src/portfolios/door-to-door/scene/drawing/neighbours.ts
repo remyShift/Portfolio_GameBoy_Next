@@ -1,4 +1,5 @@
-import { BARE_EAR, FACE, SKULL } from './heads';
+import { BARE_EAR, FACE, NECK, SKULL } from './heads';
+import { handAt } from './limbs';
 import { ACCENT, INK, type Mark, PAPER } from './marks';
 import { ovalPath } from './paths';
 
@@ -38,7 +39,7 @@ export const CLIENT_IN_BATHROBE: Mark[] = [
   ...fluffySlipper(172),
   // The arm that holds the mug, behind the robe.
   { path: 'M176 198 Q208 262 214 232', thickness: 27, fill: PAPER },
-  { path: 'M152 138 L152 172', thickness: 24, fill: PAPER },
+  NECK,
   { path: 'M110 172 Q148 150 188 172 Q198 260 216 428 Q150 446 82 428 Q100 260 110 172 Z', fill: PAPER, line: 6 },
   { path: 'M85 408 Q150 426 213 408', line: 3.5 },
   { path: 'M158 300 Q168 360 164 432', line: 4 },
@@ -59,8 +60,8 @@ export const CLIENT_IN_BATHROBE: Mark[] = [
   { path: 'M206 186 L238 186 L235 226 Q222 232 209 226 Z', fill: ACCENT, line: 5 },
   { path: 'M236 194 Q252 196 249 207 Q246 217 234 215', line: 5 },
   { path: 'M216 178 Q210 170 216 163 M230 178 Q224 168 231 160 Q237 152 231 144', line: 3.5 },
-  { path: ovalPath({ x: 209, y: 212, width: 22, height: 24 }), fill: PAPER, line: 4.5 },
+  handAt(209, 212),
   // The other one, on her hip.
   { path: 'M118 194 Q60 244 106 290', thickness: 27, fill: PAPER },
-  { path: ovalPath({ x: 112, y: 292, width: 24, height: 22 }), fill: PAPER, line: 4.5 },
+  handAt(112, 292),
 ];

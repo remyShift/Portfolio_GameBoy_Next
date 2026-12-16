@@ -1,4 +1,5 @@
 import { SKULL } from './heads';
+import { handAt } from './limbs';
 import { ACCENT, INK, type Mark, PAPER } from './marks';
 import { ovalPath, placeMarks } from './paths';
 
@@ -49,7 +50,7 @@ export const KIDNAPPED_GRANDPA: Mark[] = [
   { path: 'M168 148 L214 74 Q222 58 208 52 Q196 48 190 60', line: 14 },
   { path: 'M168 148 L214 74 Q222 58 208 52 Q196 48 190 60', line: 5, ink: ACCENT },
   { path: 'M148 232 Q176 196 168 156', thickness: 21, fill: PAPER },
-  { path: ovalPath({ x: 170, y: 146, width: 27, height: 27 }), fill: PAPER, line: 4.5 },
+  handAt(170, 146),
   ...placeMarks(GOBLIN, { x: 92, y: 494, turn: 0 }),
   ...placeMarks(GOBLIN, { x: 222, y: 494, turn: 0 }),
 ];

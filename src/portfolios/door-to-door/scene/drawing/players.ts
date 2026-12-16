@@ -1,4 +1,4 @@
-import { BARE_EAR, FACE, SKULL } from './heads';
+import { BARE_EAR, FACE, NECK, SKULL } from './heads';
 import { ACCENT, INK, type Mark, PAPER } from './marks';
 import { ovalPath, placeMarks } from './paths';
 
@@ -24,7 +24,7 @@ const PLAYING_BODY: Mark[] = [
   shoe(72, 466),
   shoe(206, 472),
   { path: 'M108 300 L190 300 L214 360 L170 376 L148 340 L118 382 L78 360 Z', fill: INK, line: 6 },
-  { path: 'M152 138 L152 172', thickness: 24, fill: PAPER },
+  NECK,
   { path: 'M112 170 Q148 152 186 170 Q199 246 192 318 Q150 328 106 318 Q98 240 112 170 Z', fill: ACCENT, line: 6 },
   { path: 'M112 228 L194 228 M108 250 L195 250', line: 6 },
 ];

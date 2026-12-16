@@ -1,5 +1,5 @@
 import { type Mark, PAPER, type Tint, ACCENT } from './marks';
-import { type Place, placeMarks } from './paths';
+import { ovalPath, type Place, placeMarks } from './paths';
 
 /** The drawings of both arms in one kind of sleeve. The near one hangs, or holds something against the body. */
 export interface Sleeves {
@@ -17,6 +17,13 @@ const fist = (x: number, y: number): Mark[] => [
   },
   { path: `M${x - 4} ${y + 1} L${x - 4} ${y + 11} M${x + 5} ${y + 1} L${x + 5} ${y + 11}`, line: 3 },
 ];
+
+/** A hand seen from afar, or closed on something. */
+export const handAt = (x: number, y: number): Mark => ({
+  path: ovalPath({ x, y, width: 27, height: 28 }),
+  fill: PAPER,
+  line: 4.5,
+});
 
 const POINTING_HAND: Mark[] = [
   { path: 'M262 146 L287 133', thickness: 9, fill: PAPER },

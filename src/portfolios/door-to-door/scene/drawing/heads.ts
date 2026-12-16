@@ -1,6 +1,9 @@
 import { INK, type Mark, PAPER, ACCENT } from './marks';
 import { ovalPath } from './paths';
 
+/** Between the body and the head of anybody. */
+export const NECK: Mark = { path: 'M152 138 L152 172', thickness: 24, fill: PAPER };
+
 export const SKULL: Mark = {
   path: 'M108 92 Q106 46 152 44 Q194 46 196 84 L213 111 Q212 120 197 119 Q197 150 170 154 Q122 156 108 92 Z',
   fill: PAPER,
