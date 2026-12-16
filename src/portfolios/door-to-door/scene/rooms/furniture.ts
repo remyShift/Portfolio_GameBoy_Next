@@ -20,11 +20,12 @@ export function createFurniture({ meshOf }: Pick<InkedMeshes, 'meshOf'>): Furnit
 
   return {
     make: (floor) =>
-      (DECORS[floor] ?? []).map(({ x = 0, y = 0, z = 0, turn = 0, ...piece }) => {
+      (DECORS[floor] ?? []).map(({ x = 0, y = 0, z = 0, turn = 0, scale = 1, ...piece }) => {
         const mesh = 'sketch' in piece ? meshOf(piece.sketch) : cut(piece.marks);
         mesh.position.set(x, y, z);
         mesh.rotation.z = turn;
-        if ('marks' in piece && piece.facesLeft) mesh.scale.x = -1;
+        mesh.scale.setScalar(scale);
+        if ('marks' in piece && piece.facesLeft) mesh.scale.x = -scale;
         return mesh;
       }),
     dispose: sheets.dispose,

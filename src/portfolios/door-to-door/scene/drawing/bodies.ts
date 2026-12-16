@@ -1,6 +1,6 @@
+import { NECK } from './heads';
 import { INK, type Mark, PAPER, ACCENT } from './marks';
 
-const NECK: Mark = { path: 'M152 138 L152 172', thickness: 24, fill: PAPER };
 const TORSO = 'M112 170 Q148 152 186 170 Q199 250 191 334 Q150 346 109 334 Q98 246 112 170 Z';
 const SHORT_TORSO = 'M112 170 Q148 152 186 170 Q199 246 192 318 Q150 328 108 318 Q98 240 112 170 Z';
 

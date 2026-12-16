@@ -1,3 +1,5 @@
+import type { Mark } from './marks';
+
 export interface Place {
   x: number;
   y: number;
@@ -12,6 +14,11 @@ export function placeAt({ x, y, turn }: Place, path: string): string {
     const [right, below] = [Number(across), Number(down)];
     return `${(x + right * cos - below * sin).toFixed(1)} ${(y + right * sin + below * cos).toFixed(1)}`;
   });
+}
+
+/** The same drawing somewhere else on the sheet. */
+export function placeMarks(marks: readonly Mark[], place: Place): Mark[] {
+  return marks.map((mark) => ({ ...mark, path: placeAt(place, mark.path) }));
 }
 
 // How far the handles of a curve go to draw a quarter of a circle.

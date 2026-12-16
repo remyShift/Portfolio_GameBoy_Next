@@ -7,7 +7,7 @@ import { block, polyline, roundedOutline } from './shapes';
 const BOX = { width: 112, height: 74, lid: 20, near: -210, far: -325 };
 const COLUMNS = [-222, -108, 6, 120];
 const ROWS = [0, 1, 2, 3, 4, 5, 6, 7];
-const COLOURS: Tint[] = [ACCENT, PAPER, INK, PAPER, ACCENT, INK, PAPER];
+const COLOURS: Tint[] = [PAPER, PAPER, INK, PAPER, PAPER, PAPER, INK, PAPER, PAPER];
 
 const SHOE_SIZE = 62;
 const sneakerAt = (left: number, bottom: number): Solid => ({
@@ -33,7 +33,7 @@ function shoeboxAt(left: number, row: number): Solid[] {
   return [
     block({ left: left + 3, right: right - 3, bottom, top: top - BOX.lid }, [BOX.near, BOX.far], { paint }),
     block({ left, right, bottom: top - BOX.lid, top }, [BOX.near + 8, BOX.far], {
-      paint: paint === PAPER ? ACCENT : PAPER,
+      paint: PAPER,
     }),
     ...(paint === INK ? [] : [sneakerAt(left + 24, bottom + 9)]),
   ];

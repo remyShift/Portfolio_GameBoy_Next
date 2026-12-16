@@ -24,6 +24,22 @@ export function polyline(points: readonly (readonly [x: number, y: number])[], z
   });
 }
 
+const BRICK = { width: 66, height: 34 };
+
+/** The joints of a wall of bricks, on its front. */
+export function bricksOn({ left, right, bottom, top }: Rectangle, z: number): Stroke[] {
+  const rows = Math.ceil((top - bottom) / BRICK.height);
+  return Array.from({ length: rows }, (_, row) => bottom + row * BRICK.height).flatMap((y, row): Stroke[] => {
+    const start = left + (row % 2 === 0 ? BRICK.width / 2 : BRICK.width);
+    const count = Math.max(Math.ceil((right - start) / BRICK.width), 0);
+    const joints = Array.from({ length: count }, (_, joint) => start + joint * BRICK.width);
+    return [
+      { from: [left, y, z], to: [right, y, z], line: 3 },
+      ...joints.map((x): Stroke => ({ from: [x, y, z], to: [x, Math.min(y + BRICK.height, top), z], line: 3 })),
+    ];
+  });
+}
+
 /** A rectangle with its corners cut round. */
 export function roundedOutline({ left, right, bottom, top }: Rectangle, radius: number): Point[] {
   const corners = [

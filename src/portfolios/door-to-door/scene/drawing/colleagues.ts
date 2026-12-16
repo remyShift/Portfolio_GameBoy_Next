@@ -1,26 +1,20 @@
-import { BARE_EAR, FACE, SKULL } from './heads';
-import { ACCENT, INK, type Mark, PAPER } from './marks';
+import { BARE_EAR, FACE, NECK, SKULL } from './heads';
+import { handAt } from './limbs';
+import { INK, type Mark, PAPER } from './marks';
 import { ovalPath } from './paths';
 
-const NECK: Mark = { path: 'M152 138 L152 172', thickness: 24, fill: PAPER };
 const BUST = 'M112 170 Q148 152 186 170 Q198 250 192 340 L108 340 Q98 246 112 170 Z';
 const EYEBROW: Mark = { path: 'M175 86 Q183 81 191 86', line: 4 };
-
-const hand = (x: number, y: number): Mark => ({
-  path: ovalPath({ x, y, width: 27, height: 29 }),
-  fill: PAPER,
-  line: 4.5,
-});
 
 /** Long hair, a bright sweater, and an arm that waves at who comes in. */
 export const WAVING_COLLEAGUE: Mark[] = [
   { path: 'M108 70 Q84 130 96 200 Q120 214 146 200 L150 90 Z', fill: INK, line: 5 },
   NECK,
-  { path: 'M180 196 Q222 210 232 152', thickness: 24, fill: ACCENT },
-  hand(234, 134),
+  { path: 'M180 196 Q222 210 232 152', thickness: 24, fill: PAPER },
+  handAt(234, 134),
   { path: 'M226 124 L222 104 M235 121 L235 100 M243 124 L249 105', line: 9 },
   { path: 'M226 124 L222 106 M235 121 L235 102 M243 124 L248 107', line: 4, ink: PAPER },
-  { path: BUST, fill: ACCENT, line: 6 },
+  { path: BUST, fill: PAPER, line: 6 },
   { path: 'M126 162 Q148 192 180 164', line: 4 },
   SKULL,
   ...FACE,
@@ -47,7 +41,7 @@ export const BEARDED_COLLEAGUE: Mark[] = [
   { path: 'M168 101 L140 98', line: 4 },
   {
     path: 'M108 104 Q92 92 102 76 Q92 58 110 48 Q112 28 134 32 Q146 16 164 28 Q184 20 192 38 Q208 46 200 64 Q184 72 168 62 Q156 76 142 72 L138 94 L126 98 Z',
-    fill: ACCENT,
+    fill: PAPER,
     line: 5,
   },
   { path: 'M124 60 Q128 48 140 52 M156 46 Q166 38 174 48 M116 80 Q124 74 130 82', line: 3.5 },
