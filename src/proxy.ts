@@ -1,8 +1,8 @@
 import createMiddleware from 'next-intl/middleware';
 import { type NextRequest, NextResponse } from 'next/server';
 import { routing } from './i18n/routing';
+import { isSomeoneWatching } from './lib/audience';
 import { answerTo, PORTFOLIO_KEY } from './lib/portfolioChoice';
-import { isRobot } from './lib/robots';
 
 const ONE_YEAR_IN_SECONDS = 31_536_000;
 
@@ -14,7 +14,10 @@ export default function proxy(request: NextRequest): NextResponse {
     pathname,
     asked: searchParams.get(PORTFOLIO_KEY),
     remembered: request.cookies.get(PORTFOLIO_KEY)?.value,
-    isRobot: isRobot(request.headers.get('user-agent')),
+    isSomeoneWatching: isSomeoneWatching({
+      userAgent: request.headers.get('user-agent'),
+      destination: request.headers.get('sec-fetch-dest'),
+    }),
     chance: Math.random(),
   });
 

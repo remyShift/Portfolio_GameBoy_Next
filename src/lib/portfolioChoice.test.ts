@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { answerTo } from './portfolioChoice';
 
-const FIRST_VISIT = { pathname: '/', asked: null, remembered: undefined, isRobot: false, chance: 0 };
+const FIRST_VISIT = { pathname: '/', asked: null, remembered: undefined, isSomeoneWatching: true, chance: 0 };
 
 describe('a first visit', () => {
   it('draws a portfolio, shown under the wheel, and remembers it', () => {
@@ -26,8 +26,8 @@ describe('a first visit', () => {
     ]);
   });
 
-  it('shows the GameBoy to a robot, without the wheel', () => {
-    expect(answerTo({ ...FIRST_VISIT, isRobot: true, chance: 0.9 })).toEqual({
+  it('draws nothing when nobody is watching, and shows the GameBoy', () => {
+    expect(answerTo({ ...FIRST_VISIT, isSomeoneWatching: false, chance: 0.9 })).toEqual({
       kind: 'home',
       portfolio: 'gameboy',
       innerRoute: null,

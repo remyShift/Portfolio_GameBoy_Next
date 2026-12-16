@@ -21,8 +21,8 @@ interface Visit {
   asked: string | null;
   /** The portfolio named by the cookie. */
   remembered: string | undefined;
-  /** Search engines and social networks, when they say so. They come without a cookie, and have nothing to draw. */
-  isRobot: boolean;
+  /** Nothing is drawn for a robot, nor for a page that asks for another one in advance. */
+  isSomeoneWatching: boolean;
   /** What the draw is made from, from 0 up to 1. */
   chance: number;
 }
@@ -47,9 +47,9 @@ export function answerTo(visit: Visit): Answer {
   return portfolio ? { kind: 'redirect', home, portfolio } : { kind: 'unknown' };
 }
 
-function homeOf({ asked, remembered, isRobot, chance }: Visit, locale: Locale): Home {
+function homeOf({ asked, remembered, isSomeoneWatching, chance }: Visit, locale: Locale): Home {
   const askedPortfolio = portfolioNamed(asked);
-  const chosen = askedPortfolio ?? portfolioNamed(remembered) ?? (isRobot ? FIRST_PORTFOLIO : undefined);
+  const chosen = askedPortfolio ?? portfolioNamed(remembered) ?? (isSomeoneWatching ? undefined : FIRST_PORTFOLIO);
   if (chosen) {
     const innerRoute = chosen === FIRST_PORTFOLIO ? null : `/${locale}/${chosen}`;
     return { portfolio: chosen, innerRoute, isToRemember: askedPortfolio !== undefined };

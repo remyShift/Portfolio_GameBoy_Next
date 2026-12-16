@@ -47,7 +47,7 @@ export default function FirstVisit({ portfolio, words, onSpin, children }: First
       <p role="status" className={styles.spoken}>
         {isOpen(stage) && words.drawn}
       </p>
-      <div inert={!isOpen(stage)}>
+      <div inert={stage === 'waiting' || stage === 'spinning'}>
         <SleepingPortfolio draw={draw}>{children}</SleepingPortfolio>
       </div>
     </>

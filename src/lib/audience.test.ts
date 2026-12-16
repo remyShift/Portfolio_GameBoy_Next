@@ -1,7 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { isRobot } from './robots';
+import { isSomeoneWatching } from './audience';
 
-describe('isRobot', () => {
+const A_BROWSER =
+  'Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Mobile Safari/537.36';
+
+describe('isSomeoneWatching', () => {
   it.each([
     'Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)',
     'Mozilla/5.0 (Linux; Android 6.0.1) AppleWebKit/537.36 Chrome/131.0 Mobile Safari/537.36 (compatible; GoogleOther)',
@@ -19,11 +22,11 @@ describe('isRobot', () => {
     'Mozilla/5.0 (Windows NT 6.1; WOW64) SkypeUriPreview Preview/0.5 skype-url-preview@microsoft.com',
     'Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; ClaudeBot/1.0; +claudebot@anthropic.com)',
   ])('knows one that announces itself: %s', (userAgent) => {
-    expect(isRobot(userAgent)).toBe(true);
+    expect(isSomeoneWatching({ userAgent, destination: null })).toBe(false);
   });
 
   it('takes a program that says nothing for a robot', () => {
-    expect(isRobot(null)).toBe(true);
+    expect(isSomeoneWatching({ userAgent: null, destination: null })).toBe(false);
   });
 
   it.each([
@@ -33,6 +36,14 @@ describe('isRobot', () => {
     'Mozilla/5.0 (iPhone; CPU iPhone OS 18_6 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 [LinkedInApp]/9.31',
     'Mozilla/5.0 (Linux; Android 13; CUBOT P80) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Mobile Safari/537.36',
   ])('lets a person through: %s', (userAgent) => {
-    expect(isRobot(userAgent)).toBe(false);
+    expect(isSomeoneWatching({ userAgent, destination: 'document' })).toBe(true);
+  });
+
+  it('lets a person through when an older browser does not say what it asks for', () => {
+    expect(isSomeoneWatching({ userAgent: A_BROWSER, destination: null })).toBe(true);
+  });
+
+  it('sees nobody behind what a page asks for by itself, such as the next page in advance', () => {
+    expect(isSomeoneWatching({ userAgent: A_BROWSER, destination: 'empty' })).toBe(false);
   });
 });
