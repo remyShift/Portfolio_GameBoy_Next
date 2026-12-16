@@ -1,3 +1,4 @@
+import { useSyncExternalStore } from 'react';
 import { useLocale } from 'next-intl';
 import { EMAIL_ADDRESS, PROJECTS, TALK_VIDEO_URL } from '@/content/facts';
 import { Link } from '@/i18n/navigation';
@@ -21,7 +22,8 @@ type LinkFocus = { tabIndex?: -1 };
 
 /** Everything that the console tells, in the same words, without its screen. */
 export default function TextVersion({ copy, isShown }: TextVersionProps) {
-  const focus: LinkFocus = isShown ? {} : { tabIndex: -1 };
+  const hasJavaScript = useHasJavaScript();
+  const focus: LinkFocus = isShown || !hasJavaScript ? {} : { tabIndex: -1 };
   const { summit, tent, radio } = copy.entries;
 
   return (
@@ -56,6 +58,19 @@ export default function TextVersion({ copy, isShown }: TextVersionProps) {
       </div>
     </div>
   );
+}
+
+/** False in the HTML that the server sends, true as soon as the page runs. */
+function useHasJavaScript(): boolean {
+  return useSyncExternalStore(
+    neverChanges,
+    () => true,
+    () => false,
+  );
+}
+
+function neverChanges() {
+  return () => undefined;
 }
 
 function Story({ subtitle, pages }: Entry) {
