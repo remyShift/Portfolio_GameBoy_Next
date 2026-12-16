@@ -1,0 +1,81 @@
+'use client';
+
+import { type CSSProperties, type MouseEvent, useCallback, useEffect, useState } from 'react';
+import { preload } from 'react-dom';
+import type { Portfolio } from '@/lib/portfolioChoice';
+import SceneBoundary from '@/scene/SceneBoundary';
+import { useObservable } from '@/scene/useObservable';
+import { PATIENCE } from './arrival';
+import type { Draw } from './draw';
+// Why: a scene usually comes after the words of its page. Here it is the page, and nothing else has to show first.
+import WheelScene, { WHEEL_MODEL } from './scene/WheelScene';
+import styles from './wheel.module.css';
+
+export interface WheelWords {
+  explanation: string;
+  skip: string;
+}
+
+interface WheelOverlayProps {
+  draw: Draw;
+  portfolio: Portfolio;
+  words: WheelWords;
+  /** Where a press leads before the page can answer by itself. */
+  link: string;
+}
+
+const FADE_MILLISECONDS = 200;
+
+/** The wheel, over the whole page. A press anywhere skips it. */
+export default function WheelOverlay({ draw, portfolio, words, link }: WheelOverlayProps) {
+  const stage = useObservable(draw.stage);
+  const isGone = useIsGone(draw);
+  const giveUp = useCallback(
+    (reason: unknown) => {
+      console.error(reason);
+      draw.skip();
+    },
+    [draw],
+  );
+  preload(WHEEL_MODEL, { as: 'fetch', crossOrigin: 'anonymous' });
+
+  if (isGone) return null;
+
+  const skip = (event: MouseEvent) => {
+    event.preventDefault();
+    draw.skip();
+  };
+
+  return (
+    <a
+      href={link}
+      onClick={skip}
+      draggable={false}
+      data-stage={stage}
+      className={styles.overlay}
+      style={{ '--patience': `${PATIENCE}s`, '--fade': `${FADE_MILLISECONDS}ms` } as CSSProperties}
+    >
+      <div aria-hidden="true" className={styles.scene}>
+        <SceneBoundary onFailure={giveUp}>
+          <WheelScene portfolio={portfolio} draw={draw} onFailure={giveUp} />
+        </SceneBoundary>
+      </div>
+      <span className={styles.spoken}>{words.explanation}</span>
+      <span className={styles.skip}>{words.skip}</span>
+    </a>
+  );
+}
+
+/** Leaves the wheel the time to fade. */
+function useIsGone(draw: Draw): boolean {
+  const isOver = useObservable(draw.stage) === 'over';
+  const [isGone, setIsGone] = useState(false);
+
+  useEffect(() => {
+    if (!isOver) return;
+    const timer = setTimeout(() => setIsGone(true), FADE_MILLISECONDS);
+    return () => clearTimeout(timer);
+  }, [isOver]);
+
+  return isGone;
+}

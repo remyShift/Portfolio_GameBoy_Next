@@ -2,6 +2,7 @@ import createMiddleware from 'next-intl/middleware';
 import { type NextRequest, NextResponse } from 'next/server';
 import { routing } from './i18n/routing';
 import { answerTo, PORTFOLIO_KEY } from './lib/portfolioChoice';
+import { isRobot } from './lib/robots';
 
 const ONE_YEAR_IN_SECONDS = 31_536_000;
 
@@ -13,6 +14,8 @@ export default function proxy(request: NextRequest): NextResponse {
     pathname,
     asked: searchParams.get(PORTFOLIO_KEY),
     remembered: request.cookies.get(PORTFOLIO_KEY)?.value,
+    isRobot: isRobot(request.headers.get('user-agent')),
+    chance: Math.random(),
   });
 
   if (answer.kind === 'redirect') {
@@ -27,7 +30,7 @@ export default function proxy(request: NextRequest): NextResponse {
   if (answer.kind === 'unknown' || isSentToTheirLanguage) return response;
 
   const home = answer.innerRoute ? showInnerRoute(answer.innerRoute, { request, response }) : response;
-  if (answer.isAsked) {
+  if (answer.isToRemember) {
     home.cookies.set(PORTFOLIO_KEY, answer.portfolio, { path: '/', sameSite: 'lax', maxAge: ONE_YEAR_IN_SECONDS });
     // Why: for a page that the browser already has, Vercel answers that it has not changed, without the cookie.
     home.headers.set('Cache-Control', 'no-store');

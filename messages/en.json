@@ -54,5 +54,13 @@
       "your-place": "Your place"
     },
     "otherLanguage": "Version française"
+  },
+  "wheel": {
+    "explanation": "A wheel of fortune draws one of my portfolios.",
+    "skip": "Press to skip",
+    "drawn": {
+      "gameboy": "Portfolio drawn: the GameBoy.",
+      "door-to-door": "Portfolio drawn: the building."
+    }
   }
 }
