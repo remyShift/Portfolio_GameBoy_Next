@@ -74,7 +74,7 @@ function meshesOf(copy: Object3D): StandardMesh[] {
   return meshes;
 }
 
-function labelOf(picture: HTMLImageElement | HTMLCanvasElement): Texture {
+function labelOf(picture: HTMLImageElement): Texture {
   const texture = new Texture(picture);
   texture.colorSpace = SRGBColorSpace;
   // As for any picture set by hand on a glTF model.

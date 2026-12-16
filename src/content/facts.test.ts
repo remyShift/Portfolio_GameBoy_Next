@@ -20,8 +20,4 @@ describe('the facts of the projects', () => {
   it.each(projects)('point to an image that exists for %s, when it has one', (_, { image }) => {
     expect(image === undefined || existsSync(join(PUBLIC_DIRECTORY, image))).toBe(true);
   });
-
-  it('leave out what would name the client of the e-commerce mission', () => {
-    expect(Object.keys(PROJECTS['e-commerce'])).toEqual(['stacks']);
-  });
 });

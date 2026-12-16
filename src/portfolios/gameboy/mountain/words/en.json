@@ -21,8 +21,8 @@
       "text": "My first talk, in French: \"Développeur par obstination\", or how I became a developer by sheer stubbornness. In 45 minutes, I go from selling door to door to shipping code to production, by way of two rejections from 42, a school I left and six months without work. What I took from it: the culture you build along the way matters more than the training you had."
     },
     "e-commerce": {
-      "title": "E-commerce platform",
-      "text": "Freelance work in a team of developers. We were rebuilding an online store while it stayed open, and from the outside almost nothing was meant to change. The cartridge tells the rest."
+      "title": "Freelance at Oli's Lab",
+      "text": "Freelance work in a team of developers. We were rebuilding an online cosmetics store while it stayed open, and from the outside almost nothing was meant to change. The cartridge tells the rest."
     },
     "kicksfolio": {
       "title": "KicksFolio",
@@ -64,20 +64,21 @@
   },
   "projects": {
     "title": "Projects",
-    "e-commerce": "E-commerce platform",
+    "e-commerce": "Oli's Lab",
     "kasten": "Kasten",
     "kicksfolio": "KicksFolio",
     "drumn-learn": "Drum'n Learn",
     "enigma": "Enigma"
   },
   "cartridges": {
-    "e-commerce": "A live online store, with old React and Express code to replace without stopping everything. As a team, we were moving it bit by bit to Next.js, TypeScript and a new CMS. From the outside, almost nothing was meant to change: same pages, same path to checkout. A component rebuilt properly once could then be used across the site. I worked on search, the cart, checkout and the admin interface. We also wrote tests for what matters to the customer: a valid promo code has to take the right amount off the total.",
+    "e-commerce": "A live online cosmetics store, with older React and Express code to replace without stopping everything. As a team, we were moving it bit by bit to Next.js, TypeScript and a new CMS. From the outside, almost nothing was meant to change: same pages, same path to checkout. A component rebuilt properly once could then be used across the site. I worked on search, the cart, checkout and the admin interface. We also wrote tests for what matters to the customer: a valid promo code has to take the right amount off the total.",
     "kasten": "An app that files my Obsidian notes like an old library card catalogue, with index cards, drawers and a corkboard for the links between notes. You can also ask the archivist: it searches the notes and answers with its sources. I built it for myself, then released it as open source on npm. It takes plugins: anyone can write one and submit it to the catalogue, where I read through every version. I wrote the first two, a job application tracker and a timetable.",
     "kicksfolio": "A mobile app to keep track of a sneaker collection. I wanted something simple for mine, so I built it. Scan the barcode on the box to add a pair, and the app estimates what it's worth. You can follow other collectors, and share your collection with a simple link, even with someone who has no account. I took it to the App Store on my own, and it passed a hundred downloads on its first weekend.",
     "drumn-learn": "An online drum machine to learn rhythms by style of music and share your own. It was our final project at Le Wagon, built by four of us in two weeks. With a teammate, I coded the drum machine itself. Four days before the end, we moved the whole app from mobile to desktop.",
     "enigma": "An adventure game on Pico-8, a retro console that only exists as software. Three of us wrote it in Lua at Ada Tech School. Red goblins have kidnapped a grandpa, and getting him back takes some work: a maze in the fog, lava and an island in the sky."
   },
   "links": {
+    "e-commerce": "site",
     "kasten": "code",
     "drumn-learn": "code",
     "enigma": "play"

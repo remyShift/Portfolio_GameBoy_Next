@@ -21,8 +21,8 @@
       "text": "Mon premier talk : « Développeur par obstination, ou comment les galères valent mieux que les filières ». En 45 minutes, je raconte mon passage du porte à porte au code en production, avec deux refus à l'école 42, une école quittée et six mois sans mission. J'en retiens que la culture qu'on se construit en route compte plus que la formation qu'on a suivie."
     },
     "e-commerce": {
-      "title": "Mission e-commerce",
-      "text": "Une mission freelance dans une équipe de développeurs. On reconstruisait un site e-commerce pendant qu'il tournait, et de l'extérieur presque rien ne devait changer. La cartouche raconte le reste."
+      "title": "Mission chez Oli's Lab",
+      "text": "Une mission freelance dans une équipe de développeurs. On reconstruisait une boutique de cosmétiques en ligne pendant qu'elle tournait, et de l'extérieur presque rien ne devait changer. La cartouche raconte le reste."
     },
     "kicksfolio": {
       "title": "KicksFolio",
@@ -64,20 +64,21 @@
   },
   "projects": {
     "title": "Projets",
-    "e-commerce": "Mission e-commerce",
+    "e-commerce": "Oli's Lab",
     "kasten": "Kasten",
     "kicksfolio": "KicksFolio",
     "drumn-learn": "Drum'n Learn",
     "enigma": "Enigma"
   },
   "cartridges": {
-    "e-commerce": "Un site e-commerce en ligne, avec un vieux code React et Express à remplacer sans tout arrêter. En équipe, on le faisait passer petit à petit à Next.js, TypeScript et un nouveau CMS. De l'extérieur, presque rien ne devait changer : mêmes pages, même parcours d'achat. Un composant refait proprement servait ensuite sur tout le site. J'ai travaillé sur la recherche, le panier, la commande et l'interface d'administration. On a aussi écrit des tests sur ce qui compte pour le client : un code promo valide doit baisser le total du bon montant.",
+    "e-commerce": "Une boutique de cosmétiques en ligne, avec un ancien code React et Express à remplacer sans tout arrêter. En équipe, on le faisait passer petit à petit à Next.js, TypeScript et un nouveau CMS. De l'extérieur, presque rien ne devait changer : mêmes pages, même parcours d'achat. Un composant refait proprement servait ensuite sur tout le site. J'ai travaillé sur la recherche, le panier, la commande et l'interface d'administration. On a aussi écrit des tests sur ce qui compte pour le client : un code promo valide doit baisser le total du bon montant.",
     "kasten": "Une app qui range mes notes Obsidian comme un vieux fichier de bibliothèque, avec des fiches, des tiroirs et un tableau de liège pour les liens entre les notes. On peut aussi interroger l'archiviste : il cherche dans les notes et répond en citant ses sources. Je l'ai faite pour moi, puis publiée en open source sur npm. Elle accepte des plugins : chacun peut écrire le sien et le proposer dans le catalogue, où je relis chaque version. J'ai écrit les deux premiers, un suivi de candidatures et un emploi du temps.",
     "kicksfolio": "Une app mobile pour gérer sa collection de sneakers. Je cherchais un outil simple pour la mienne, alors je l'ai codé. On scanne le code-barres de la boîte pour ajouter une paire, et l'app estime sa valeur. On peut suivre d'autres passionnés, et partager sa collection avec un simple lien, même à quelqu'un qui n'a pas de compte. Je l'ai menée seul jusqu'à l'App Store, avec plus de cent téléchargements le premier week-end.",
     "drumn-learn": "Une boîte à rythmes en ligne, pour apprendre des rythmes par style de musique et partager les siens. C'est notre projet de fin au Wagon, fait à quatre en deux semaines. Avec une camarade, j'ai codé la boîte à rythmes elle-même. À quatre jours de la fin, on est passés du mobile à l'ordinateur.",
     "enigma": "Un jeu d'aventure sur Pico-8, une console rétro qui n'existe qu'en logiciel. On l'a écrit à trois, en Lua, à Ada Tech School. Des gobelins rouges ont enlevé un papi, et plein d'épreuves nous attendent pour le sauver : un labyrinthe dans la brume, de la lave et une île dans le ciel."
   },
   "links": {
+    "e-commerce": "site",
     "kasten": "code",
     "drumn-learn": "code",
     "enigma": "jouer"

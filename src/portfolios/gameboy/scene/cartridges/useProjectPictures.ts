@@ -3,15 +3,13 @@
 import { useEffect, useState } from 'react';
 import { PROJECTS } from '@/content/facts';
 import { SHOWN_PROJECTS, type ShownProject } from '@/portfolios/gameboy/mountain/mountainScreen';
-import { paintShop } from '../picture/shop';
 
-type Picture = HTMLImageElement | HTMLCanvasElement;
 /** Nothing for a picture on its way, or that never came. */
-export type ProjectPictures = Partial<Record<ShownProject, Picture>>;
+export type ProjectPictures = Partial<Record<ShownProject, HTMLImageElement>>;
 
 /** What each project shows on the label of its cartridge and on the screen: small copies made for that, 660 x 400. */
 export function useProjectPictures(): ProjectPictures {
-  const [pictures, setPictures] = useState<ProjectPictures>(() => ({ 'e-commerce': paintShop() }));
+  const [pictures, setPictures] = useState<ProjectPictures>({});
 
   useEffect(() => {
     let isDiscarded = false;
