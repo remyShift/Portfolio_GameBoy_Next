@@ -1,19 +1,32 @@
-import type { Steering } from '@/scene/followArrows';
 import { createListeners } from '@/scene/listeners';
 import { createObservable, type Observed } from '@/scene/observable';
-import { type Character, characterAfter, characterOn, isAtRest, ringBell, type Wish } from './character';
+import {
+  type Character,
+  characterAfter,
+  characterAt,
+  doorAt,
+  floorAt,
+  isAtDoor,
+  isAtRest,
+  type Wish,
+} from './character';
+import { createDoorbell, type Doorbell } from './doorbell';
 import { type Floor, FLOORS } from './looks';
-
-const [FIRST_FLOOR] = FLOORS;
+import { positionAt, scrollToDoorOf } from './pageScroll';
+import type { VisitedFloor } from './visit';
 
 /** The character in the building, and what the visitor asks of them. */
-export interface Tour {
+export interface Tour extends Pick<Doorbell, 'answer' | 'isRinging' | 'openingOf'> {
+  /** Where the visitor wants the character to be, even when they are still on their way. */
   floor: Observed<Floor>;
   character: () => Character;
+  /** The page is scrolled this far, in screens. */
+  followScroll: (scrolled: number) => void;
+  goTo: (floor: Floor) => void;
   goUp: () => void;
   goDown: () => void;
-  steer: (steering: Steering) => void;
-  ring: () => void;
+  /** Takes the character to a door to ring there. Closes it when it is open. */
+  ring: (floor: VisitedFloor) => void;
   prefersLessMotion: () => boolean;
   preferLessMotion: (prefersLessMotion: boolean) => void;
   /** Lets some seconds go by. */
@@ -21,40 +34,70 @@ export interface Tour {
   isAtRest: () => boolean;
   /** Calls back each time the visitor asks for something. Returns what stops it. */
   onRequest: (listener: () => void) => () => void;
+  /** Calls back with how far to scroll the page, in screens, for it to be where the visitor wants to go. */
+  onScrollRequest: (listener: (scrolled: number) => void) => () => void;
 }
 
-export function createTour(): Tour {
-  const floor = createObservable<Floor>(FIRST_FLOOR);
-  const requests = createListeners<void>();
-  let character = characterOn(FIRST_FLOOR);
-  let wish: Wish = { floor: FIRST_FLOOR, steering: 0, prefersLessMotion: false };
+const [FIRST_FLOOR] = FLOORS;
 
-  const ask = (change: Partial<Wish>) => {
-    wish = { ...wish, ...change };
-    floor.set(wish.floor);
+export function createTour(): Tour {
+  const doorbell = createDoorbell();
+  const requests = createListeners<void>();
+  const { wish, floor, ask, goTo, onScrollRequest } = createItinerary(({ position }) => {
+    doorbell.leaveUnless(doorAt(position));
     requests.tell();
-  };
-  const climb = (floors: number) => {
-    const next = FLOORS[FLOORS.indexOf(wish.floor) + floors];
-    if (next) ask({ floor: next });
-  };
+  });
+  const climb = (floors: number) => goTo(FLOORS[FLOORS.indexOf(floor.get()) + floors] ?? floor.get());
+  let character = characterAt(FIRST_FLOOR);
 
   return {
     floor,
+    answer: doorbell.answer,
     character: () => character,
+    isRinging: doorbell.isRinging,
+    openingOf: doorbell.openingOf,
+    followScroll: (scrolled) => ask({ position: positionAt(scrolled) }),
+    goTo,
     goUp: () => climb(1),
     goDown: () => climb(-1),
-    steer: (steering) => ask({ steering }),
-    ring: () => {
-      character = ringBell(character);
+    ring: (visited) => {
+      goTo(visited);
+      doorbell.ring(visited);
       requests.tell();
     },
-    prefersLessMotion: () => wish.prefersLessMotion,
+    prefersLessMotion: () => wish().prefersLessMotion,
     preferLessMotion: (prefersLessMotion) => ask({ prefersLessMotion }),
     advance: (elapsed) => {
-      character = characterAfter(character, wish, elapsed);
+      character = characterAfter(character, wish(), elapsed);
+      const passed = wish().prefersLessMotion ? Infinity : elapsed;
+      doorbell.advance(passed, (visited) => isAtDoor(character, visited));
     },
-    isAtRest: () => isAtRest(character, wish),
+    isAtRest: () => isAtRest(character, wish()) && doorbell.isAtRest(),
     onRequest: requests.listen,
+    onScrollRequest,
+  };
+}
+
+/** Where the visitor wants to go, whether they scroll the page or ask for a floor. */
+function createItinerary(onChange: (wish: Wish) => void) {
+  const floor = createObservable<Floor>(FIRST_FLOOR);
+  const scrollRequests = createListeners<number>();
+  let wish: Wish = { position: 0, prefersLessMotion: false };
+
+  const ask = (change: Partial<Wish>) => {
+    wish = { ...wish, ...change };
+    floor.set(floorAt(wish.position));
+    onChange(wish);
+  };
+  return {
+    wish: () => wish,
+    floor,
+    ask,
+    goTo: (destination: Floor) => {
+      if (doorAt(wish.position) === destination) return;
+      ask({ position: FLOORS.indexOf(destination) });
+      scrollRequests.tell(scrollToDoorOf(destination));
+    },
+    onScrollRequest: scrollRequests.listen,
   };
 }

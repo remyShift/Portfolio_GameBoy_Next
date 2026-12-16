@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { pageUrl } from '@/lib/siteUrls';
 import DoorToDoorStage from '@/portfolios/door-to-door/DoorToDoorStage';
-import { FLOORS } from '@/portfolios/door-to-door/looks';
+import { writeEachFloor } from '@/portfolios/door-to-door/floorCopy';
 
 type Params = Promise<{ locale: string }>;
 
@@ -22,18 +22,22 @@ export default async function DoorToDoorPage({ params }: { params: Params }) {
   setRequestLocale(locale);
   const t = await getTranslations({ locale, namespace: 'doorToDoor' });
 
+  const floors = writeEachFloor((floor, number) => {
+    const name = t(`floors.${floor}`);
+    return {
+      name,
+      fullName: t('floor', { number, name }),
+      ring: floor === 'your-place' ? t('controls.write') : t('controls.ring', { name }),
+      answer: floor === 'school-42' ? t('answers.slammed', { name }) : t('answers.open', { name }),
+    };
+  });
+
   return (
     <DoorToDoorStage
       title={t('title')}
       unavailableMessage={t('unavailable')}
-      floorNames={FLOORS.map((floor) => t(`floors.${floor}`))}
-      labels={{
-        up: t('controls.up'),
-        down: t('controls.down'),
-        left: t('controls.left'),
-        right: t('controls.right'),
-        ring: t('controls.ring'),
-      }}
+      floors={floors}
+      labels={{ panel: t('controls.panel'), closeDoor: t('controls.closeDoor'), hint: t('hint') }}
     />
   );
 }

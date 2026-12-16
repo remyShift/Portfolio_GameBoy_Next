@@ -1,5 +1,6 @@
 import { Group, type Object3D } from 'three';
-import { type Character, foldOf, poseOf, stepsMadeBy } from '../character';
+import { type Character, foldOf, type Pose, stepsMadeBy } from '../character';
+import { spotAt } from '../route';
 import { type Costume, createCostume } from './costume';
 import { FIGURE_MIDDLE, GROUND } from './drawing/figure';
 import { createShadow } from './paper/shadow';
@@ -28,13 +29,19 @@ const BOUNCE = 4;
 // Edge on, the shadow of the paper is still as wide as its layers.
 const THINNEST_SHADOW = 0.2;
 
-export interface Puppet extends Pick<Costume, 'letterCooler' | 'dispose'> {
-  figure: Group;
-  /** Shows the character as they are now. Their steps swing their arms, unless the visitor prefers less motion. */
-  play: (character: Character, prefersLessMotion: boolean) => void;
+interface Act {
+  pose: Pose;
+  /** Their steps swing their arms, unless the visitor prefers less motion. */
+  prefersLessMotion: boolean;
 }
 
-/** The character, as sheets of paper pinned one behind the other. They stand on the ground, at the origin. */
+export interface Puppet extends Pick<Costume, 'letterCooler' | 'prepare' | 'dispose'> {
+  figure: Group;
+  /** Shows the character as they are now. */
+  play: (character: Character, act: Act) => void;
+}
+
+/** The character, as sheets of paper pinned one behind the other. Its origin is under their feet. */
 export function createPuppet(): Puppet {
   const costume = createCostume();
   const { layers } = costume;
@@ -48,8 +55,8 @@ export function createPuppet(): Puppet {
 
   return {
     figure,
-    play: (character, prefersLessMotion) => {
-      costume.wear(character.wears, poseOf(character));
+    play: (character, { pose, prefersLessMotion }) => {
+      costume.wear(character.wears, pose);
       swing(layers, prefersLessMotion ? 0 : stepsMadeBy(character));
 
       const { side, angle } = foldOf(character);
@@ -59,9 +66,11 @@ export function createPuppet(): Puppet {
       paper.rotation.y = angle;
       costume.turnWords(mirror);
       shadow.scale.x = Math.max(Math.cos(angle), THINNEST_SHADOW);
-      figure.position.x = character.place;
+      const { x, y, z } = spotAt(character.position);
+      figure.position.set(x, y, z);
     },
     letterCooler: costume.letterCooler,
+    prepare: costume.prepare,
     dispose: () => {
       costume.dispose();
       shadow.geometry.dispose();

@@ -1,35 +1,32 @@
 'use client';
 
-import { useCallback, useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
 import dynamic from 'next/dynamic';
+import { createListeners } from '@/scene/listeners';
 import SceneBoundary from '@/scene/SceneBoundary';
-import FloorPicker from './controls/FloorPicker';
-import MoveButtons from './controls/MoveButtons';
+import DoorButtons from './controls/DoorButtons';
+import FloorPanel from './controls/FloorPanel';
+import Hint from './controls/Hint';
+import SpokenTour from './controls/SpokenTour';
 import { useKeys } from './controls/useKeys';
 import { useMotionPreference } from './controls/useMotionPreference';
+import { useScrolledTour } from './controls/useScrolledTour';
+import type { FloorsCopy, StageLabels } from './floorCopy';
+import { PAGE_LENGTH } from './pageScroll';
+import type { DoorZones } from './scene/doorZones';
 import { createTour } from './tour';
 
 // Why: three.js comes after the text of the page, which never waits for it.
-const CharacterScene = dynamic(() => import('./scene/CharacterScene'), { ssr: false });
-
-export interface ControlLabels {
-  up: string;
-  down: string;
-  left: string;
-  right: string;
-  ring: string;
-}
+const TourScene = dynamic(() => import('./scene/TourScene'), { ssr: false });
 
 interface DoorToDoorStageProps {
   title: string;
   unavailableMessage: string;
-  /** From the first door up. */
-  floorNames: string[];
-  labels: ControlLabels;
+  floors: FloorsCopy;
+  labels: StageLabels;
 }
 
-/** The character alone, to try their looks and their moves before there is a building around them. */
-export default function DoorToDoorStage({ title, unavailableMessage, floorNames, labels }: DoorToDoorStageProps) {
+export default function DoorToDoorStage({ title, unavailableMessage, ...building }: DoorToDoorStageProps) {
   const [isUnavailable, setIsUnavailable] = useState(false);
 
   const giveUp = useCallback((reason: unknown) => {
@@ -38,36 +35,51 @@ export default function DoorToDoorStage({ title, unavailableMessage, floorNames,
   }, []);
 
   return (
-    <main className="flex h-svh flex-col">
-      <h1 className="px-6 pt-6 text-center text-2xl sm:text-3xl">{title}</h1>
+    <main className="relative">
+      <h1
+        className={`px-4 pt-4 text-2xl sm:text-3xl ${isUnavailable ? 'text-center' : 'pointer-events-none fixed top-0 left-0 z-10 noscript:static'}`}
+      >
+        <span className="bg-white px-2">{title}</span>
+      </h1>
       <p role="status" className={isUnavailable ? 'px-6 pt-6 text-center text-xl' : 'hidden noscript:block'}>
         {unavailableMessage}
       </p>
-      {!isUnavailable && <Rehearsal floorNames={floorNames} labels={labels} onFailure={giveUp} />}
+      {!isUnavailable && <Building {...building} onFailure={giveUp} />}
     </main>
   );
 }
 
-interface RehearsalProps extends Pick<DoorToDoorStageProps, 'floorNames' | 'labels'> {
+interface BuildingProps extends Pick<DoorToDoorStageProps, 'floors' | 'labels'> {
   onFailure: (reason: unknown) => void;
 }
 
-function Rehearsal({ floorNames, labels, onFailure }: RehearsalProps) {
+function Building({ floors, labels, onFailure }: BuildingProps) {
   const [tour] = useState(createTour);
+  const [doorZones] = useState(() => createListeners<DoorZones>());
+  const pageRef = useRef<HTMLDivElement>(null);
+  const stageRef = useRef<HTMLDivElement>(null);
+  useScrolledTour(tour, { pageRef, stageRef });
   useKeys(tour);
   useMotionPreference(tour);
 
   return (
-    <>
-      <div aria-hidden="true" className="min-h-0 flex-1">
-        <SceneBoundary onFailure={onFailure}>
-          <CharacterScene tour={tour} onFailure={onFailure} />
-        </SceneBoundary>
+    <div ref={pageRef} className="noscript:hidden" style={{ height: `calc(${PAGE_LENGTH} * 100svh + 100lvh)` }}>
+      {/* As high as the screen without the bars of the browser, so that nothing shows under the building when they go. */}
+      <div ref={stageRef} className="sticky top-0 h-lvh overflow-clip">
+        <div aria-hidden="true" className="h-full">
+          <SceneBoundary onFailure={onFailure}>
+            <TourScene tour={tour} floors={floors} onDoorsMove={doorZones.tell} onFailure={onFailure} />
+          </SceneBoundary>
+        </div>
+        <SpokenTour tour={tour} floors={floors} />
+        <div className="pointer-events-none absolute inset-0">
+          <DoorButtons tour={tour} floors={floors} closeLabel={labels.closeDoor} doorZones={doorZones} />
+        </div>
+        <div className="pointer-events-none absolute inset-x-0 top-0 flex h-dvh flex-col justify-end gap-2 p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] portrait:items-center landscape:items-end">
+          <Hint tour={tour} text={labels.hint} />
+          <FloorPanel tour={tour} floors={floors} label={labels.panel} />
+        </div>
       </div>
-      <div className="mx-auto flex w-full max-w-md flex-col gap-3 px-4 pb-6 noscript:hidden">
-        <FloorPicker tour={tour} floorNames={floorNames} labels={labels} />
-        <MoveButtons tour={tour} labels={labels} />
-      </div>
-    </>
+    </div>
   );
 }

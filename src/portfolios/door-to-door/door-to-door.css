@@ -10,7 +10,4 @@
 
 @theme {
   --color-ink: #111111;
-  --color-accent: #ff8a00;
-  /* Darker than the paper, whose white margin has to show. */
-  --color-wall: #eee3cf;
 }

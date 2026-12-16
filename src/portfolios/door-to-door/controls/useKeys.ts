@@ -1,20 +1,15 @@
 import { useEffect } from 'react';
-import { followArrows } from '@/scene/followArrows';
 import { followKeys } from '@/scene/followKeys';
 import type { Tour } from '../tour';
 
-/** The arrows of the keyboard walk to the sides, and go from floor to floor. */
+/** The arrows go from door to door, the same way as they scroll a page: down for what comes next. */
 export function useKeys(tour: Tour) {
   useEffect(() => {
-    const climbs: Partial<Record<string, () => void>> = { ArrowUp: tour.goUp, ArrowDown: tour.goDown };
-    const stopFollowing = [
-      followArrows({ canSteer: () => true, onSteer: tour.steer }),
-      followKeys({
-        isUsed: (key) => key in climbs,
-        onPress: (key) => climbs[key]?.(),
-        onRelease: () => undefined,
-      }),
-    ];
-    return () => stopFollowing.forEach((stop) => stop());
+    const climbs: Partial<Record<string, () => void>> = { ArrowDown: tour.goUp, ArrowUp: tour.goDown };
+    return followKeys({
+      isUsed: (key) => key in climbs,
+      onPress: (key) => climbs[key]?.(),
+      onRelease: () => undefined,
+    });
   }, [tour]);
 }
