@@ -26,6 +26,7 @@
     "hint": "Scroll to climb, press a door to ring",
     "floor": "Floor {number}, {name}",
     "controls": {
+      "menu": "Menu",
       "panel": "Floors",
       "ring": "Ring at {name}",
       "closeDoor": "Close the door",

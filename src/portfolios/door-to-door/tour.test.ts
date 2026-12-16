@@ -39,6 +39,17 @@ describe('a tour of the building', () => {
     expect(tour.character()).toMatchObject({ position: 0, wears: 'maximo' });
   });
 
+  it('finds the character already there when the page opens on a floor, in another language for instance', () => {
+    const tour = createTour();
+
+    tour.startAt(scrollToDoorOf('olis-lab'));
+
+    expect(tour.floor.get()).toBe('olis-lab');
+    expect(tour.character()).toMatchObject({ position: 6, wears: 'olis-lab' });
+    expect(tour.hasExplored.get()).toBe(true);
+    expect(tour.isAtRest()).toBe(true);
+  });
+
   it('goes straight to a floor, and scrolls the page there', () => {
     const tour = createVisitedTour();
     const scroll = vi.fn();
@@ -307,5 +318,28 @@ describe('a visitor who prefers less motion', () => {
 
     expect(tour.refusals.get()).toBe(2);
     expect(jolts).toEqual([0, 0, 0]);
+  });
+});
+
+describe('the menu of the building', () => {
+  it('opens and folds with the same button', () => {
+    const tour = createTour();
+    expect(tour.isMenuOpen.get()).toBe(false);
+
+    tour.toggleMenu();
+    expect(tour.isMenuOpen.get()).toBe(true);
+
+    tour.toggleMenu();
+    expect(tour.isMenuOpen.get()).toBe(false);
+  });
+
+  it.each(['kasten', 'maximo'] as const)('folds when it leads to %s, from the first floor', (floor) => {
+    const tour = createVisitedTour();
+    tour.toggleMenu();
+
+    tour.goTo(floor);
+
+    expect(tour.isMenuOpen.get()).toBe(false);
+    expect(tour.floor.get()).toBe(floor);
   });
 });

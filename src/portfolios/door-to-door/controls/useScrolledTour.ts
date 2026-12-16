@@ -1,4 +1,4 @@
-import { type RefObject, useEffect } from 'react';
+import { type RefObject, useLayoutEffect } from 'react';
 import { PAGE_LENGTH } from '../pageScroll';
 import type { Tour } from '../tour';
 
@@ -11,7 +11,8 @@ interface ScrolledPage {
 
 /** The page takes the character up and down, and goes where the visitor asks to go without scrolling. */
 export function useScrolledTour(tour: Tour, { pageRef, stageRef }: ScrolledPage) {
-  useEffect(() => {
+  // Why: before the first image, or a page that opens on a floor would show the first one for an instant.
+  useLayoutEffect(() => {
     const [page, stage] = [pageRef.current, stageRef.current];
     if (!page || !stage) return;
 
@@ -40,7 +41,7 @@ export function useScrolledTour(tour: Tour, { pageRef, stageRef }: ScrolledPage)
     window.addEventListener('scroll', follow, { passive: true, signal });
     window.addEventListener('resize', stayThere, { signal });
     const stopAnswering = tour.onScrollRequest(scrollTo);
-    follow();
+    tour.startAt(scrolled);
     return () => {
       listening.abort();
       stopAnswering();

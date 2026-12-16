@@ -12,17 +12,20 @@ import {
 } from './character';
 import { createDoorbell, type Doorbell } from './doorbell';
 import { type Floor, FLOORS } from './looks';
+import { createMenu, type Menu } from './menu';
 import { positionAt, scrollToDoorOf } from './pageScroll';
 import { createReading, type Reader } from './reading';
 
 /** The character in the building, and what the visitor asks of them. */
 export interface Tour
-  extends Reader, Pick<Doorbell, 'answer' | 'refusals' | 'isRinging' | 'jolt' | 'openingOf' | 'closenessTo'> {
+  extends Reader, Menu, Pick<Doorbell, 'answer' | 'refusals' | 'isRinging' | 'jolt' | 'openingOf' | 'closenessTo'> {
   /** Where the visitor wants the character to be, even when they are still on their way. */
   floor: Observed<Floor>;
   /** Whether the visitor has already climbed or rung: they know what can be done here. */
   hasExplored: Observed<boolean>;
   character: () => Character;
+  /** The page opens scrolled this far, in screens: the character is already there. */
+  startAt: (scrolled: number) => void;
   /** The page is scrolled this far, in screens. */
   followScroll: (scrolled: number) => void;
   goTo: (floor: Floor) => void;
@@ -46,42 +49,66 @@ const [FIRST_FLOOR] = FLOORS;
 
 export function createTour(): Tour {
   const doorbell = createDoorbell();
+  const menu = createMenu();
   const hasExplored = createObservable(false);
   const requests = createListeners<void>();
-  const { wish, ask, ...itinerary } = createItinerary(({ position }) => {
+  const { wish, ...itinerary } = createItinerary(({ position }) => {
     doorbell.leaveUnless(doorAt(position));
     if (floorAt(position) !== FIRST_FLOOR) hasExplored.set(true);
     requests.tell();
   });
-  let character = characterAt(FIRST_FLOOR);
+  const { standAt, ...walk } = createWalk(wish, doorbell);
 
   return {
     ...itinerary,
+    ...walk,
+    ...menu,
     ...createReading(doorbell.answer),
     answer: doorbell.answer,
     refusals: doorbell.refusals,
     hasExplored,
-    character: () => character,
     isRinging: doorbell.isRinging,
     jolt: doorbell.jolt,
     openingOf: doorbell.openingOf,
     closenessTo: doorbell.closenessTo,
-    followScroll: (scrolled) => ask({ position: positionAt(scrolled) }),
+    startAt: (scrolled) => {
+      itinerary.followScroll(scrolled);
+      standAt(itinerary.floor.get());
+    },
+    goTo: (destination) => {
+      menu.foldMenu();
+      itinerary.goTo(destination);
+    },
     ring: (visited) => {
       itinerary.goTo(visited);
       doorbell.ring(visited);
       hasExplored.set(true);
       requests.tell();
     },
-    prefersLessMotion: () => wish().prefersLessMotion,
-    preferLessMotion: (prefersLessMotion) => ask({ prefersLessMotion }),
+    onRequest: requests.listen,
+  };
+}
+
+interface Walk extends Pick<Tour, 'character' | 'advance' | 'isAtRest'> {
+  /** Puts the character at a door, without the way there. */
+  standAt: (floor: Floor) => void;
+}
+
+/** Takes the character where the visitor wants to go, and lets the doors answer once they are there. */
+function createWalk(wish: () => Wish, doorbell: Doorbell): Walk {
+  let character = characterAt(FIRST_FLOOR);
+
+  return {
+    character: () => character,
+    standAt: (floor) => {
+      character = characterAt(floor);
+    },
     advance: (elapsed) => {
       character = characterAfter(character, wish(), elapsed);
       const passed = wish().prefersLessMotion ? Infinity : elapsed;
       doorbell.advance(passed, (visited) => isAtDoor(character, visited));
     },
     isAtRest: () => isAtRest(character, wish()) && doorbell.isAtRest(),
-    onRequest: requests.listen,
   };
 }
 
@@ -104,8 +131,10 @@ function createItinerary(onChange: (wish: Wish) => void) {
 
   return {
     wish: () => wish,
-    ask,
     floor,
+    followScroll: (scrolled: number) => ask({ position: positionAt(scrolled) }),
+    prefersLessMotion: () => wish.prefersLessMotion,
+    preferLessMotion: (prefersLessMotion: boolean) => ask({ prefersLessMotion }),
     goTo,
     goUp: () => goTo(FLOORS[Math.floor(wish.position) + 1]),
     goDown: () => goTo(FLOORS[Math.ceil(wish.position) - 1]),

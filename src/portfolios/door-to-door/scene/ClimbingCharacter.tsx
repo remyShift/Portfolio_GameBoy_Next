@@ -19,15 +19,15 @@ const LONGEST_FRAME = 1 / 20;
 // How long the lines keep still between two drawings of the building.
 const MILLISECONDS_BETWEEN_DRAWINGS = 260;
 const MILLISECONDS_BEFORE_CUTTING = 500;
-// What covers the building, in pixels: the title, and the panel of the floors. The panel is at the bottom of a phone held
-// upright, over the bar of its browser, and on the side of a wider screen.
-const TITLE_HEIGHT = 52;
-const PANEL = { height: 170, width: 130 };
-// The words of a door and the address of the last one, over the panel. On a wider screen they are beside the door.
+// What covers the building, in pixels: the title, the bar of the browser at the bottom of a phone held upright, and the
+// panel of the floors on the side of a wide screen. The style sheet shows it from the same width.
+const TITLE_HEIGHT = 64;
+const BROWSER_BAR_HEIGHT = 62;
+const PANEL_WIDTH = 150;
+const WIDE_SCREEN = 1024;
+// The words of a door and the address of the last one, over that bar. On a screen that lies down they are beside the door.
 const WORDS_HEIGHT = 150;
 const INVITATION_HEIGHT = 255;
-// The last door says less on a screen that is not as high as this, for the address to fit: see its words.
-const SHORT_SCREEN = { height: 700, invitation: 225 };
 
 export interface ClimbingCharacterProps {
   tour: Tour;
@@ -135,11 +135,16 @@ function useTourCamera(tour: Tour, onDoorsMove: (zones: DoorZones) => void): () 
   const size = useThree((state) => state.size);
   const shots = useMemo(() => {
     const { width, height } = size;
-    const isWide = width > height;
-    const invitation = height < SHORT_SCREEN.height ? SHORT_SCREEN.invitation : INVITATION_HEIGHT;
-    const covered = isWide
-      ? { bottom: 0.03, side: PANEL.width / width, words: 0, invitation: 0 }
-      : { bottom: PANEL.height / height, side: 0, words: WORDS_HEIGHT / height, invitation: invitation / height };
+    const isLyingDown = width > height;
+    const panel = width >= WIDE_SCREEN ? PANEL_WIDTH : 0;
+    const covered = isLyingDown
+      ? { bottom: 0.03, side: panel / width, words: 0, invitation: 0 }
+      : {
+          bottom: BROWSER_BAR_HEIGHT / height,
+          side: 0,
+          words: WORDS_HEIGHT / height,
+          invitation: INVITATION_HEIGHT / height,
+        };
     return camera instanceof PerspectiveCamera
       ? shotsIn({ fov: camera.fov, aspect: width / height }, { top: TITLE_HEIGHT / height, ...covered })
       : null;
