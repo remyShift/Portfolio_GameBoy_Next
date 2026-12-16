@@ -6,20 +6,20 @@ The addresses of the former site, `/projects`, `/projects/fun-stats`, `/about`, 
 
 A cookie holds the portfolio that the visitor chose, and `src/proxy.ts` rewrites the home page to it after next-intl has settled the language. Without the cookie, or with one that names no portfolio, the GameBoy answers. A `?portfolio=` parameter forces one, to share a given portfolio, and is remembered. Changing portfolio reloads the page, so nothing of the previous one is left behind.
 
-The site opens on the GameBoy, and a button starts the wheel that leads to another portfolio. The wheel does not turn on arrival or when the page is reloaded.
+On a first visit, without a cookie or a `?portfolio=` link, a wheel turns and draws a portfolio at random. It lasts about 1.5 seconds, and a press anywhere or a key skips it. For a visitor who asked for less motion, the draw is made without the spin. From then on the site opens straight on the portfolio that was drawn, and a button in each portfolio starts the wheel again. The wheel never turns when the page is reloaded, nor on a `?portfolio=` link: that is the link Rémy sends to recruiters. Until it is built, the site opens on the GameBoy.
 
 Search engines only see the GameBoy for now. They come without a cookie, every portfolio gives the plain home page as its canonical address, and the sitemap only lists that page. The portfolios tell the same career under the same title: indexed together they would compete with each other.
 
 The rules are in `src/lib/portfolioChoice.ts`. A portfolio is one name in its list, and that name is also the folder of its pages.
 
-This is the fourth version of this decision. In the first, every portfolio answered on the same URLs, which forced the same pages on worlds that have no use for them. In the second, the inner URLs belonged to a simple version, decided against on 16 December 2026. In the third, the wheel turned on the first visit and at each reload. Rémy decided against it the same day.
+This is the fifth version of this decision. In the first, every portfolio answered on the same URLs, which forced the same pages on worlds that have no use for them. In the second, the inner URLs belonged to a simple version, decided against on 16 December 2026. In the third, the wheel turned on the first visit and at each reload. Rémy decided against it the same day. In the fourth, it only turned on a button. He changed it that evening: a wheel that is short, can be skipped and turns by itself only once covers part of the loading, instead of adding a wait. That only holds if the draw is made before any portfolio is loaded: a wheel that turned over the GameBoy, then reloaded the page for another one, would add its 1.5 seconds to two loadings.
 
 ## Considered Options
 
 - **A simple version, in plain pages, next to the portfolios:** rejected. It is one more site to design and keep up to date, to say what the portfolios already say. What it was for, search engines and browsers without 3D, only needs the words.
 - **The same pages in every portfolio:** rejected. A village, a building or a pile of boxes has its own way of showing projects, and copying a list of pages into each would flatten them.
 - **One URL per portfolio** (`/gameboy/projects`): rejected. The same content on several URLs competes with itself in search results, and the current URLs would need redirects.
-- **Turning the wheel on arrival and at each reload:** rejected. It stands between a visitor in a hurry and the work, and a browser gives a page no way to tell a hard refresh from a normal one.
+- **Turning the wheel at each reload:** rejected. It stands between a visitor in a hurry and the work, and a browser gives a page no way to tell a hard refresh from a normal one.
 - **Sending a shared link to the bare home page once the cookie is set:** rejected. The robots of social networks keep no cookie: they would show the GameBoy for every link.
 - **A `noindex` on the other portfolios:** rejected for now. Next to a canonical address that points at the home page, it says two opposite things about the one page that has to stay in search results.
 - **Choosing in the browser:** rejected. The visitor would see one portfolio flash before another, and every portfolio would be downloaded.
