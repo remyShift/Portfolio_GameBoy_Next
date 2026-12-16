@@ -74,19 +74,32 @@ describe('what a hand does when it lets go of the wheel', () => {
   it('launches a wheel that waits, with a mere press', () => {
     const hand = createHand(ABOVE, WHEEL);
 
-    expect(launchOf(hand, 'still')).toEqual({ direction: 1, isThrown: false });
+    expect(launchOf(hand, 'still', { isTakenAway: false })).toEqual({ direction: 1, isThrown: false });
   });
 
   it.each(['still', 'stopped'] as const)('throws a wheel that is %s the way it was turning it', (stage) => {
     const hand = createHand(ABOVE, WHEEL);
     hand.moveTo({ x: 120, y: 150 });
 
-    expect(launchOf(hand, stage)).toEqual({ direction: -1, isThrown: true });
+    expect(launchOf(hand, stage, { isTakenAway: false })).toEqual({ direction: -1, isThrown: true });
   });
 
   it('does not lose a result that the visitor only presses', () => {
     const hand = createHand(ABOVE, WHEEL);
 
-    expect(launchOf(hand, 'stopped')).toBeNull();
+    expect(launchOf(hand, 'stopped', { isTakenAway: false })).toBeNull();
+  });
+
+  it.each(['still', 'stopped'] as const)('throws a wheel that is %s when the phone takes the finger away', (stage) => {
+    const hand = createHand(ABOVE, WHEEL);
+    hand.moveTo({ x: 120, y: 150 });
+
+    expect(launchOf(hand, stage, { isTakenAway: true })).toEqual({ direction: -1, isThrown: true });
+  });
+
+  it('launches nothing when the phone takes away a finger that has only pressed', () => {
+    const hand = createHand(ABOVE, WHEEL);
+
+    expect(launchOf(hand, 'still', { isTakenAway: true })).toBeNull();
   });
 });

@@ -1,5 +1,5 @@
 import { drawPortfolio, type Portfolio, PORTFOLIOS } from '@/lib/portfolioChoice';
-import { createObservable, type Observed } from '@/scene/observable';
+import { createObservable, type Observable, type Observed } from '@/scene/observable';
 import { seatsFor } from './seats';
 import { createStages, type Stage } from './stages';
 import { createTurning, type Launch, type Turning } from './turning';
@@ -56,7 +56,7 @@ export function createDraw(loaded: Portfolio, chance: () => number): Draw {
 
   return {
     ...{ stage, portfolio, isLoaded, isWheelExpected, seconds, turned: turning.turned },
-    ...{ opening: openingOf({ stage, isLoaded }), ...choiceIn(stages, { portfolio, turning }) },
+    ...{ opening: openingOf({ stage, isLoaded }), ...waysIn(stages, { portfolio, turning }) },
     awaitWheel: () => {
       if (!isAt('arriving')) return;
       isWheelExpected.set(true);
@@ -74,9 +74,6 @@ export function createDraw(loaded: Portfolio, chance: () => number): Draw {
       turning.spinTo(portfolio.get(), launch);
       goTo('spinning');
     },
-    enter: () => {
-      if (isAt('stopped')) goTo('entering');
-    },
     advance: (elapsed) => turning.advance(stages.advance(elapsed)),
     skip: () => {
       portfolio.set(loaded);
@@ -88,32 +85,39 @@ export function createDraw(loaded: Portfolio, chance: () => number): Draw {
   };
 }
 
-interface Chosen {
-  portfolio: { set: (portfolio: Portfolio) => void };
+interface Given {
+  portfolio: Observable<Portfolio>;
   turning: Turning<Portfolio>;
 }
 
-/** The choice of a portfolio by hand, open over the wheel. */
-function choiceIn(
+/** Into the portfolio that came out, or into one chosen by hand. */
+function waysIn(
   { stage, isAt, goTo }: ReturnType<typeof createStages>,
-  { portfolio, turning }: Chosen,
-): Pick<Draw, 'openChoice' | 'closeChoice' | 'choose'> {
-  let stageBefore: Stage = 'still';
+  { portfolio, turning }: Given,
+): Pick<Draw, 'enter' | 'openChoice' | 'closeChoice' | 'choose'> {
+  let stageBeforeChoice: Stage = 'still';
+  const goIn = () => {
+    // Why: the camera goes to the top, and a hand may have turned the wheel since it stopped.
+    turning.rollTo(portfolio.get());
+    goTo('entering');
+  };
 
   return {
+    enter: () => {
+      if (isAt('stopped')) goIn();
+    },
     openChoice: () => {
       if (!isAt('still', 'stopped')) return;
-      stageBefore = stage.get();
+      stageBeforeChoice = stage.get();
       goTo('choosing');
     },
     closeChoice: () => {
-      if (isAt('choosing')) goTo(stageBefore);
+      if (isAt('choosing')) goTo(stageBeforeChoice);
     },
     choose: (chosen) => {
       if (!isAt('choosing')) return;
       portfolio.set(chosen);
-      turning.rollTo(chosen);
-      goTo('entering');
+      goIn();
     },
   };
 }

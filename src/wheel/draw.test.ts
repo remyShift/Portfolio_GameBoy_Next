@@ -155,6 +155,18 @@ describe('the way in', () => {
     expect(draw.stage.get()).toBe('leaving');
   });
 
+  it('leads into the portfolio that came out, even if a hand has turned the wheel since', () => {
+    const draw = drawAt('stopped');
+    draw.turnBy(1 / SEATS.length);
+    expect(portfolioAtTheTop(draw)).toBe('door-to-door');
+
+    draw.enter();
+    letPass(ENTRY_SECONDS + 0.1, draw);
+
+    expect(draw.portfolio.get()).toBe('gameboy');
+    expect(portfolioAtTheTop(draw)).toBe('gameboy');
+  });
+
   it.each(['still', 'spinning', 'choosing'] as const)('is closed while the wheel is %s', (stage) => {
     const draw = drawAt(stage);
 

@@ -51,10 +51,15 @@ export function createHand(start: Place, { center, radius }: SeenWheel): Hand {
   };
 }
 
+export interface LettingGo {
+  /** The phone needed the finger for something else. What it has turned still has to go on. */
+  isTakenAway: boolean;
+}
+
 /** How the hand launches the wheel when it lets go of it, if it does. */
-export function launchOf(hand: Hand, stage: Stage): Launch | null {
+export function launchOf(hand: Hand, stage: Stage, { isTakenAway }: LettingGo): Launch | null {
   if (!hand.isPressing()) return { direction: hand.direction(), isThrown: true };
-  return stage === 'still' ? { direction: 1, isThrown: false } : null;
+  return stage === 'still' && !isTakenAway ? { direction: 1, isThrown: false } : null;
 }
 
 function arm(center: Place, place: Place): Place {

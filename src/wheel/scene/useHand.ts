@@ -1,7 +1,7 @@
 import { useEffect } from 'react';
 import { useThree } from '@react-three/fiber';
 import { type Draw, SEATS } from '../draw';
-import { launchOf, type Place } from '../hand';
+import { type Hand, launchOf, type LettingGo, type Place } from '../hand';
 import { seatAt } from '../seats';
 import { followHand } from './followHand';
 import { aroundTheWheel, seenWheelOn } from './places';
@@ -19,6 +19,11 @@ export function useHand(draw: Draw) {
       if (portfolio) draw.choose(portfolio);
     };
 
+    const throwWith = (hand: Hand, lettingGo: LettingGo) => {
+      const launch = launchOf(hand, draw.stage.get(), lettingGo);
+      if (launch) draw.launch(launch);
+    };
+
     return followHand(canvas, {
       seenWheel: () => seenWheelOn(screen()),
       onMove: (turns) => {
@@ -27,9 +32,9 @@ export function useHand(draw: Draw) {
       },
       onLetGo: (hand, place) => {
         if (hand.isPressing()) pick(place);
-        const launch = launchOf(hand, draw.stage.get());
-        if (launch) draw.launch(launch);
+        throwWith(hand, { isTakenAway: false });
       },
+      onTakenAway: (hand) => throwWith(hand, { isTakenAway: true }),
     });
   }, [draw, canvas, get]);
 }

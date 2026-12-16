@@ -6,10 +6,12 @@ interface HandListeners {
   /** The hand turns the wheel by this much, in turns. */
   onMove: (turns: number) => void;
   onLetGo: (hand: Hand, place: Place) => void;
+  /** The browser takes the finger back: a gesture of the phone, or the screen that turns. */
+  onTakenAway: (hand: Hand) => void;
 }
 
 /** Follows the finger or the mouse that comes down on this element. Returns what stops listening. */
-export function followHand(element: HTMLElement, { seenWheel, onMove, onLetGo }: HandListeners): () => void {
+export function followHand(element: HTMLElement, { seenWheel, onMove, ...listeners }: HandListeners): () => void {
   const listening = new AbortController();
   const { signal } = listening;
   let hand: Hand | null = null;
@@ -26,15 +28,16 @@ export function followHand(element: HTMLElement, { seenWheel, onMove, onLetGo }:
     if (!event.isPrimary || !hand) return;
     const lettingGo = hand;
     hand = null;
-    onLetGo(lettingGo, placeIn(element, event));
+    if (event.type === 'pointercancel') listeners.onTakenAway(lettingGo);
+    else listeners.onLetGo(lettingGo, placeIn(element, event));
   };
 
   element.addEventListener('pointerdown', hold, { signal });
   element.addEventListener('pointermove', move, { signal });
   element.addEventListener('pointerup', letGo, { signal });
+  element.addEventListener('pointercancel', letGo, { signal });
   // Why: the wheel comes close to the edges of a phone, where Safari goes back a page with the finger that starts there.
   element.addEventListener('touchstart', (event) => event.preventDefault(), { signal, passive: false });
-  element.addEventListener('pointercancel', () => (hand = null), { signal });
   return () => listening.abort();
 }
 
