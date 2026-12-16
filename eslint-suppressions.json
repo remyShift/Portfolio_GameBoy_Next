@@ -1,17 +1,7 @@
 {
-  "src/content/contentParity.test.ts": {
-    "id-length": {
-      "count": 1
-    }
-  },
   "src/i18n/messages.test.ts": {
     "no-restricted-syntax": {
       "count": 2
-    }
-  },
-  "src/lib/localizedContent.test.ts": {
-    "id-length": {
-      "count": 1
     }
   },
   "src/lib/retroAudio.ts": {
