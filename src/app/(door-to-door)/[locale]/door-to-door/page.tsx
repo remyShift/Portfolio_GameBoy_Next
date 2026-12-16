@@ -28,7 +28,8 @@ export default async function DoorToDoorPage({ params }: { params: Params }) {
       name,
       fullName: t('floor', { number, name }),
       ring: floor === 'your-place' ? t('controls.write') : t('controls.ring', { name }),
-      answer: floor === 'school-42' ? t('answers.slammed', { name }) : t('answers.open', { name }),
+      opened: t('answers.opened', { name }),
+      slammed: t('answers.slammed', { name }),
     };
   });
 

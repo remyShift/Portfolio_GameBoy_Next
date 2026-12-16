@@ -31,7 +31,7 @@
       "write": "Chez vous : sonner pour m'écrire"
     },
     "answers": {
-      "open": "La porte s'ouvre : {name}.",
+      "opened": "La porte s'ouvre : {name}.",
       "slammed": "{name} : la porte claque, deux fois."
     },
     "floors": {

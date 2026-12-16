@@ -8,8 +8,9 @@ export interface FloorCopy {
   fullName: string;
   /** What its door does when it is pressed. */
   ring: string;
-  /** What its door did. */
-  answer: string;
+  /** What its door did when the character rang. */
+  opened: string;
+  slammed: string;
 }
 
 export type FloorsCopy = Record<Floor, FloorCopy>;

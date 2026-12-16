@@ -12,7 +12,8 @@ const FLOORS_COPY = writeEachFloor((floor, number) => ({
   name: floor,
   fullName: `Floor ${number}, ${floor}`,
   ring: `Ring at ${floor}`,
-  answer: `${floor} opens`,
+  opened: `${floor} opens`,
+  slammed: `${floor} is slammed`,
 }));
 const ZONE = { left: 10, top: 20, width: 100, height: 200 };
 

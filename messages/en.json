@@ -31,7 +31,7 @@
       "write": "Your place: ring to write to me"
     },
     "answers": {
-      "open": "The door opens: {name}.",
+      "opened": "The door opens: {name}.",
       "slammed": "{name}: the door is slammed, twice."
     },
     "floors": {

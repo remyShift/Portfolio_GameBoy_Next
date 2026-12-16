@@ -9,7 +9,8 @@ const FLOORS_COPY = writeEachFloor((floor, number) => ({
   name: floor,
   fullName: `Floor ${number}, ${floor}`,
   ring: `Ring at ${floor}`,
-  answer: `${floor} opens`,
+  opened: `${floor} opens`,
+  slammed: `${floor} is slammed`,
 }));
 
 describe('FloorPanel', () => {

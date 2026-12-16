@@ -7,9 +7,11 @@ export default function SpokenTour({ tour, floors }: { tour: Tour; floors: Floor
   const floor = useObservable(tour.floor);
   const answer = useObservable(tour.answer);
 
+  const { fullName } = floors[floor];
+
   return (
     <p role="status" className="sr-only">
-      {answer ? floors[answer.floor].answer : floors[floor].fullName}
+      {answer ? floors[answer.floor][answer.isOpen ? 'opened' : 'slammed'] : fullName}
     </p>
   );
 }
