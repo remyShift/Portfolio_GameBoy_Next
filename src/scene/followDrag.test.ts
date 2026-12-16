@@ -2,6 +2,8 @@ import { fireEvent } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { type Drag, followDrag } from './followDrag';
 
+type PointerType = 'mouse' | 'touch' | 'pen';
+
 describe('dragging a scene', () => {
   let stage: HTMLElement;
   let canvas: HTMLElement;
@@ -33,12 +35,12 @@ describe('dragging a scene', () => {
     if (!element) throw new Error(`No ${selector}`);
     return element;
   };
-  const pointer = (pointerType: 'mouse' | 'touch') => ({ pointerId: 1, isPrimary: true, button: 0, pointerType });
-  const press = (element: HTMLElement, type: 'mouse' | 'touch') =>
+  const pointer = (pointerType: PointerType) => ({ pointerId: 1, isPrimary: true, button: 0, pointerType });
+  const press = (element: HTMLElement, type: PointerType) =>
     fireEvent.pointerDown(element, { ...pointer(type), clientX: 100, clientY: 100 });
-  const moveTo = (x: number, y: number, type: 'mouse' | 'touch') =>
+  const moveTo = (x: number, y: number, type: PointerType) =>
     fireEvent.pointerMove(stage, { ...pointer(type), clientX: 100 + x, clientY: 100 + y });
-  const letGo = (type: 'mouse' | 'touch') => fireEvent.pointerUp(stage, pointer(type));
+  const letGo = (type: PointerType) => fireEvent.pointerUp(stage, pointer(type));
 
   /** Whether the browser may do what it wants with the finger that moves. */
   const canPageScroll = () => fireEvent.touchMove(stage);
@@ -53,12 +55,12 @@ describe('dragging a scene', () => {
     expect(happened).toEqual(['held', { x: 1, y: 2 }, { x: 4, y: 0 }, 'let go']);
   });
 
-  it('leaves the finger that starts up or down to the page', () => {
-    press(canvas, 'touch');
-    moveTo(1, -1, 'touch');
-    moveTo(3, -8, 'touch');
-    moveTo(60, -8, 'touch');
-    letGo('touch');
+  it.each(['touch', 'pen'] as const)('leaves the %s that starts up or down to the page', (type) => {
+    press(canvas, type);
+    moveTo(1, -1, type);
+    moveTo(3, -8, type);
+    moveTo(60, -8, type);
+    letGo(type);
 
     expect(happened).toEqual(['held', 'let go']);
   });

@@ -17,7 +17,7 @@ interface Gesture {
   last: Drag;
   /** How far it has to go before it drags. */
   slack: number;
-  /** Whether it is ours rather than one that scrolls the page. Unknown until a finger has moved a little. */
+  /** Whether it is ours rather than one that scrolls the page. Unknown until a finger or a pen has moved a little. */
   isOurs: boolean;
   isDragging: boolean;
 }
@@ -82,7 +82,7 @@ function gestureFrom(event: PointerEvent): Gesture {
   const start = placeOf(event);
   // Anything laid over the scene may be waiting for a tap.
   const slack = event.target instanceof HTMLCanvasElement ? 0 : FURTHEST_MOVE_OF_A_TAP;
-  return { start, last: start, slack, isOurs: event.pointerType !== 'touch', isDragging: false };
+  return { start, last: start, slack, isOurs: event.pointerType === 'mouse', isDragging: false };
 }
 
 function gestureAfter(gesture: Gesture, at: Drag): Gesture | 'scrolls' {
