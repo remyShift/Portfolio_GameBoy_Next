@@ -65,7 +65,7 @@
       ]
     },
     "your-place": {
-      "hook": "Je cherche une mission à partir du {date}, à Lyon ou en télétravail. J'ai sonné, il ne reste plus qu'à m'ouvrir.",
+      "hook": "Je cherche un poste ou une mission à temps plein à partir du {date}, côté front ou fullstack, à Lyon ou en télétravail. J'ai sonné, il ne reste plus qu'à m'ouvrir.",
       "story": []
     }
   },

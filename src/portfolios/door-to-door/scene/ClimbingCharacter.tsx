@@ -25,9 +25,9 @@ const TITLE_HEIGHT = 52;
 const PANEL = { height: 170, width: 130 };
 // The words of a door and the address of the last one, over the panel. On a wider screen they are beside the door.
 const WORDS_HEIGHT = 150;
-const INVITATION_HEIGHT = 230;
+const INVITATION_HEIGHT = 255;
 // The last door says less on a screen that is not as high as this, for the address to fit: see its words.
-const SHORT_SCREEN = { height: 700, invitation: 200 };
+const SHORT_SCREEN = { height: 700, invitation: 225 };
 
 export interface ClimbingCharacterProps {
   tour: Tour;

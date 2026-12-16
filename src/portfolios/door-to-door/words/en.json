@@ -65,7 +65,7 @@
       ]
     },
     "your-place": {
-      "hook": "I'm looking for freelance work from {date}, in Lyon or remote. I've rung the bell, now it's your turn to open.",
+      "hook": "I'm looking for a full-time job or contract from {date}, front end or full stack, in Lyon or remote. I've rung the bell, now it's your turn to open.",
       "story": []
     }
   },
