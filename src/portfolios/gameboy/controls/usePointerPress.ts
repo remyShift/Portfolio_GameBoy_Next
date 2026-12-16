@@ -1,4 +1,5 @@
 import { type MouseEvent, type PointerEvent, useRef } from 'react';
+import { KEEPS_POINTER } from '@/scene/followDrag';
 import type { Button, Buttons } from '../buttons';
 import { usePointerTap } from './usePointerTap';
 
@@ -31,7 +32,9 @@ export function usePointerPress({ buttons, isReadyToPlay, buttonUnder }: Pointer
       hold(event);
     },
     onPointerMove: (event: PointerEvent<HTMLElement>) => {
-      if (event.currentTarget.hasPointerCapture(event.pointerId)) hold(event);
+      tap.onPointerMove(event);
+      // Why: a phone captures the finger by itself, even when the button does not hold it.
+      if (isHoldingRef.current && event.currentTarget.hasPointerCapture(event.pointerId)) hold(event);
     },
     onPointerUp: (event: PointerEvent<HTMLElement>) => {
       release(event);
@@ -42,6 +45,7 @@ export function usePointerPress({ buttons, isReadyToPlay, buttonUnder }: Pointer
       tap.onPointerCancel();
     },
     onLostPointerCapture: release,
+    ...(isReadyToPlay && KEEPS_POINTER),
     ...WITHOUT_FOCUS_NOR_MENU,
   };
 }

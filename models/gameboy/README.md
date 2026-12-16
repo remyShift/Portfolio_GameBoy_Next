@@ -31,6 +31,6 @@ Axes are those of three.js: x to the right, y up, z towards the player. The cons
 | `Cartridge`                                                                   | Clone it for each project, and clone `Cartridge_Plastic` to change its colour                |
 | `Cartridge_Label`                                                             | Flat, 1.32 x 0.8, its own UVs from 0 to 1, for the image of the project                      |
 | `Cartridge_Slot`                                                              | Empty: position and rotation of a cartridge once inserted                                    |
-| `Charm`                                                                       | Hangs from `Lid`, in one piece: swings around x, and around z away from it                     |
+| `Charm`                                                                       | Hangs from `Lid`, in one piece: swings around x, and around z away from it                   |
 
 A texture set by hand on `Screen` or `Cartridge_Label` needs `flipY = false`, as for any glTF model.

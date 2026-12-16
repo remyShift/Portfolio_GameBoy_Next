@@ -8,7 +8,7 @@ describe('pressing a button laid over the console', () => {
   let presses: Button[];
 
   beforeEach(() => {
-    // jsdom captures no pointer.
+    // jsdom captures no pointer. A phone captures the finger by itself.
     Object.assign(HTMLElement.prototype, { setPointerCapture: () => {}, hasPointerCapture: () => true });
     buttons = createButtons();
     presses = [];
@@ -94,13 +94,51 @@ describe('pressing a button laid over the console', () => {
     });
   });
 
-  it('leaves the finger that slides away', () => {
-    render(buttonWhen('travelling'));
+  describe('slid further than a tap, to turn the console', () => {
+    const slide = (clientX: number) => fireEvent.pointerMove(screen.getByRole('button'), { pointerId: 1, clientX });
 
-    fingerDown();
-    fireEvent.pointerUp(screen.getByRole('button'), { pointerId: 1, clientX: 80 });
+    it('is not pressed, even when the browser sends a click', () => {
+      render(buttonWhen('travelling'));
 
-    expect(presses).toEqual([]);
+      fingerDown();
+      fireEvent.pointerUp(screen.getByRole('button'), { pointerId: 1, clientX: 80 });
+      fireEvent.click(screen.getByRole('button'), { detail: 1 });
+
+      expect(presses).toEqual([]);
+    });
+
+    it('is not pressed by a pointer that comes back to it', () => {
+      render(buttonWhen('travelling'));
+
+      fingerDown();
+      slide(80);
+      slide(0);
+      fingerUp();
+
+      expect(presses).toEqual([]);
+    });
+
+    it('is not pressed when the console takes the pointer before it goes up', () => {
+      render(buttonWhen('travelling'));
+
+      fingerDown();
+      slide(80);
+      fireEvent.click(screen.getByRole('button'), { detail: 1 });
+
+      expect(presses).toEqual([]);
+    });
+
+    it('answers the next tap', () => {
+      render(buttonWhen('travelling'));
+
+      fingerDown();
+      slide(80);
+      fingerUp();
+      fingerDown();
+      fingerUp();
+
+      expect(presses).toEqual(['a']);
+    });
   });
 
   it.each([

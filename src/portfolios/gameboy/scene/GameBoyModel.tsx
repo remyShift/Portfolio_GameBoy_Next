@@ -4,7 +4,7 @@ import { useMemo } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import { type Camera, MathUtils, type Object3D, PerspectiveCamera, Vector3 } from 'three';
 import { type Shot, turnOf } from '@/scene/fitShot';
-import { canReachButtons, canTurn, type ConsoleMotion, followVisitor, isAtRest, limitsAt } from '../consoleMotion';
+import { canReachButtons, canTurn, type ConsoleMotion, followVisitor, isAtRest } from '../consoleMotion';
 import type { GameBoy, TouchZones } from '../gameBoy';
 import { blendAt, canPlayAt, canSeeScreenAt, type Framing, poseAt, shouldInviteToScrollAt } from '../journey';
 import Cartridges from './cartridges/Cartridges';
@@ -13,6 +13,7 @@ import { useWayToPlay } from './cartridges/useWayToPlay';
 import { type Framings, framingsIn, LID_ANGLES, placeOf, rotationOf, stepBackFor } from './framings';
 import { nodeOf } from './nodes';
 import { touchZonesIn } from './touchZones';
+import { useCharm } from './useCharm';
 import { useConsoleMotion } from './useConsoleMotion';
 import { useMountainScreen } from './useMountainScreen';
 import { usePressedButtons } from './usePressedButtons';
@@ -25,32 +26,39 @@ const BEFORE_THE_CARTRIDGES = -1;
 interface GameBoyModelProps {
   model: Object3D;
   gameBoy: GameBoy;
+  stage: HTMLElement;
 }
 
 /** The console and its cartridges, seen, turned and played as the visitor asks. */
-export default function GameBoyModel({ model, gameBoy }: GameBoyModelProps) {
-  const { visitorRef, motionRef } = useConsoleMotion(gameBoy.buttons);
+export default function GameBoyModel({ model, gameBoy, stage }: GameBoyModelProps) {
+  const { visitorRef, motionRef } = useConsoleMotion(gameBoy.buttons, stage);
   const framings = useFramings();
   const pictures = useProjectPictures();
+  const swingCharm = useCharm(model);
   usePressedButtons(model, gameBoy);
   useMountainScreen(model, gameBoy, { visitorRef, pictures });
   useWayToPlay(gameBoy.cartridges, visitorRef);
 
-  useFrame(({ camera, size, gl, invalidate }, elapsed) => {
-    const motion = followVisitor(motionRef.current, visitorRef.current, Math.min(elapsed, LONGEST_FRAME));
+  useFrame(({ camera, size, invalidate }, elapsed) => {
+    const visitor = visitorRef.current;
+    const passed = Math.min(elapsed, LONGEST_FRAME);
+    const motion = followVisitor(motionRef.current, visitor, passed);
     motionRef.current = motion;
     gameBoy.isScreenInSight.set(canSeeScreenAt(motion.scrolled));
     gameBoy.isReadyToPlay.set(canPlayAt(motion.scrolled));
     gameBoy.isInvitingToScroll.set(shouldInviteToScrollAt(motion.scrolled));
-    gl.domElement.classList.toggle('cursor-grab', canTurn(motion));
+    stage.classList.toggle('cursor-grab', canTurn(motion));
 
     const shot = shotOf(motion, framings);
     placeCamera(camera, shot);
     moveLid(model, blendAt(poseAt(motion.scrolled), LID_ANGLES));
     model.quaternion.copy(rotationOf(motion.turn, shot.azimuth));
     model.position.copy(placeOf(model.quaternion));
-    moveTouchZones(gameBoy, canReachButtons(motion) ? touchZonesIn(model, { camera, ...size }) : null);
-    if (!isAtRest(motion, visitorRef.current)) invalidate();
+    const isCharmSwinging = swingCharm(visitor.prefersLessMotion ? Infinity : passed);
+    // Why: the pointer that drags the console may come from one of them, and an iPhone loses a finger whose button goes away.
+    if (!visitor.isHolding)
+      moveTouchZones(gameBoy, canReachButtons(motion) ? touchZonesIn(model, { camera, ...size }) : null);
+    if (isCharmSwinging || !isAtRest(motion, visitor)) invalidate();
   }, BEFORE_THE_CARTRIDGES);
 
   return (
@@ -83,7 +91,7 @@ function useFramings(): Framings {
 }
 
 function shotOf({ scrolled, turn }: ConsoleMotion, { inPlace, turned }: Framings): Shot {
-  const stepBack = stepBackFor(turn, limitsAt(scrolled));
+  const stepBack = stepBackFor(turn);
   const near = shotAt(scrolled, inPlace);
   const far = shotAt(scrolled, turned);
   const blend = (part: keyof Shot) => MathUtils.lerp(near[part], far[part], stepBack);
@@ -124,6 +132,4 @@ function placeCamera(camera: Camera, shot: Shot) {
 
 function moveLid(model: Object3D, angle: number) {
   nodeOf(model, 'Lid').rotation.x = angle;
-  // The charm hangs from the lid, whatever its angle.
-  nodeOf(model, 'Charm').rotation.x = -angle;
 }

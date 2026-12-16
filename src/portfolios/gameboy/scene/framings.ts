@@ -1,6 +1,6 @@
 import { Euler, Quaternion, Vector3 } from 'three';
 import { fitShot, type Reach, type Shot } from '@/scene/fitShot';
-import { SIDEWAYS_LIMITS, TILT_LIMITS, type Turn } from '../consoleMotion';
+import { TILT_LIMIT, type Turn } from '../consoleMotion';
 import type { Framing } from '../journey';
 
 const UP = new Vector3(0, 1, 0);
@@ -52,10 +52,13 @@ const VIEWS: Record<Framing, View> = { closed: CLOSED, threeQuarter: THREE_QUART
 // The middle of the open console, lid included: turned around anything else, it would swing from side to side.
 const PIVOT = new Vector3(0, 0, -0.45);
 // Turned, a corner may leave the view a little: better than a console that shrinks under the finger.
-const ROOM_TO_TURN = 1.14;
-// Turned this far, or to the limit of its stop, the console is seen from as far as it ever is.
-const WIDEST_TURN = 0.8;
-const SWEEP = Array.from({ length: 13 }, (_, step) => step / 6 - 1);
+const ROOM_TO_TURN = 1.05;
+// Turned this far, or leaning to its limit, the console is seen from as far as it ever is.
+const WIDEST_TURN = 0.7;
+// All the way round, upright and leaning on either side.
+const SWEEP: Turn[] = Array.from({ length: 12 }, (_, step) => (step / 6) * Math.PI).flatMap((sideways) =>
+  [-TILT_LIMIT, 0, TILT_LIMIT].map((tilt) => ({ sideways, tilt })),
+);
 
 /** The framings in a view this wide and this high. They never depend on how the console is turned: the camera keeps still. */
 export function framingsIn(halfWidth: number, halfHeight: number): Framings {
@@ -70,15 +73,18 @@ export function framingsIn(halfWidth: number, halfHeight: number): Framings {
 
   return {
     inPlace,
-    // Only where it turns all the way round: where one plays, it barely moves.
-    turned: { ...inPlace, threeQuarter: shotOf('threeQuarter', turnsAt('threeQuarter'), roomToTurn) },
+    // Only where it turns: at the two other stops, it keeps still.
+    turned: {
+      ...inPlace,
+      threeQuarter: shotOf('threeQuarter', SWEEP, roomToTurn),
+      play: shotOf('play', SWEEP, roomToTurn),
+    },
   };
 }
 
 /** From 0 for the camera in place to 1 for the one that leaves room to turn. */
-export function stepBackFor({ sideways, tilt }: Turn, limits: Turn): number {
-  const partOf = (angle: number, limit: number) => (limit > 0 ? Math.min(Math.abs(angle) / limit, 1) : 0);
-  const part = Math.max(partOf(sideways, Math.min(limits.sideways, WIDEST_TURN)), partOf(tilt, limits.tilt));
+export function stepBackFor({ sideways, tilt }: Turn): number {
+  const part = Math.min(Math.max(Math.abs(sideways) / WIDEST_TURN, Math.abs(tilt) / TILT_LIMIT), 1);
   return part * part * (3 - 2 * part);
 }
 
@@ -89,12 +95,6 @@ function shotsOf(shotOf: (framing: Framing) => Shot): Shots {
     play: shotOf('play'),
     screen: shotOf('screen'),
   };
-}
-
-function turnsAt(framing: Framing): Turn[] {
-  return SWEEP.flatMap((part) =>
-    [-1, 1].map((lean) => ({ sideways: part * SIDEWAYS_LIMITS[framing], tilt: lean * TILT_LIMITS[framing] })),
-  );
 }
 
 function pointsTurned({ points, azimuth }: View, turns: readonly Turn[]): Vector3[] {

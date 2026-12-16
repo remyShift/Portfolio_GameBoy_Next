@@ -6,7 +6,7 @@ import { followArrows } from '@/scene/followArrows';
 import { followDrag } from '@/scene/followDrag';
 import { followKeys } from '@/scene/followKeys';
 import type { Buttons } from '../buttons';
-import { consoleAt, type ConsoleMotion, followVisitor, turnConsole, type Visitor } from '../consoleMotion';
+import { canTurn, consoleAt, type ConsoleMotion, followVisitor, turnConsole, type Visitor } from '../consoleMotion';
 import { canPlayAt } from '../journey';
 import { buttonUnder } from '../keys';
 
@@ -16,10 +16,9 @@ interface FollowedVisitor {
 }
 
 /** Listens to the scroll, the pointer and the keyboard, and asks for a drawing when the visitor does something. */
-export function useConsoleMotion(buttons: Buttons): FollowedVisitor {
+export function useConsoleMotion(buttons: Buttons, stage: HTMLElement): FollowedVisitor {
   const visitorRef = useRef<Visitor>({ scrolled: 0, isHolding: false, steering: 0, prefersLessMotion: false });
   const motionRef = useRef<ConsoleMotion>(consoleAt(0));
-  const canvas = useThree((state) => state.gl.domElement);
   const screenHeight = useThree((state) => state.size.height);
   const invalidate = useThree((state) => state.invalidate);
 
@@ -44,7 +43,8 @@ export function useConsoleMotion(buttons: Buttons): FollowedVisitor {
 
   useEffect(
     () =>
-      followDrag(canvas, {
+      followDrag(stage, {
+        canDrag: () => canTurn(motionRef.current),
         onHold: () => updateVisitor({ isHolding: true }),
         onLetGo: () => updateVisitor({ isHolding: false }),
         onDrag: (drag) => {
@@ -52,7 +52,7 @@ export function useConsoleMotion(buttons: Buttons): FollowedVisitor {
           invalidate();
         },
       }),
-    [canvas, invalidate, updateVisitor],
+    [stage, invalidate, updateVisitor],
   );
 
   return { visitorRef, motionRef };
