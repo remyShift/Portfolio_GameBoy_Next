@@ -8,6 +8,8 @@ export interface Music {
   state: Observed<MusicState>;
   isOn: () => boolean;
   switchTo: (isOn: boolean) => void;
+  /** The console shows up. It starts by itself only where the visitor already pressed something. */
+  enter: (page: { isAudioUnlocked: boolean }) => void;
   /** To call from what the visitor does: a browser plays nothing before. */
   start: () => void;
   stop: () => void;
@@ -32,6 +34,10 @@ export function createMusic(choice: SwitchSetting): Music {
     isOn: choice.isOn,
     switchTo: (isOn) => {
       choice.switchTo(isOn);
+      update();
+    },
+    enter: ({ isAudioUnlocked }) => {
+      isStarted = isAudioUnlocked;
       update();
     },
     start: () => {

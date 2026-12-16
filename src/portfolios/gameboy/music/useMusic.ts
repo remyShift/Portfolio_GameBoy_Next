@@ -7,16 +7,16 @@ import type { Music } from './music';
 import { playMusic } from './musicPlayer';
 
 /** Plays the music of the console, from the first button pressed until the visitor leaves the page. */
-export function useMusic({ buttons, music }: GameBoy) {
+export function useMusic({ music }: GameBoy) {
   useEffect(() => {
-    const stopListening = [followMusic(music), followVisitor(music), buttons.onPress(music.start)];
-    // Why: a change of language builds another console, whose music the visitor is already waiting for.
-    if (isAudioUnlocked()) music.start();
+    const stopListening = [followMusic(music), followVisitor(music)];
+    // Why: a change of language builds another console, on a page that already plays sounds.
+    music.enter({ isAudioUnlocked: isAudioUnlocked() });
     return () => {
       music.stop();
       stopListening.forEach((stop) => stop());
     };
-  }, [buttons, music]);
+  }, [music]);
 }
 
 function followMusic({ state }: Music): () => void {

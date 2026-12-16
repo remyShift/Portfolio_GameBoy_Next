@@ -62,6 +62,7 @@ export function createGameBoy(copy: MountainCopy): GameBoy {
   buttons.onPress((press) => {
     if (screen.get().isLit) pressOnScreen(press, { mountain, cartridges });
     screen.set(screenAfter(screen.get(), press.button));
+    music.start();
   });
   mountain.onRequest((request) => {
     if (request.kind === 'open-project') cartridges.pressCartridge(request.project);

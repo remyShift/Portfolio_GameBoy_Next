@@ -66,4 +66,24 @@ describe('the music of the console', () => {
 
     expect(music.state.get()).toBe('silent');
   });
+
+  it('waits for a press when the console shows up on a page where nothing can be heard yet', () => {
+    music.enter({ isAudioUnlocked: false });
+
+    expect(music.state.get()).toBe('silent');
+  });
+
+  it('goes on without a press in the console that a change of language builds', () => {
+    music.enter({ isAudioUnlocked: true });
+
+    expect(music.state.get()).toBe('playing');
+  });
+
+  it('stays off through a change of language', () => {
+    choice.switchTo(false);
+
+    music.enter({ isAudioUnlocked: true });
+
+    expect(music.state.get()).toBe('silent');
+  });
 });
