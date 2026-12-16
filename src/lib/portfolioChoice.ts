@@ -15,7 +15,7 @@ export const PORTFOLIO_KEY = 'portfolio';
 /** The name of the parameter of the link that brings the wheel back. Its value is the portfolio that the visitor leaves. */
 export const LEAVING_KEY = 'leaving';
 
-/** The one that answers when nothing is chosen. Its pages are those of the home page, without any inner route. */
+/** The one that answers when nothing is chosen, on the route of the home page itself. */
 export const FIRST_PORTFOLIO: Portfolio = 'gameboy';
 
 interface Visit {
@@ -60,8 +60,9 @@ function homeOf({ asked, left, remembered, isSomeoneWatching, chance }: Visit, l
   const rememberedPortfolio = leftPortfolio ? undefined : portfolioNamed(remembered);
   const chosen = askedPortfolio ?? rememberedPortfolio ?? (isSomeoneWatching ? undefined : FIRST_PORTFOLIO);
   if (chosen) {
-    const innerRoute = chosen === FIRST_PORTFOLIO ? null : `/${locale}/${chosen}`;
     const isToRemember = askedPortfolio !== undefined;
+    // Why its own page for a link: a robot that reads it shows this portfolio, and the wheel for the bare address.
+    const innerRoute = chosen === FIRST_PORTFOLIO && !isToRemember ? null : `/${locale}/${chosen}`;
     return { portfolio: chosen, innerRoute, isToRemember, canBeKept: !isToRemember };
   }
 
@@ -82,7 +83,7 @@ export function drawPortfolio(chance: number, left?: Portfolio): Portfolio {
 
 /** The pages of a portfolio that only answer under the address of the home page. */
 function innerPagesOf(portfolio: Portfolio): string[] {
-  return portfolio === FIRST_PORTFOLIO ? [underTheWheel(portfolio)] : [portfolio, underTheWheel(portfolio)];
+  return [portfolio, underTheWheel(portfolio)];
 }
 
 /** The page of a portfolio that opens with the wheel turning over it. */

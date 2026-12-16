@@ -118,6 +118,14 @@ describe('the home page', () => {
     });
   });
 
+  it.each(PORTFOLIOS)('has a page of its own for the link to %s, with the preview of that portfolio', (asked) => {
+    const shared = answerTo({ ...FIRST_VISIT, asked, isSomeoneWatching: false });
+    const bare = answerTo({ ...FIRST_VISIT, isSomeoneWatching: false });
+
+    expect(shared).toMatchObject({ innerRoute: `/en/${asked}` });
+    expect(bare).toMatchObject({ portfolio: 'gameboy', innerRoute: null });
+  });
+
   it('ignores a link to a portfolio that does not exist', () => {
     const answer = answerTo({ ...FIRST_VISIT, asked: 'village', remembered: 'door-to-door' });
 
@@ -146,6 +154,12 @@ describe('any other address', () => {
     expect(answerTo({ ...FIRST_VISIT, pathname })).toEqual({ kind: 'redirect', home, portfolio: 'door-to-door' });
   });
 
+  it('sends the page of the link to the GameBoy to the home page with the GameBoy', () => {
+    const answer = answerTo({ ...FIRST_VISIT, pathname: '/fr/gameboy' });
+
+    expect(answer).toEqual({ kind: 'redirect', home: '/fr', portfolio: 'gameboy' });
+  });
+
   it('sends the GameBoy under its wheel, an inner route too, to the home page with the GameBoy', () => {
     const answer = answerTo({ ...FIRST_VISIT, pathname: '/fr/gameboy/wheel' });
 
@@ -155,8 +169,6 @@ describe('any other address', () => {
   it.each([
     '/nope',
     '/fr/nope',
-    '/gameboy',
-    '/fr/gameboy',
     '/door-to-door/nope',
     '/door-to-door/wheel/nope',
     '/wheel',

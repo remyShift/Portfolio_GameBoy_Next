@@ -38,7 +38,7 @@ describe('a visit to the home page', () => {
   it('remembers the GameBoy too when a link asks for it', () => {
     const response = visit('/fr?portfolio=gameboy', 'portfolio=door-to-door');
 
-    expect(getRewrittenUrl(response)).toBeNull();
+    expect(getRewrittenUrl(response)).toBe(`${SITE}/fr/gameboy?portfolio=gameboy`);
     expect(response.cookies.get('portfolio')?.value).toBe('gameboy');
   });
 

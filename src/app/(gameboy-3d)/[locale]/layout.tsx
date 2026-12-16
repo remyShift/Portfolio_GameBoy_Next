@@ -4,6 +4,7 @@ import { SpeedInsights } from '@vercel/speed-insights/next';
 import { NextIntlClientProvider } from 'next-intl';
 import { setRequestLocale } from 'next-intl/server';
 import { routing } from '@/i18n/routing';
+import { iconOf } from '@/lib/pageMetadata';
 import { SITE_URL } from '@/lib/siteUrls';
 import { pressStart2P } from '@/portfolios/gameboy/fonts';
 import '@/portfolios/gameboy/gameboy.css';
@@ -23,7 +24,7 @@ export const viewport: Viewport = {
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
-  icons: { icon: '/assets/icons/gameboy.ico' },
+  icons: { icon: iconOf('gameboy') },
 };
 
 export function generateStaticParams() {
