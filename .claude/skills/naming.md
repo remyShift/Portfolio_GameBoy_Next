@@ -11,14 +11,14 @@ A good name replaces a comment. A bad name lies about intent and makes the code 
 These words mean nothing. If a module is called `userHelper`, ask yourself **what it actually does** and name it by its intent.
 
 ```
-NO  src/utils/Global/breadcrumbLinks.tsx
-YES src/lib/navigation.ts  (export breadcrumbOf)
+NO  src/utils/links.ts
+YES src/lib/portfolioLinks.ts  (export linkTo)
 
 NO  dateHelper.ts
-YES formatRelativeDate.ts
+YES longDate.ts  (export writeLongDate)
 
-NO  userDataManager.ts
-YES userProfileRepository.ts
+NO  storageManager.ts
+YES browserStorage.ts
 ```
 
 ### Functions = verbs
@@ -26,8 +26,8 @@ YES userProfileRepository.ts
 A function *does* something. Its name starts with a verb.
 
 ```
-YES createVolumeSetting(), sendContactEmail(), getClientKey(), checkRateLimit()
-NO  breadcrumb(), email(), clientKey(), rateLimit()   (look like data)
+YES createVolumeSetting(), writeLongDate(), drawPortfolio(), keepsCookies()
+NO  volumeSetting(), longDate(), portfolio(), cookies()   (look like data)
 ```
 
 ### Variables and types = nouns
@@ -35,9 +35,9 @@ NO  breadcrumb(), email(), clientKey(), rateLimit()   (look like data)
 A variable is a *thing*, not an action.
 
 ```
-YES const project: Project = ...
-YES type ContactFormValues = ...
-NO  const buildProject = projectFromApi   (variable named like a function)
+YES const portfolio: Portfolio = ...
+YES type Period = ...
+NO  const drawPortfolio = portfolioNamed(asked)   (variable named like a function)
 ```
 
 ### Booleans = predicates
@@ -45,8 +45,8 @@ NO  const buildProject = projectFromApi   (variable named like a function)
 Prefix with `is`, `has`, `can`, `should`, `will`.
 
 ```
-YES isValid, hasPermission, canSubmit, shouldRetry
-NO  valid, permission, submit, retry
+YES isRinging, hasExplored, canBeKept, isSheetOpen
+NO  ringing, explored, kept, sheet
 ```
 
 ## Precision > brevity
@@ -55,9 +55,9 @@ A short ambiguous name is worse than a long explicit one.
 
 ```
 NO  const d = new Date()                           // d = ?
-NO  const data = fetchUser()                       // data of what?
-YES const submittedAt = new Date()
-YES const user = fetchUser()
+NO  const data = storiesIn(locale)                 // data of what?
+YES const openedAt = new Date()
+YES const stories = storiesIn(locale)
 ```
 
 Exceptions: classic iterators (`i`, `j`) and trivial lambda parameters (`x => x * 2`).
@@ -65,8 +65,8 @@ Exceptions: classic iterators (`i`, `j`) and trivial lambda parameters (`x => x 
 ## No invented abbreviations
 
 ```
-YES pathname, currentUser, contactFormSchema
-NO  pn, cu, ctctFrmSch
+YES pathname, rememberedPortfolio, createVolumeSetting
+NO  pn, remPf, crtVolSet
 ```
 
 Standard domain abbreviations are fine: `url`, `api`, `id`, `db`, `env`.
@@ -83,21 +83,20 @@ YES const userList: User[]
 
 | Element | Convention | Example |
 |---|---|---|
-| React component | PascalCase | `ContactPage.tsx` |
-| Hook | camelCase with `use` | `useIsInView.ts` |
+| React component | PascalCase | `GameBoyStage.tsx` |
+| Hook | camelCase with `use` | `useObservable.ts` |
 | Utility function | camelCase, verb | `createVolumeSetting` |
-| Type | PascalCase | `Project`, `ContactFormValues` |
-| Top-level constant | SCREAMING_SNAKE_CASE | `VALID_PATHS`, `RATE_LIMIT` |
-| Zod schema | camelCase + `Schema` | `contactFormSchema` |
-| Feature folder | kebab-case | `fun-stats/` |
+| Type | PascalCase | `Portfolio`, `Period` |
+| Top-level constant | SCREAMING_SNAKE_CASE | `PORTFOLIOS`, `LINE_LENGTH` |
+| Feature folder | kebab-case | `door-to-door/` |
 
 ## Test file naming
 
 ```
-YES navigation.test.tsx   (next to the file under test)
-YES contactForm.test.ts
-NO  test-navigation.ts
-NO  navigationSpec.tsx
+YES portfolioChoice.test.ts   (next to the file under test)
+YES DoorWords.test.tsx
+NO  test-portfolioChoice.ts
+NO  DoorWordsSpec.tsx
 ```
 
 ## Exports
