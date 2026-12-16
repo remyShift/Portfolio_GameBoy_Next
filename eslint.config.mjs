@@ -196,7 +196,7 @@ const config = [
     files: SCENE_FILES,
     rules: { '@typescript-eslint/no-magic-numbers': 'off' },
   },
-  keepOutOfOtherPortfolios(['src/scene/**']),
+  keepOutOfOtherPortfolios(['src/scene/**', 'src/wheel/**']),
   ...PORTFOLIOS.map(({ name, routes }) =>
     keepOutOfOtherPortfolios([`src/portfolios/${name}/**`, `src/app/${routes}/**`], name),
   ),
