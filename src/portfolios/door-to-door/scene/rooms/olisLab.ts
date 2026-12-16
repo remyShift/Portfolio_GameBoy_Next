@@ -38,7 +38,6 @@ const SHOP: Sketch = {
   solids: [
     ...OLD_WALL.map((wall) => block(wall, [WALL, WALL - 6], { paint: PAPER })),
     block(NEW_PANEL, [WALL, WALL - 6], { paint: PAPER }),
-    ...[90, 250, 410, 570].flatMap((y) => panelDots(70, y, WALL)),
   ],
   strokes: [...OLD_WALL.flatMap((wall) => bricksOn(wall, WALL + 2)), ...LADDER],
 };

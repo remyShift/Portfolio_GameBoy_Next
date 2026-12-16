@@ -1,6 +1,6 @@
 import { type Sketch, type Solid, type Stroke, THICK } from '../building/sketch';
 import { FRONT_ROW } from '../drawing/audience';
-import { ACCENT, INK, PAPER } from '../drawing/marks';
+import { INK, PAPER } from '../drawing/marks';
 import { STANDING_MICROPHONE } from '../drawing/standingMicrophone';
 import type { Decor } from './decor';
 import { block } from './shapes';
@@ -47,7 +47,6 @@ const SCENE: Sketch = {
     block(STAGE, [-110, -318], { paint: PAPER, line: THICK }),
     curtain(-250, -120),
     curtain(150, 40),
-    block({ left: -235, right: 235, bottom: 126, top: 150 }, [-106, -112], { paint: ACCENT }),
     {
       outline: [
         { x: -66, y: 600 },

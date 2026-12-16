@@ -21,4 +21,4 @@ Every door opens when the character rings, but for the one of School 42, slammed
 - A room is composed for a phone held upright, where its door is less than half as wide as the screen: one idea, a few large things. The camera stands on the right, so the left wall of a room is seen, and hardly the right one.
 - What is out of view is not drawn: three.js skips it, floor by floor.
 - A decor has no say in how a visit goes: the domain opens the doors, and the scene shows the room behind the ones that are not closed.
-- Strong orange belongs to the rooms. The building is black, white and sand, so that an open door is what one sees first.
+- The building and its rooms are black, white and sand. In a room, orange is kept for its subject: the goblins, the pads of the drum machine, the empty chair. The rooms had orange walls at first, and it was everywhere at once: on 16 December 2026 Rémy found that the eye had nowhere to rest.

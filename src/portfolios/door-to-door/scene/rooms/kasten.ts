@@ -9,11 +9,7 @@ const DRAWER = { width: 86, height: 70 };
 const COLUMNS = [0, 1, 2, 3, 4, 5];
 const ROWS = [0, 1, 2, 3, 4, 5, 6, 7];
 const CABINET = { left: -232, near: -250 };
-const PULLED = [
-  { column: 0, row: 5, by: 90 },
-  { column: 3, row: 6, by: 70 },
-  { column: 1, row: 7, by: 40 },
-];
+const PULLED = [{ column: 3, row: 6, by: 70 }];
 
 const drawers = COLUMNS.flatMap((column) => ROWS.map((row) => ({ column, row }))).flatMap(
   ({ column, row }): Solid[] => {
@@ -64,15 +60,14 @@ const LAMP: Solid[] = [
     ],
     near: -112,
     far: -160,
-    paint: ACCENT,
-    line: 5,
+    paint: INK,
   },
 ];
 const PILE = [0, 1, 2].map((card) =>
   block(
     { left: 44 + card * 5, right: 116 + card * 3, bottom: DESK.top + card * 11, top: DESK.top + 11 + card * 11 },
     [-104, -150],
-    { paint: card === 1 ? ACCENT : PAPER },
+    { paint: PAPER },
   ),
 );
 const DESK_LINES: Stroke[] = [

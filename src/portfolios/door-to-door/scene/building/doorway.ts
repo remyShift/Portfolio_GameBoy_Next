@@ -1,6 +1,16 @@
 import { DOOR } from '@/portfolios/door-to-door/plan';
-import { ACCENT, INK, PAPER } from '../drawing/marks';
-import { type Corner, outlineOf, type Rectangle, type Sketch, type Solid, type Stroke, THICK, THIN } from './sketch';
+import { INK, PAPER } from '../drawing/marks';
+import {
+  type Corner,
+  outlineOf,
+  type Rectangle,
+  SAND,
+  type Sketch,
+  type Solid,
+  type Stroke,
+  THICK,
+  THIN,
+} from './sketch';
 import { roundOutline } from './storey';
 
 const LEAF = 9;
@@ -50,9 +60,9 @@ export const EMPTY_ROOM: Sketch = {
       outline: outlineOf({ left: ROOM.left, right: ROOM.right, bottom: 0, top: ROOM.height }),
       near: -ROOM.depth,
       far: -ROOM.depth - 4,
-      paint: ACCENT,
+      paint: SAND,
     },
-    ...AROUND_THE_ROOM.map((side): Solid => ({ outline: outlineOf(side), near: -2, far: -ROOM.depth, paint: ACCENT })),
+    ...AROUND_THE_ROOM.map((side): Solid => ({ outline: outlineOf(side), near: -2, far: -ROOM.depth, paint: SAND })),
   ],
   strokes: insideEdges(),
 };

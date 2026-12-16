@@ -64,7 +64,7 @@ const WHEELS = [-112, 64].flatMap((x): Solid[] => [
 const WAGON: Sketch = {
   solids: [
     { outline: roundedOutline(MACHINE, 16), near: FRONT, far: -260, paint: INK },
-    block(SCREEN, [FRONT + 8, FRONT], { paint: ACCENT }),
+    block(SCREEN, [FRONT + 8, FRONT], { paint: PAPER }),
     ...KNOBS,
     ...pads,
     block({ left: -172, right: 126, bottom: 88, top: 210 }, [-86, -280], { paint: PAPER, line: THICK }),

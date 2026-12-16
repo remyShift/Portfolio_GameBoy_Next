@@ -60,7 +60,8 @@ const CHAIR: Sketch = {
       outline: roundedOutline({ left: -66, right: 66, bottom: 168, top: 330 }, 30),
       near: -24,
       far: -40,
-      paint: INK,
+      paint: ACCENT,
+      line: THICK,
     },
     {
       outline: roundedOutline({ left: -76, right: 76, bottom: 122, top: 152 }, 13),

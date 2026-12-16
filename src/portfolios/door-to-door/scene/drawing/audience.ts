@@ -1,4 +1,4 @@
-import { ACCENT, INK, type Mark, PAPER } from './marks';
+import { INK, type Mark, PAPER } from './marks';
 import { ovalPath, placeMarks } from './paths';
 
 const FROM_BEHIND: Mark[] = [
@@ -11,10 +11,10 @@ const spectatorAt = (x: number, hair: Mark[] = []): Mark[] =>
 
 const BUN: Mark[] = [{ path: ovalPath({ x: 0, y: -98, width: 38, height: 34 }), fill: INK, line: 5, ink: PAPER }];
 const CAP: Mark[] = [
-  { path: 'M-38 -50 Q-40 -94 0 -94 Q40 -94 38 -50 Q0 -62 -38 -50 Z', fill: ACCENT, line: 5 },
+  { path: 'M-38 -50 Q-40 -94 0 -94 Q40 -94 38 -50 Q0 -62 -38 -50 Z', fill: PAPER, line: 5 },
   { path: 'M-14 -58 Q0 -72 14 -58', line: 4 },
 ];
-const HEADBAND: Mark[] = [{ path: 'M-36 -62 Q0 -82 36 -62', line: 8, ink: ACCENT }];
+const HEADBAND: Mark[] = [{ path: 'M-36 -62 Q0 -82 36 -62', line: 8, ink: PAPER }];
 
 /** The last rows of a room, from behind, side by side. */
 export const FRONT_ROW: Mark[] = [
