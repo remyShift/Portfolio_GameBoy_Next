@@ -136,7 +136,8 @@ function useTourCamera(tour: Tour, onDoorsMove: (zones: DoorZones) => void): () 
   const shots = useMemo(() => {
     const { width, height } = size;
     const isLyingDown = width > height;
-    const panel = width >= WIDE_SCREEN ? PANEL_WIDTH : 0;
+    // Why: the style sheet counts the scrollbar in the width of the screen, and the canvas does not.
+    const panel = window.innerWidth >= WIDE_SCREEN ? PANEL_WIDTH : 0;
     const covered = isLyingDown
       ? { bottom: 0.03, side: panel / width, words: 0, invitation: 0 }
       : {
