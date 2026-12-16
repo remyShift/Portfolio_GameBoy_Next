@@ -74,6 +74,24 @@ describe('the draw', () => {
     expect(draw.stage.get()).toBe('over');
   });
 
+  it('has no wheel to show when the draw is over before the page expected one', () => {
+    const draw = createDraw();
+
+    draw.skip();
+    draw.awaitWheel();
+
+    expect(draw.isWheelExpected.get()).toBe(false);
+  });
+
+  it('keeps the wheel until the end once it is expected, for it to fade', () => {
+    const draw = drawAt('waiting');
+    expect(draw.isWheelExpected.get()).toBe(true);
+
+    draw.skip();
+
+    expect(draw.isWheelExpected.get()).toBe(true);
+  });
+
   it('gives up on a wheel that does not come', () => {
     const draw = drawAt('waiting');
 

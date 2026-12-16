@@ -59,7 +59,7 @@ export default function WheelOverlay({ draw, portfolio, words, link }: WheelOver
 
 /** The wheel itself, as soon as the page knows that it will turn. The draw goes on without it when it cannot be drawn. */
 function WheelPicture({ draw, portfolio }: DrawnWheel) {
-  const isWanted = useObservable(draw.stage) !== 'arriving';
+  const isExpected = useObservable(draw.isWheelExpected);
   const goOnWithoutIt = useCallback(
     (reason: unknown) => {
       console.error(reason);
@@ -78,7 +78,7 @@ function WheelPicture({ draw, portfolio }: DrawnWheel) {
         media="(prefers-reduced-motion: no-preference)"
       />
       <SceneBoundary onFailure={goOnWithoutIt}>
-        {isWanted && <WheelScene portfolio={portfolio} draw={draw} onFailure={goOnWithoutIt} />}
+        {isExpected && <WheelScene portfolio={portfolio} draw={draw} onFailure={goOnWithoutIt} />}
       </SceneBoundary>
     </>
   );
