@@ -43,7 +43,7 @@ export function answerTo({ pathname, asked, remembered }: Visit): Answer {
     };
   }
 
-  const portfolio = portfolioNamed(page);
+  const portfolio = portfolioNamed(decoded(page));
   if (portfolio === undefined || portfolio === FIRST_PORTFOLIO) return { kind: 'unknown' };
   return { kind: 'redirect', home, portfolio };
 }
@@ -53,6 +53,15 @@ function partsOf(pathname: string): { home: string; locale: Locale; page: string
   const locale = routing.locales.find((candidate) => candidate === first);
   if (locale) return { home: `/${locale}`, locale, page: others.join('/') };
   return { home: '/', locale: routing.defaultLocale, page: pathname.slice(1) };
+}
+
+/** The same name can be written `door%2Dto%2Ddoor`, and next-intl would find its inner route. */
+function decoded(page: string): string | null {
+  try {
+    return decodeURIComponent(page);
+  } catch {
+    return null;
+  }
 }
 
 function portfolioNamed(name: string | null | undefined): Portfolio | undefined {

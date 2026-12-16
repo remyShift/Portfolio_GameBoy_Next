@@ -48,16 +48,23 @@ describe('any other address', () => {
     { pathname: '/door-to-door', home: '/' },
     { pathname: '/fr/door-to-door', home: '/fr' },
     { pathname: '/en/door-to-door', home: '/en' },
+    { pathname: '/fr/door%2Dto%2Ddoor', home: '/fr' },
   ])('sends $pathname, an inner route, to the home page with this portfolio', ({ pathname, home }) => {
     expect(answerTo({ ...FIRST_VISIT, pathname })).toEqual({ kind: 'redirect', home, portfolio: 'door-to-door' });
   });
 
-  it.each(['/nope', '/fr/nope', '/gameboy', '/fr/gameboy', '/door-to-door/nope', '/de/door-to-door', '/français'])(
-    'has nothing to show on %s, whatever was chosen',
-    (pathname) => {
-      const answer = answerTo({ pathname, asked: 'door-to-door', remembered: 'door-to-door' });
+  it.each([
+    '/nope',
+    '/fr/nope',
+    '/gameboy',
+    '/fr/gameboy',
+    '/door-to-door/nope',
+    '/de/door-to-door',
+    '/français',
+    '/%E0%A4%A',
+  ])('has nothing to show on %s, whatever was chosen', (pathname) => {
+    const answer = answerTo({ pathname, asked: 'door-to-door', remembered: 'door-to-door' });
 
-      expect(answer).toEqual({ kind: 'unknown' });
-    },
-  );
+    expect(answer).toEqual({ kind: 'unknown' });
+  });
 });

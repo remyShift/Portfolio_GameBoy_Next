@@ -34,5 +34,6 @@ This is the fourth version of this decision. In the first, every portfolio answe
 - The address that a shared portfolio gives to social networks (`og:url`) carries the parameter, unlike its canonical address. Some networks read that address again to find the image.
 - The GameBoy answers on the route of the home page itself, so nothing is rewritten for a first visit. The pages of another portfolio are on an inner route, `/door-to-door`, that redirects to the home page with this portfolio. They cannot be reached or indexed on their own, and the hidden address where one was built keeps working.
 - The pages stay static. The proxy runs before the cache of Vercel, which keeps one page for each inner route, and browsers check with the server before they show a page again. Neither can give the portfolio of somebody else, or the previous one after a change.
+- The answer to a link that names a portfolio is never kept by the browser (`no-store`). Vercel says that a page has not changed without sending the cookie again, so a link opened twice would not be remembered the second time.
 - A canonical address is a hint. A search engine that finds a public link with the parameter may still list that address by itself.
 - A visitor whose browser refuses cookies gets the GameBoy back when they change the language.

@@ -29,6 +29,8 @@ export default function proxy(request: NextRequest): NextResponse {
   const home = answer.innerRoute ? showInnerRoute(answer.innerRoute, { request, response }) : response;
   if (answer.isAsked) {
     home.cookies.set(PORTFOLIO_KEY, answer.portfolio, { path: '/', sameSite: 'lax', maxAge: ONE_YEAR_IN_SECONDS });
+    // Why: for a page that the browser already has, Vercel answers that it has not changed, without the cookie.
+    home.headers.set('Cache-Control', 'no-store');
   }
   return home;
 }

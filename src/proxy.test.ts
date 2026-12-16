@@ -29,6 +29,12 @@ describe('a visit to the home page', () => {
     expect(response.cookies.get('portfolio')).toMatchObject({ value: 'door-to-door', path: '/', sameSite: 'lax' });
   });
 
+  it('is not kept by the browser when it remembers a choice: a page it has already comes back without the cookie', () => {
+    expect(visit('/?portfolio=door-to-door').headers.get('cache-control')).toBe('no-store');
+    expect(visit('/?portfolio=gameboy').headers.get('cache-control')).toBe('no-store');
+    expect(visit('/', 'portfolio=door-to-door').headers.has('cache-control')).toBe(false);
+  });
+
   it('remembers the GameBoy too when a link asks for it', () => {
     const response = visit('/fr?portfolio=gameboy', 'portfolio=door-to-door');
 
