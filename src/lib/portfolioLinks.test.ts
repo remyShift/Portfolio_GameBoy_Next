@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { addressOf, linkTo, linkToTheWheel, portfolioLeftIn, sameWheelIn } from './portfolioLinks';
+import { addressOf, linkTo, linkToTheWheel, portfolioLeftIn } from './portfolioLinks';
 
 describe('the links between the portfolios and the wheel', () => {
   it.each(['https://site.test/', 'https://site.test/fr', 'https://site.test/fr?portfolio=gameboy'])(
@@ -30,16 +30,5 @@ describe('the address where a reload finds a portfolio', () => {
 
   it('names it when the browser refuses cookies', () => {
     expect(addressOf('door-to-door', '/fr', { isRemembered: false })).toBe('/fr?portfolio=door-to-door');
-  });
-});
-
-describe('the wheel in the other language', () => {
-  it('names the language even when it is the one by default, for the site to remember it', () => {
-    expect(sameWheelIn('en', '')).toBe('/en');
-    expect(sameWheelIn('fr', '')).toBe('/fr');
-  });
-
-  it('is still the one of the portfolio that the visitor left: without it, that portfolio would open', () => {
-    expect(sameWheelIn('fr', '?leaving=gameboy')).toBe('/fr?leaving=gameboy');
   });
 });

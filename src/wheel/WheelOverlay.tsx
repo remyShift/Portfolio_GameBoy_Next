@@ -10,6 +10,7 @@ import { leaveFor } from './handover';
 // Why: a scene usually comes after the words of its page. Here it is the page, and nothing else has to show first.
 import WheelScene, { WHEEL_MODEL } from './scene/WheelScene';
 import OtherLanguage from './OtherLanguage';
+import type { Stage } from './stages';
 import ThrowHint from './ThrowHint';
 import { FADE_MILLISECONDS, useFade } from './useFade';
 import WheelControls, { type WheelWords } from './WheelControls';
@@ -40,9 +41,14 @@ export default function WheelOverlay({ draw, words, search }: WheelOverlayProps)
       </div>
       {stage === 'still' && <ThrowHint draw={draw} />}
       <WheelControls draw={draw} words={words} />
-      {stage === 'still' && <OtherLanguage label={words.otherLanguage} search={search} />}
+      {canChangeLanguageAt(stage) && <OtherLanguage label={words.otherLanguage} search={search} />}
     </div>
   );
+}
+
+/** For as long as the wheel can be seen and the visitor is not on their way into a portfolio. */
+function canChangeLanguageAt(stage: Stage): boolean {
+  return ['still', 'spinning', 'stopped', 'choosing'].includes(stage);
 }
 
 /** The wheel itself, as soon as the page knows that it can come. Without it, the portfolio opens. */

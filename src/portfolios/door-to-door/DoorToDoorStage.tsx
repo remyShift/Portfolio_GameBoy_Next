@@ -2,6 +2,9 @@
 
 import { useCallback, useRef, useState } from 'react';
 import dynamic from 'next/dynamic';
+import type { Translated } from '@/language/inEveryLanguage';
+import { useWords } from '@/language/useLanguage';
+import { useTitle } from '@/language/useTitle';
 import { createListeners } from '@/scene/listeners';
 import SceneBoundary from '@/scene/SceneBoundary';
 import BuildingMenu from './controls/BuildingMenu';
@@ -22,7 +25,8 @@ import { createTour } from './tour';
 // Why: three.js comes after the text of the page, which never waits for it.
 const TourScene = dynamic(() => import('./scene/TourScene'), { ssr: false });
 
-interface DoorToDoorStageProps {
+/** What is written or said around the building and on it, in one language. */
+export interface StageWords {
   title: string;
   unavailableMessage: string;
   floors: FloorsCopy;
@@ -34,7 +38,9 @@ const TITLE_ON_THE_PAGE = 'px-4 pt-8 text-center text-3xl text-balance';
 const TITLE_OVER_THE_BUILDING =
   'pointer-events-none fixed top-0 left-0 z-10 pt-3 pr-28 pl-3 text-lg leading-5.5 text-balance lg:pt-4 lg:pl-4 lg:text-3xl lg:leading-9 noscript:static noscript:px-4 noscript:pt-8 noscript:text-center noscript:text-3xl noscript:leading-9';
 
-export default function DoorToDoorStage({ title, unavailableMessage, floors, labels }: DoorToDoorStageProps) {
+export default function DoorToDoorStage({ words }: { words: Translated<StageWords> }) {
+  const { title, unavailableMessage, floors, labels } = useWords(words);
+  useTitle(title);
   const [isUnavailable, setIsUnavailable] = useState(false);
 
   const giveUp = useCallback((reason: unknown) => {
@@ -56,7 +62,7 @@ export default function DoorToDoorStage({ title, unavailableMessage, floors, lab
   );
 }
 
-interface BuildingProps extends Pick<DoorToDoorStageProps, 'floors' | 'labels'> {
+interface BuildingProps extends Pick<StageWords, 'floors' | 'labels'> {
   onFailure: (reason: unknown) => void;
 }
 

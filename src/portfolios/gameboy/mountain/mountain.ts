@@ -9,6 +9,7 @@ import {
   outcomeOf,
   type Surroundings,
   withAddressCopied,
+  withinPages,
 } from './mountainScreen';
 
 /** The mountain shown on the screen of the console, climbed with its buttons. */
@@ -20,6 +21,8 @@ export interface Mountain {
   advance: (elapsed: number) => void;
   /** Tells the visitor that the address is copied. */
   confirmCopy: () => void;
+  /** The texts have changed, and may have fewer pages. */
+  stayWithinPages: () => void;
   /** Returns what stops listening. */
   onRequest: (listener: (request: MountainRequest) => void) => () => void;
 }
@@ -40,6 +43,7 @@ export function createMountain(surroundings: Surroundings): Mountain {
     },
     advance: (elapsed) => climber.set(climberAfter(climber.get(), screen.get().place, elapsed)),
     confirmCopy: () => screen.set(withAddressCopied(screen.get())),
+    stayWithinPages: () => screen.set(withinPages(screen.get(), surroundings.pageCount)),
     onRequest: requests.listen,
   };
 }

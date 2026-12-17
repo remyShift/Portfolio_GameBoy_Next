@@ -1,8 +1,8 @@
-import { getTranslations, setRequestLocale } from 'next-intl/server';
+import { setRequestLocale } from 'next-intl/server';
 import HomePage from '@/app/(gameboy-3d)/[locale]/page';
 import { wheelMetadata } from '@/app/metadata';
 import WheelPage from '@/app/WheelPage';
-import { iconOf } from '@/lib/pageMetadata';
+import { inEveryLanguage } from '@/language/inEveryLanguage';
 import type { Locale } from '@/types/locale';
 import { firstVisitWords } from '@/wheel/firstVisitWords';
 
@@ -17,11 +17,9 @@ export async function generateMetadata({ params }: { params: Params }) {
 export default async function FirstVisitPage({ params }: { params: Params }) {
   const { locale } = await params;
   setRequestLocale(locale);
-  const t = await getTranslations({ locale, namespace: 'gameboy' });
-  const tab = { title: t('title'), icon: iconOf('gameboy') };
 
   return (
-    <WheelPage portfolio="gameboy" tab={tab} words={await firstVisitWords(locale as Locale)}>
+    <WheelPage portfolio="gameboy" words={await inEveryLanguage(firstVisitWords)}>
       <HomePage params={params} />
     </WheelPage>
   );

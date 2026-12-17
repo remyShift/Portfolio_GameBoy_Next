@@ -9,6 +9,7 @@ import { NAME_PLATE, NUMBER_PLATE, PLATE_FRONT } from './storey';
 
 /** Everything that is written on the building, once the font is there. */
 export interface Signs {
+  /** Writes over what was there, in another language. */
   letter: (words: { floors: FloorsCopy; refusal: string }, fontFamily: string) => void;
   /** Shows what was heard at the door of a floor. */
   refuse: (floor: Floor, visit: { refusals: number; jolt: number }) => void;
@@ -19,8 +20,21 @@ export function createSigns(levelOf: ReadonlyMap<Floor, Group>): Signs {
   const plates: ReturnType<typeof createWordSheet>[] = [];
   let refusals: Refusals | null = null;
 
+  const erase = () => {
+    for (const plate of plates.splice(0)) {
+      plate.removeFromParent();
+      plate.geometry.dispose();
+      plate.material.map?.dispose();
+      plate.material.dispose();
+    }
+    refusals?.words.removeFromParent();
+    refusals?.dispose();
+    refusals = null;
+  };
+
   return {
     letter: ({ floors, refusal }, fontFamily) => {
+      erase();
       refusals = createRefusals(refusal, fontFamily);
       for (const [floor, level] of levelOf) {
         const written = [
@@ -36,17 +50,7 @@ export function createSigns(levelOf: ReadonlyMap<Floor, Group>): Signs {
       if (count > 0) levelOf.get(floor)?.add(refusals.words);
       refusals.show(count, jolt);
     },
-    dispose: () => {
-      for (const plate of plates.splice(0)) {
-        plate.removeFromParent();
-        plate.geometry.dispose();
-        plate.material.map?.dispose();
-        plate.material.dispose();
-      }
-      refusals?.words.removeFromParent();
-      refusals?.dispose();
-      refusals = null;
-    },
+    dispose: erase,
   };
 }
 

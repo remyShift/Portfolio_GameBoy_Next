@@ -139,8 +139,11 @@ describe('the menu', () => {
     expect(choose(choice).screen).toEqual({ place, view: { kind: 'reading', page: 0 } });
   });
 
-  it('asks for the other language, and closes', () => {
-    expect(choose('language')).toEqual({ screen: MOUNTAIN_AT_START, request: { kind: 'change-language' } });
+  it('asks for the other language, and stays open: its own words change too', () => {
+    const { screen, request } = choose('language');
+
+    expect(request).toEqual({ kind: 'change-language' });
+    expect(screen.view).toMatchObject({ kind: 'menu', choice: 'language' });
   });
 
   it('asks for the wheel that leads to the other portfolios, and closes', () => {

@@ -1,23 +1,19 @@
 'use client';
 
-import { useLocale } from 'next-intl';
-import { otherLocaleThan } from '@/i18n/routing';
-import { sameWheelIn } from '@/lib/portfolioLinks';
+import { useOtherLanguage } from '@/language/useOtherLanguage';
 import styles from './wheel.module.css';
 
 interface OtherLanguageProps {
   /** The name of the other language, in that language. */
   label: string;
-  /** What the address said when the page opened: the next page has to know it too. */
+  /** What the address said when the page opened: another tab has to know it too. */
   search: string;
 }
 
-/** The wheel in the other language. Only in front of a wheel that waits: the page opens again, and a result would be lost. */
+/** The same wheel in the other language, with its result. */
 export default function OtherLanguage({ label, search }: OtherLanguageProps) {
-  const otherLocale = otherLocaleThan(useLocale());
-
   return (
-    <a href={sameWheelIn(otherLocale, search)} lang={otherLocale} className={styles.language}>
+    <a {...useOtherLanguage({ search })} className={styles.language}>
       {label}
     </a>
   );

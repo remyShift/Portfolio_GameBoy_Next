@@ -5,6 +5,7 @@ import type { WheelWords } from './WheelControls';
 export async function firstVisitWords(locale: Locale): Promise<WheelWords> {
   const t = await getTranslations({ locale, namespace: 'wheel' });
   return {
+    title: t('title'),
     explanation: t('explanation'),
     hint: t('hint'),
     spin: t('spin'),

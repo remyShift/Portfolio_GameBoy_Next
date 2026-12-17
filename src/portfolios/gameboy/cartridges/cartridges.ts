@@ -3,7 +3,7 @@ import { createObservable, type Observed } from '@/scene/observable';
 import type { Press } from '../buttons';
 import type { ShownProject } from '../mountain/mountainScreen';
 import { type Deck, DECK_AT_START, ejectCartridge, insertedIn, moveCartridges, pressCartridge } from './deck';
-import { outcomeOf, type ProjectContent, type ProjectView, TITLE_SCREEN } from './projectScreen';
+import { outcomeOf, type ProjectContent, type ProjectView, TITLE_SCREEN, withinPages } from './projectScreen';
 
 export interface ProjectScreen {
   project: ShownProject;
@@ -18,6 +18,8 @@ export interface Cartridges {
   pressCartridge: (project: ShownProject) => void;
   eject: () => void;
   pressButton: (press: Press) => void;
+  /** The texts have changed, and may have fewer pages. */
+  stayWithinPages: () => void;
   /** Lets `elapsed` seconds pass for the cartridges that fly. */
   advance: (elapsed: number) => void;
   onOpenLink: Listeners<ShownProject>['listen'];
@@ -52,6 +54,10 @@ export function createCartridges(contentOf: (project: ShownProject) => ProjectCo
       screen.set({ ...shown, view });
       if (request === 'open-link') links.tell(shown.project);
       if (request === 'eject') eject();
+    },
+    stayWithinPages: () => {
+      const shown = screen.get();
+      if (shown) screen.set({ ...shown, view: withinPages(shown.view, contentOf(shown.project)) });
     },
     advance: (elapsed) => update(moveCartridges(deck.get(), elapsed)),
     onOpenLink: links.listen,

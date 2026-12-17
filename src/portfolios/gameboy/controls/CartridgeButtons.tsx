@@ -9,7 +9,8 @@ import { usePointerTap } from './usePointerTap';
 
 /** Real buttons, transparent, laid over the cartridges. Only a tap presses: a finger that slides scrolls the page. */
 export default function CartridgeButtons({ gameBoy }: { gameBoy: GameBoy }) {
-  const { cartridges, cartridgeZones, copy } = gameBoy;
+  const { cartridges, cartridgeZones } = gameBoy;
+  const copy = useObservable(gameBoy.copy);
   const zones = useObservable(cartridgeZones);
   const { wanted } = useObservable(cartridges.deck);
 
