@@ -1,4 +1,5 @@
-import { linkToTheWheel } from '@/lib/portfolioLinks';
+import { useLocale } from '@/language/useLanguage';
+import { addressOf } from '@/lib/addresses';
 import { useObservable } from '@/scene/useObservable';
 import type { GameBoy } from '../gameBoy';
 import { WHEEL_ICON, WHEEL_ICON_HEIGHT, WHEEL_ICON_WIDTH } from '../wheelIcon';
@@ -12,11 +13,11 @@ interface WheelLinkProps {
 /** Leads to the other portfolios while the console is closed. Once it opens, the cartridges come there, and its menu has the same. */
 export default function WheelLink({ gameBoy, label }: WheelLinkProps) {
   const isOpen = useObservable(gameBoy.isScreenInSight);
+  const locale = useLocale();
 
   return (
     <a
-      href={linkToTheWheel('gameboy')}
-      rel="nofollow"
+      href={addressOf('wheel', locale)}
       draggable={false}
       className={`absolute bottom-[max(1rem,env(safe-area-inset-bottom))] left-[max(1rem,env(safe-area-inset-left))] flex w-22 touch-manipulation flex-col items-center gap-2 rounded-lg p-1 text-center text-[0.625rem] leading-normal duration-300 select-none [-webkit-touch-callout:none] motion-safe:transition-[opacity,visibility] ${FOCUS_RING} ${isOpen ? 'invisible opacity-0' : ''}`}
     >

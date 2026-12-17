@@ -9,6 +9,8 @@ export function followLanguage(language: Language): () => void {
   // Why: the back button shows the page as it was left, or as the browser had kept it, before the visitor chose another
   // language on the next one.
   if (isOpenedByTheBackButton()) speakRememberedLocale(language);
+  // Why not only the server: Vercel answers that a page has not changed without the cookie.
+  else rememberLocale(language.locale.get());
   window.addEventListener('pageshow', ({ persisted }) => persisted && speakRememberedLocale(language), {
     signal: listening.signal,
   });

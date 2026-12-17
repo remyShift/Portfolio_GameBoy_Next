@@ -1,32 +1,31 @@
-import type { Locale } from 'next-intl';
-import { getPathname } from '@/i18n/navigation';
 import { routing } from '@/i18n/routing';
-import { type Portfolio, PORTFOLIO_KEY } from './portfolioChoice';
+import type { Locale } from '@/types/locale';
+import { addressOf, type SitePage } from './addresses';
 
 // Why: remy-shift.dev redirects to www. An address given to a search engine has to be the one that answers.
 export const SITE_URL = 'https://www.remy-shift.dev';
-
-// The portfolio holds everything on its home page. Every other address is a redirect or a 404 (ADR 0002).
-const PAGES = ['/'];
 
 interface SitemapPage {
   url: string;
   alternates: { languages: Record<string, string> };
 }
 
-export function pageUrl(path: string, locale: Locale): string {
-  return SITE_URL + getPathname({ href: path, locale });
+export function pageUrl(page: SitePage, locale: Locale): string {
+  return SITE_URL + addressOf(page, locale);
 }
 
-/** The home page with a given portfolio, for someone who has not chosen any. */
-export function sharedUrl(portfolio: Portfolio, locale: Locale): string {
-  return `${pageUrl('/', locale)}?${PORTFOLIO_KEY}=${portfolio}`;
+/** The home page in each language, as search engines name them. The bare address chooses one for the others. */
+export function translatedHomes(): Record<string, string> {
+  return {
+    ...Object.fromEntries(routing.locales.map((locale) => [locale, pageUrl('wheel', locale)])),
+    'x-default': SITE_URL + addressOf('wheel'),
+  };
 }
 
-/** Every page in every language, each with the address of its translations. */
+/** The home page in every language. A portfolio has its own address, but says the same career there (ADR 0002). */
 export function sitemapPages(): SitemapPage[] {
-  return PAGES.flatMap((path) => {
-    const languages = Object.fromEntries(routing.locales.map((locale) => [locale, pageUrl(path, locale)]));
-    return Object.values(languages).map((url) => ({ url, alternates: { languages } }));
-  });
+  return routing.locales.map((locale) => ({
+    url: pageUrl('wheel', locale),
+    alternates: { languages: translatedHomes() },
+  }));
 }

@@ -39,7 +39,7 @@ const FORMER_PAGES = ['/projects', '/projects/fun-stats', '/about', '/contact', 
 // these addresses (ADR 0002).
 const redirectsToTheHomePage = FORMER_PAGES.flatMap((path) => [
   { source: path, destination: '/', permanent: false },
-  { source: `/fr${path}`, destination: '/fr', permanent: false },
+  { source: `/:locale(fr|en)${path}`, destination: '/:locale', permanent: false },
 ]);
 
 /** @type {import('next').NextConfig} */

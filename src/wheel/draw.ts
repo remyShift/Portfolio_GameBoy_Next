@@ -8,6 +8,9 @@ import { createTurning, type Turning } from './turning';
 /** Who sits where around the wheel. */
 export const SEATS = seatsFor(PORTFOLIOS);
 
+/** How the visitor comes to the portfolio. */
+export type WayIn = 'through the wheel' | 'without the wheel';
+
 export interface Draw {
   stage: Observed<Stage>;
   /** The one that the wheel gives, or that the visitor chose. */
@@ -17,7 +20,7 @@ export interface Draw {
   /** Whether that one is loaded under the wheel. */
   isLoaded: () => boolean;
   /** Settled when the portfolio under the wheel can start. */
-  opening: Promise<void>;
+  opening: Promise<WayIn>;
   /** Since the beginning of the stage. */
   seconds: () => number;
   /** Until the end of the stage, for one that ends by itself. */
@@ -164,10 +167,10 @@ function waysIn(
 
 type Opening = Pick<Draw, 'stage' | 'isLoaded'>;
 
-function openingOf(draw: Opening): Promise<void> {
+function openingOf(draw: Opening): Promise<WayIn> {
   return new Promise((resolve) => {
     draw.stage.subscribe(() => {
-      if (isOpen(draw)) resolve();
+      if (isOpen(draw)) resolve(draw.stage.get() === 'entering' ? 'through the wheel' : 'without the wheel');
     });
   });
 }

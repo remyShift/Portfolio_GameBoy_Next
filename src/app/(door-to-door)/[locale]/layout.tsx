@@ -9,6 +9,7 @@ import { SITE_URL } from '@/lib/siteUrls';
 import { londrinaSolid } from '@/portfolios/door-to-door/fonts';
 import '@/portfolios/door-to-door/door-to-door.css';
 import type { Locale } from '@/types/locale';
+import PageHistory from '@/wheel/PageHistory';
 import WheelView from '@/wheel/WheelView';
 
 type Params = Promise<{ locale: string }>;
@@ -46,6 +47,7 @@ export default async function RootLayout({
     <html lang={locale} className={`${londrinaSolid.variable} font-hand font-black`}>
       <body className="text-ink bg-white">
         <WheelView />
+        <PageHistory />
         <LanguageProvider locale={locale as Locale}>{children}</LanguageProvider>
         <Analytics />
         <SpeedInsights />

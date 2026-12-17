@@ -2,7 +2,7 @@ import { getTranslations } from 'next-intl/server';
 import type { Locale } from '@/types/locale';
 import type { WheelWords } from './WheelControls';
 
-export async function firstVisitWords(locale: Locale): Promise<WheelWords> {
+export async function wheelWordsIn(locale: Locale): Promise<WheelWords> {
   const t = await getTranslations({ locale, namespace: 'wheel' });
   return {
     title: t('title'),

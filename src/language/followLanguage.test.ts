@@ -9,7 +9,7 @@ describe('the page while its language changes', () => {
 
   beforeEach(() => {
     document.documentElement.lang = 'en';
-    history.replaceState({ kept: true }, '', '/?portfolio=door-to-door');
+    history.replaceState({ kept: true }, '', '/en/door-to-door?utm_source=mail');
     rememberLocale('en');
     language = createLanguage('en');
     stopFollowing = followLanguage(language);
@@ -31,7 +31,7 @@ describe('the page while its language changes', () => {
 
     language.speak('fr');
 
-    expect(location.pathname + location.search).toBe('/fr?portfolio=door-to-door');
+    expect(location.pathname + location.search).toBe('/fr/door-to-door?utm_source=mail');
     expect(history.length).toBe(pagesBehind);
     expect(history.state).toEqual({ kept: true });
   });
@@ -42,13 +42,22 @@ describe('the page while its language changes', () => {
     expect(localeIn(document.cookie)).toBe('fr');
   });
 
+  it('is remembered in the language of its address when it opens, even if the server could not say so', () => {
+    rememberLocale('fr');
+
+    const stopFollowingToo = followLanguage(language);
+
+    expect(localeIn(document.cookie)).toBe('en');
+    stopFollowingToo();
+  });
+
   it('takes the last language chosen when the visitor comes back to it as they left it', () => {
     rememberLocale('fr');
 
     window.dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true }));
 
     expect(language.locale.get()).toBe('fr');
-    expect(location.pathname).toBe('/fr');
+    expect(location.pathname).toBe('/fr/door-to-door');
   });
 
   it.each([

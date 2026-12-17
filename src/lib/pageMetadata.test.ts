@@ -6,14 +6,14 @@ const BUILDING = { title: 'The building', description: 'Some floors', sharingIma
 const WHEEL = { title: 'The wheel', description: 'A draw', sharingImage: 'A wheel' };
 const SITE = 'https://www.remy-shift.dev';
 
-describe('the bare home page', () => {
+describe('the home page', () => {
   const metadata = pageMetadata({ words: GAMEBOY, card: { ...WHEEL, of: 'wheel' } }, 'fr');
 
   it('stays the GameBoy for search engines', () => {
     expect(metadata).toMatchObject({ title: 'The GameBoy', description: 'A console' });
   });
 
-  it('shows the wheel where its link is shared, at the bare address', () => {
+  it('shows the wheel where its link is shared', () => {
     expect(metadata.openGraph).toMatchObject({
       title: 'The wheel',
       description: 'A draw',
@@ -22,26 +22,36 @@ describe('the bare home page', () => {
     });
     expect(metadata.twitter).toMatchObject({ title: 'The wheel', images: ['/assets/img/sharing-wheel-fr.jpg'] });
   });
+
+  it('names its translations', () => {
+    expect(metadata.alternates?.languages).toEqual({ fr: `${SITE}/fr`, en: `${SITE}/en`, 'x-default': `${SITE}/` });
+  });
 });
 
-describe('the link to a portfolio', () => {
+describe('the page of a portfolio', () => {
   it.each([
     { of: 'gameboy', words: GAMEBOY, image: '/assets/img/sharing.jpg' },
     { of: 'door-to-door', words: BUILDING, image: '/assets/img/sharing-door-to-door.jpg' },
-  ] as const)('shows $of, at an address that finds it again', ({ of, words, image }) => {
+  ] as const)('shows $of where its link is shared, at its own address', ({ of, words, image }) => {
     const metadata = pageMetadata({ words, card: { ...words, of } }, 'en');
 
     expect(metadata.openGraph).toMatchObject({
       title: words.title,
-      url: `${SITE}/?portfolio=${of}`,
+      url: `${SITE}/en/${of}`,
       images: [{ url: image, alt: words.sharingImage }],
     });
+  });
+
+  it('leaves the translations to the home page, the one that search engines list', () => {
+    const metadata = pageMetadata({ words: BUILDING, card: { ...BUILDING, of: 'door-to-door' } }, 'en');
+
+    expect(metadata.alternates).toEqual({ canonical: `${SITE}/en` });
   });
 });
 
 describe('every page', () => {
   it.each(['gameboy', 'door-to-door', 'wheel'] as const)(
-    'has the icon of what it shows, and the bare home page as canonical address: %s',
+    'has the icon of what it shows, and the home page as canonical address: %s',
     (of) => {
       const metadata = pageMetadata({ words: GAMEBOY, card: { ...WHEEL, of }, icon: of }, 'fr');
 

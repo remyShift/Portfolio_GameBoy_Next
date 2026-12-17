@@ -1,7 +1,7 @@
 import { useEffect } from 'react';
 import { EMAIL_ADDRESS, PROJECTS, TALK_VIDEO_URL } from '@/content/facts';
 import { useLanguage } from '@/language/useLanguage';
-import { linkToTheWheel } from '@/lib/portfolioLinks';
+import { addressOf } from '@/lib/addresses';
 import { createAfterClick } from '@/scene/afterClick';
 import type { GameBoy } from '../gameBoy';
 
@@ -20,7 +20,7 @@ export function useRequests({ mountain, cartridges }: GameBoy) {
       if (kind === 'watch-talk') openTab(TALK_VIDEO_URL);
       if (kind === 'write-email') afterClick.run(() => void writeEmail(mountain.confirmCopy));
       if (kind === 'change-language') language.change();
-      if (kind === 'leave-for-the-wheel') window.location.assign(linkToTheWheel('gameboy'));
+      if (kind === 'leave-for-the-wheel') window.location.assign(addressOf('wheel', language.locale.get()));
     });
     return () => {
       stopListening();

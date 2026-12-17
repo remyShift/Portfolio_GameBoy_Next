@@ -9,6 +9,7 @@ import { SITE_URL } from '@/lib/siteUrls';
 import { pressStart2P } from '@/portfolios/gameboy/fonts';
 import '@/portfolios/gameboy/gameboy.css';
 import type { Locale } from '@/types/locale';
+import PageHistory from '@/wheel/PageHistory';
 import WheelView from '@/wheel/WheelView';
 
 type Params = Promise<{ locale: string }>;
@@ -46,6 +47,7 @@ export default async function RootLayout({
     <html lang={locale} className={`${pressStart2P.variable} font-pixel`}>
       <body className="bg-[#b9b1ab] text-[#2b1216]">
         <WheelView />
+        <PageHistory />
         <LanguageProvider locale={locale as Locale}>{children}</LanguageProvider>
         <Analytics />
         <SpeedInsights />

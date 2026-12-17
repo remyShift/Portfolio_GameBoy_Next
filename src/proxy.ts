@@ -2,19 +2,16 @@ import createMiddleware from 'next-intl/middleware';
 import { type NextRequest, NextResponse } from 'next/server';
 import { routing } from './i18n/routing';
 import { isSomeoneWatching } from './lib/audience';
-import { answerTo, LEAVING_KEY, PORTFOLIO_KEY } from './lib/portfolioChoice';
-
-const ONE_YEAR_IN_SECONDS = 31_536_000;
+import { answerTo } from './lib/siteAnswer';
 
 const settleLanguage = createMiddleware(routing);
 
 export default function proxy(request: NextRequest): NextResponse {
-  const { pathname, searchParams } = request.nextUrl;
+  const { pathname, search } = request.nextUrl;
   const answer = answerTo({
     pathname,
-    asked: searchParams.get(PORTFOLIO_KEY),
-    left: searchParams.get(LEAVING_KEY),
-    remembered: request.cookies.get(PORTFOLIO_KEY)?.value,
+    search,
+    cameFrom: request.headers.get('referer'),
     isSomeoneWatching: isSomeoneWatching({
       userAgent: request.headers.get('user-agent'),
       destination: request.headers.get('sec-fetch-dest'),
@@ -22,25 +19,14 @@ export default function proxy(request: NextRequest): NextResponse {
     chance: Math.random(),
   });
 
-  if (answer.kind === 'redirect') {
-    const address = request.nextUrl.clone();
-    address.pathname = answer.home;
-    address.searchParams.set(PORTFOLIO_KEY, answer.portfolio);
-    return NextResponse.redirect(address);
-  }
+  // Why without next-intl: it would first send the visitor to the same unknown address in their language.
+  if (answer.kind === 'unknown') return NextResponse.next();
+  if (answer.kind === 'redirect') return NextResponse.redirect(new URL(answer.address, request.url));
 
   const response = settleLanguage(request);
   const isSentToTheirLanguage = !response.ok;
-  if (answer.kind === 'unknown' || isSentToTheirLanguage) return response;
-
-  const home = answer.innerRoute ? showInnerRoute(answer.innerRoute, { request, response }) : response;
-  if (answer.isToRemember) {
-    home.cookies.set(PORTFOLIO_KEY, answer.portfolio, { path: '/', sameSite: 'lax', maxAge: ONE_YEAR_IN_SECONDS });
-  }
-  // Why: for a page that the browser already has, Vercel answers that it has not changed, without the cookie. And going
-  // back to the page of the wheel would show it again, to a visitor who has gone in since.
-  if (!answer.canBeKept) home.headers.set('Cache-Control', 'no-store');
-  return home;
+  if (answer.kind === 'page' || isSentToTheirLanguage) return response;
+  return showInnerRoute(answer.innerRoute, { request, response });
 }
 
 /** The same response, language included, with the pages of another route under the same address. */
