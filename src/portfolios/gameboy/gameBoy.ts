@@ -72,10 +72,7 @@ export function createGameBoy(copyAtStart: MountainCopy): GameBoy {
     if (request.kind === 'open-project') cartridges.pressCartridge(request.project);
     if (request.kind === 'switch-music') music.switchTo(request.isOn);
   });
-  // Why: a visitor who turned the light off would see nothing of the project they asked for.
-  cartridges.screen.subscribe(() => {
-    if (cartridges.screen.get() && !screen.get().isLit) screen.set({ ...screen.get(), isLit: true });
-  });
+  lightUpForProjects({ cartridges, screen });
 
   return {
     buttons,
@@ -91,6 +88,16 @@ export function createGameBoy(copyAtStart: MountainCopy): GameBoy {
     music,
     volumeWheel: createVolumeWheel({ music: musicVolume, sounds: uiVolume }),
   };
+}
+
+/** Why: a visitor who turned the light off would see nothing of the project they asked for. They can still turn it off then. */
+function lightUpForProjects({ cartridges, screen }: Pick<GameBoy, 'cartridges' | 'screen'>) {
+  let shown: ShownProject | undefined;
+  cartridges.screen.subscribe(() => {
+    const project = cartridges.screen.get()?.project;
+    if (project && project !== shown) screen.set({ ...screen.get(), isLit: true });
+    shown = project;
+  });
 }
 
 type Sight = Pick<

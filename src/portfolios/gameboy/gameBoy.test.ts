@@ -140,6 +140,20 @@ describe('the words of the console in another language', () => {
     });
   });
 
+  it.each([
+    { pages: 'as many', pressed: ['a'] },
+    { pages: 'fewer', pressed: ['a', 'right', 'right', 'right'] },
+  ] as const)('leave the light off when the text in view takes $pages pages', ({ pressed }) => {
+    gameBoy.cartridges.pressCartridge('kasten');
+    gameBoy.cartridges.advance(LONG_ENOUGH_TO_LAND);
+    press(gameBoy, ...pressed, 'light');
+    expect(gameBoy.screen.get().isLit).toBe(false);
+
+    gameBoy.translate(SHORTER);
+
+    expect(gameBoy.screen.get().isLit).toBe(false);
+  });
+
   it('count their own pages from then on', () => {
     gameBoy.translate(SHORTER);
     gameBoy.cartridges.pressCartridge('kasten');
