@@ -1,8 +1,8 @@
 {
   "gameboy": {
     "title": "Rémy Cassagne, développeur par obstination",
-    "description": "Le portfolio de Rémy Cassagne, développeur React, Next.js et TypeScript, dans une GameBoy en 3D. Grimpe la montagne de son parcours et découvre ses projets.",
-    "sharingImage": "Rémy Cassagne, React, Next.js, TypeScript. Une GameBoy en 3D, ouverte, avec une montagne sur son écran.",
+    "description": "Le portfolio de Rémy Cassagne, développeur, dans une GameBoy en 3D. Grimpe la montagne de son parcours et découvre ses projets.",
+    "sharingImage": "Rémy Cassagne. Une GameBoy en 3D, ouverte, avec une montagne sur son écran.",
     "unavailable": "La GameBoy 3D ne peut pas s'afficher dans ce navigateur.",
     "controls": {
       "console": "Boutons de la GameBoy",
@@ -20,8 +20,8 @@
   },
   "doorToDoor": {
     "title": "Rémy Cassagne, développeur par obstination",
-    "description": "Le portfolio de Rémy Cassagne, développeur React, Next.js et TypeScript, dans un immeuble dessiné à l'encre. Monte les étages de son parcours et sonne aux portes.",
-    "sharingImage": "Rémy Cassagne, React, Next.js, TypeScript. Un immeuble dessiné à l'encre, vu en coupe, où un personnage à casquette se tient devant une porte ouverte.",
+    "description": "Le portfolio de Rémy Cassagne, développeur, dans un immeuble dessiné à l'encre. Monte les étages de son parcours et sonne aux portes.",
+    "sharingImage": "Rémy Cassagne. Un immeuble dessiné à l'encre, vu en coupe, où un personnage à casquette se tient devant une porte ouverte.",
     "unavailable": "L'immeuble ne peut pas s'afficher dans ce navigateur.",
     "hint": "Défile pour monter, touche une porte pour sonner",
     "floor": "Étage {number}, {name}",
@@ -61,8 +61,8 @@
   },
   "wheel": {
     "title": "Rémy Cassagne, développeur : lance la roue",
-    "description": "Une roue de la fortune tire au sort un des portfolios de Rémy Cassagne, développeur React, Next.js et TypeScript. Lance-la, ou triche et choisis ta carte.",
-    "sharingImage": "Rémy Cassagne, React, Next.js, TypeScript. Attrape la roue, et lance ! Une roue de la fortune noire, rose et ivoire sur un tapis vert, avec une GameBoy et un immeuble sur ses cases, et un as pour tricher.",
+    "description": "Une roue de la fortune tire au sort un des portfolios de Rémy Cassagne, développeur. Lance-la, ou triche et choisis ta carte.",
+    "sharingImage": "Rémy Cassagne. Attrape la roue, et lance ! Une roue de la fortune noire, rose et ivoire sur un tapis vert, avec une GameBoy et un immeuble sur ses cases, et un as pour tricher.",
     "link": "Relancer la roue",
     "explanation": "Une roue de la fortune tire au sort un de mes portfolios.",
     "hint": "Attrape la roue,\net lance !",
