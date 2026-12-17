@@ -1,6 +1,6 @@
 import { keepsCookies } from '@/lib/browserStorage';
 import type { Portfolio } from '@/lib/portfolioChoice';
-import { addressOf, linkTo } from '@/lib/portfolioLinks';
+import { addressAfter, linkTo } from '@/lib/portfolioLinks';
 
 /** The visitor is in this portfolio: the page opens on it from now on, without the wheel. */
 export async function remember(portfolio: Portfolio): Promise<void> {
@@ -9,8 +9,8 @@ export async function remember(portfolio: Portfolio): Promise<void> {
   await fetch(linkTo(portfolio), { method: 'HEAD', keepalive: true }).catch(console.error);
 }
 
-/** A reload finds this portfolio, and the address says nothing of the wheel. */
-export function reloadInto(portfolio: Portfolio) {
-  const address = addressOf(portfolio, window.location.pathname, { isRemembered: keepsCookies() });
+/** The address loses what brought the visitor back to the wheel, then follows them into a portfolio. */
+export function tidyAddress(way: { left: Portfolio | undefined; entered?: Portfolio }) {
+  const address = addressAfter({ ...way, isRemembered: keepsCookies() }, window.location);
   window.history.replaceState(window.history.state, '', address);
 }
