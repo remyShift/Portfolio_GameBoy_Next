@@ -58,7 +58,15 @@
 
 /* What is around the wheel stays close to it on a wide screen. */
 .overlay {
-  --side: max(1rem, 50% - 15rem);
+  --spread: 15rem;
+  --side: max(1rem, 50% - var(--spread));
+}
+
+/* A screen with room beside the stand of the wheel, which grows with its height. The scene has the same condition. */
+@media (aspect-ratio >= 5 / 4) and (height >= 32rem) {
+  .overlay {
+    --spread: max(15rem, 18dvh + 7rem);
+  }
 }
 
 /* The scene keeps the wheel over them: their height is written there too. */
@@ -97,6 +105,19 @@
   font-size: clamp(1.375rem, 10vw - 0.625rem, 1.875rem);
   text-align: left;
   white-space: pre-line;
+}
+
+/* Beside the stand, when there is room. */
+@media (aspect-ratio >= 5 / 4) and (height >= 32rem) {
+  .invitation {
+    right: calc(50% + 22dvh);
+    bottom: 6dvh;
+    left: auto;
+    width: max-content;
+    max-width: none;
+    /* As large as the wheel allows, and whole on the narrowest of these screens. */
+    font-size: min(5dvh, (50vw - 22dvh - 1.5rem) / 8.5);
+  }
 }
 
 /* Between the wheel and the rest, the edge of the table. */
@@ -209,7 +230,7 @@
 
 /* The controls are wider than the screen there. */
 .overlay[data-stage='stopped'] {
-  --side: max(5rem, 50% - 15rem);
+  --side: max(5rem, 50% - var(--spread));
 }
 
 .overlay[data-stage='choosing'] .controls {
