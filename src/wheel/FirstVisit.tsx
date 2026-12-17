@@ -3,11 +3,11 @@
 import { type ReactNode, useEffect, useState } from 'react';
 import { keepsCookies } from '@/lib/browserStorage';
 import { FIRST_PORTFOLIO, type Portfolio } from '@/lib/portfolioChoice';
-import { isWheelAskedFor, linkTo } from '@/lib/portfolioLinks';
+import { linkTo, portfolioLeftIn } from '@/lib/portfolioLinks';
 import { useObservable } from '@/scene/useObservable';
 import { openingFor, PATIENCE } from './arrival';
 import { createDraw, type Draw, isOpen } from './draw';
-import { remember } from './remember';
+import { remember, tidyAddress } from './remember';
 import SleepingPortfolio from './SleepingPortfolio';
 import { keepInTab, type Tab } from './tab';
 import type { WheelWords } from './WheelControls';
@@ -32,7 +32,8 @@ export default function FirstVisit({ portfolio, words, tab, fetchPortfolio, chil
   const [draw] = useState(() => createDraw(portfolio, Math.random));
   const stage = useObservable(draw.stage);
   const given = useObservable(draw.portfolio);
-  useArrival(draw, portfolio);
+  const search = useFirstSearch();
+  useArrival(draw, { portfolio, left: portfolioLeftIn(search) });
   useEffect(() => {
     // Why not before: the wheel has to come first, and they would share the network.
     if (stage !== 'arriving' && stage !== 'waiting') fetchPortfolio(given);
@@ -45,7 +46,7 @@ export default function FirstVisit({ portfolio, words, tab, fetchPortfolio, chil
       <noscript>
         <meta httpEquiv="refresh" content={`0;url=${linkTo(FIRST_PORTFOLIO)}`} />
       </noscript>
-      <WheelOverlay draw={draw} words={words} />
+      <WheelOverlay draw={draw} words={words} search={search} />
       <div inert={stage !== 'arriving' && !isIn}>
         <SleepingPortfolio draw={draw}>{children}</SleepingPortfolio>
       </div>
@@ -53,13 +54,26 @@ export default function FirstVisit({ portfolio, words, tab, fetchPortfolio, chil
   );
 }
 
+/** What the address said when the page opened: it loses it at once. Empty on the server, which draws nothing from it. */
+function useFirstSearch(): string {
+  const [search] = useState(() => (typeof window === 'undefined' ? '' : window.location.search));
+  return search;
+}
+
+interface Arrival {
+  /** The one under the wheel. */
+  portfolio: Portfolio;
+  /** The one that the visitor leaves for the wheel. */
+  left: Portfolio | undefined;
+}
+
 /** Decides whether the wheel comes at all, stops waiting for it after a while, and remembers where the visitor went in. */
-function useArrival(draw: Draw, portfolio: Portfolio) {
+function useArrival(draw: Draw, { portfolio, left }: Arrival) {
   useEffect(() => {
     const waited = performance.now() / MILLISECONDS;
     const opening = openingFor({
       canBeRemembered: keepsCookies(),
-      isAskedFor: isWheelAskedFor(window.location.search),
+      isAskedFor: left !== undefined,
       prefersLessMotion: window.matchMedia('(prefers-reduced-motion: reduce)').matches,
       waited,
     });
@@ -68,7 +82,12 @@ function useArrival(draw: Draw, portfolio: Portfolio) {
       window.location.replace(linkTo(FIRST_PORTFOLIO));
       return;
     }
-    void draw.opening.then(() => remember(portfolio));
+    // Why here: the server has read who leaves what, and the visitor has no use for it in front of the wheel.
+    tidyAddress({ left });
+    void draw.opening.then(() => {
+      tidyAddress({ left, entered: portfolio });
+      return remember(portfolio);
+    });
     if (opening !== 'wheel') {
       draw.skip();
       return;
@@ -77,5 +96,5 @@ function useArrival(draw: Draw, portfolio: Portfolio) {
     draw.awaitWheel();
     const timer = setTimeout(draw.giveUp, (PATIENCE - waited) * MILLISECONDS);
     return () => clearTimeout(timer);
-  }, [draw, portfolio]);
+  }, [draw, portfolio, left]);
 }

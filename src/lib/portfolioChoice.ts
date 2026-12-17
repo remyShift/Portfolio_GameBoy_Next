@@ -107,6 +107,6 @@ function decoded(page: string): string {
   }
 }
 
-function portfolioNamed(name: string | null | undefined): Portfolio | undefined {
+export function portfolioNamed(name: string | null | undefined): Portfolio | undefined {
   return PORTFOLIOS.find((portfolio) => portfolio === name);
 }

@@ -18,10 +18,12 @@ import styles from './wheel.module.css';
 interface WheelOverlayProps {
   draw: Draw;
   words: WheelWords;
+  /** What the address said when the page opened. */
+  search: string;
 }
 
 /** The wheel, over the whole page, and what the visitor can do with it. */
-export default function WheelOverlay({ draw, words }: WheelOverlayProps) {
+export default function WheelOverlay({ draw, words, search }: WheelOverlayProps) {
   const stage = useObservable(draw.stage);
   const { isGone } = useFade({ isOver: stage === 'over' });
   if (isGone) return null;
@@ -38,7 +40,7 @@ export default function WheelOverlay({ draw, words }: WheelOverlayProps) {
       </div>
       {stage === 'still' && <ThrowHint draw={draw} />}
       <WheelControls draw={draw} words={words} />
-      {stage === 'still' && <OtherLanguage label={words.otherLanguage} />}
+      {stage === 'still' && <OtherLanguage label={words.otherLanguage} search={search} />}
     </div>
   );
 }

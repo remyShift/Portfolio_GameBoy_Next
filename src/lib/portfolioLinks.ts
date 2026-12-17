@@ -1,5 +1,5 @@
 import type { Locale } from 'next-intl';
-import { LEAVING_KEY, type Portfolio, PORTFOLIO_KEY } from './portfolioChoice';
+import { LEAVING_KEY, type Portfolio, PORTFOLIO_KEY, portfolioNamed } from './portfolioChoice';
 
 /** The home page in the same language, with this portfolio. The server remembers it along the way. */
 export function linkTo(portfolio: Portfolio): string {
@@ -13,28 +13,30 @@ export function linkToTheWheel(left: Portfolio): string {
 
 /**
  * The page of the wheel in this language. A whole page too: the server only shows the wheel to who opens one. `search` is
- * the one of the address, which may say what the visitor leaves.
+ * the one that the visitor came with, which may say what they leave.
  */
 export function sameWheelIn(locale: Locale, search: string): string {
   return `/${locale}${search}`;
 }
 
-interface Address {
-  pathname: string;
-  search: string;
+/** The one that the visitor leaves, when a link of a portfolio brought them to the wheel. */
+export function portfolioLeftIn(search: string): Portfolio | undefined {
+  return portfolioNamed(new URLSearchParams(search).get(LEAVING_KEY));
 }
 
-/** The address to show once the visitor is in the portfolio under the wheel: a reload must find it, not the wheel. */
-export function addressOnceIn(
-  portfolio: Portfolio,
-  { pathname, search }: Address,
-  { isRemembered }: { isRemembered: boolean },
+interface Way {
+  /** The one that the visitor left for the wheel. None on a first visit, which keeps its address. */
+  left: Portfolio | undefined;
+  /** The one that they have gone into since. */
+  entered?: Portfolio;
+  isRemembered: boolean;
+}
+
+/** The address to show once the server has read who leaves what: a reload finds the last portfolio that they were in. */
+export function addressAfter(
+  { left, entered = left, isRemembered }: Way,
+  { pathname, search }: Pick<Location, 'pathname' | 'search'>,
 ): string {
-  if (!isWheelAskedFor(search)) return pathname + search;
-  return isRemembered ? pathname : pathname + linkTo(portfolio);
-}
-
-/** Whether the visitor came back to the wheel by themselves, from a portfolio. */
-export function isWheelAskedFor(search: string): boolean {
-  return new URLSearchParams(search).has(LEAVING_KEY);
+  if (!left || !entered) return pathname + search;
+  return isRemembered ? pathname : pathname + linkTo(entered);
 }
