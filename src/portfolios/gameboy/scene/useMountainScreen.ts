@@ -5,6 +5,7 @@ import { useFrame, useThree } from '@react-three/fiber';
 import { CanvasTexture, type Object3D, SRGBColorSpace } from 'three';
 import { approach } from '@/scene/approach';
 import { followBeat } from '@/scene/followBeat';
+import { fontReady } from '@/scene/fontReady';
 import { useObservable } from '@/scene/useObservable';
 import type { Visitor } from '../consoleMotion';
 import type { GameBoy } from '../gameBoy';
@@ -13,7 +14,6 @@ import { materialOf } from './nodes';
 import type { ProjectPictures } from './cartridges/useProjectPictures';
 import { pointOf, viewTopFor } from './picture/geography';
 import { createMountainPicture, type MountainFrame } from './picture/mountainPicture';
-import { LETTER } from './picture/pixels';
 
 // Slow on purpose: each beat draws the whole scene again.
 const MILLISECONDS_PER_BEAT = 300;
@@ -46,7 +46,7 @@ export function useMountainScreen(model: Object3D, gameBoy: GameBoy, { visitorRe
   useEffect(() => gameBoy.copy.subscribe(invalidate), [gameBoy, invalidate]);
 
   useEffect(() => {
-    void document.fonts.load(`${LETTER}px ${picture.fontFamily}`).then(() => {
+    void fontReady({ families: picture.fontFamily, weight: 400 }).then(() => {
       drawnRef.current = null;
       invalidate();
     });
