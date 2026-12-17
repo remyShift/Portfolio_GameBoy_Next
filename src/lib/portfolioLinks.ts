@@ -15,7 +15,19 @@ export function portfolioLeftIn(search: string): Portfolio | undefined {
   return portfolioNamed(new URLSearchParams(search).get(LEAVING_KEY));
 }
 
-/** The address where a reload finds this portfolio, in the language of `pathname`. */
-export function addressOf(portfolio: Portfolio, pathname: string, { isRemembered }: { isRemembered: boolean }): string {
-  return isRemembered ? pathname : pathname + linkTo(portfolio);
+interface Way {
+  /** The one that the visitor left for the wheel. None on a first visit, which keeps its address. */
+  left: Portfolio | undefined;
+  /** The one that they have gone into since. */
+  entered?: Portfolio;
+  isRemembered: boolean;
+}
+
+/** The address to show once the server has read who leaves what: a reload finds the last portfolio that they were in. */
+export function addressAfter(
+  { left, entered = left, isRemembered }: Way,
+  { pathname, search }: Pick<Location, 'pathname' | 'search'>,
+): string {
+  if (!left || !entered) return pathname + search;
+  return isRemembered ? pathname : pathname + linkTo(entered);
 }

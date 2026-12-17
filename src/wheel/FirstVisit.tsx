@@ -11,7 +11,7 @@ import { linkTo, portfolioLeftIn } from '@/lib/portfolioLinks';
 import { useObservable } from '@/scene/useObservable';
 import { openingFor, PATIENCE } from './arrival';
 import { createDraw, type Draw, isOpen } from './draw';
-import { reloadInto, remember } from './remember';
+import { remember, tidyAddress } from './remember';
 import SleepingPortfolio from './SleepingPortfolio';
 import { keepTabIcon } from './tabIcon';
 import type { WheelWords } from './WheelControls';
@@ -88,9 +88,9 @@ function useArrival(draw: Draw, { portfolio, left }: Arrival) {
       return;
     }
     // Why here: the server has read who leaves what, and the visitor has no use for it in front of the wheel.
-    if (left) reloadInto(left);
+    tidyAddress({ left });
     void draw.opening.then(() => {
-      if (left) reloadInto(portfolio);
+      tidyAddress({ left, entered: portfolio });
       return remember(portfolio);
     });
     if (opening !== 'wheel') {

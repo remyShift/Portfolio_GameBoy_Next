@@ -16,7 +16,7 @@ The cookie keeps the portfolio where the visitor went in, not the one that came 
 
 Every portfolio has a way back to the wheel, within reach as soon as it opens, without scrolling. It has the same name everywhere, "Spin the wheel", and the same small icon, a wheel with its pointer and its stand. How it is drawn and where it stands belong to each portfolio: pixels at the bottom left of the closed GameBoy, then a line of its Start menu, and ink at the bottom of the menu of the building. A new portfolio brings its own. It is a link, `?leaving=<portfolio>`: the server draws among the other portfolios and shows the wheel, still. The parameter only serves the server, when the visitor arrives, and nobody understands it in an address: the page takes it out at once. The cookie does not change until the visitor goes in. So the portfolio that they left is what a reload in front of this wheel opens, like the back button. Who asks for the wheel gets it even from a browser that refuses cookies: there, the address names the portfolio that they left, then the one that they went into.
 
-While the wheel waits, a link changes the language. It opens the page again, since the server chooses the words, the title and the portfolio under the wheel: the wheel comes back still, in the other language, with a new draw. It says again what the visitor leaves, `?leaving=`, without which the portfolio that they left would open. It is not there after a result, which it would lose.
+As long as the wheel is there, a link changes its language in place (ADR 0010): the result stays, and the portfolio under the wheel opens in that language. Opened in another tab, it says again what the visitor leaves, `?leaving=`, without which the portfolio that they left would open.
 
 The wheel has a look of its own, a gaming table, which belongs to no portfolio: green felt, black lacquer, pink and ivory, and a typeface that only its pages download. Its seats turn into the colour of the page behind them while the camera goes in.
 
@@ -50,7 +50,6 @@ This is the seventh version of this decision. In the first, every portfolio answ
 - **Keeping the words of the GameBoy under the wheel whatever was drawn:** rejected. They would be downloaded by every visitor for robots that already get the GameBoy.
 - **Choosing in the browser:** rejected. The visitor would see one portfolio flash before another, and every portfolio would be downloaded.
 
-- **Changing the language without opening the page again:** rejected. The portfolio under the wheel would still be in the other language, and going into it would mean another page.
 - **Going in by itself two seconds after the wheel stops:** rejected. It saves a press, but a visitor who wants another portfolio would have to hurry.
 - **Hiding the choice by hand behind a gesture:** rejected. Without it, a visitor in a hurry needs two presses and a spin before they see the work.
 - **Keeping `?leaving=` in the address, for a reload to show the wheel again:** rejected on 17 December 2026, after a day live. It is the first thing that a visitor reads there, and it means nothing to them.
@@ -75,4 +74,4 @@ This is the seventh version of this decision. In the first, every portfolio answ
 - Every page starts with a few lines of script that look for the last image of a wheel. They are the only ones that run before React.
 - A page asks for another one in advance, as the links of the 404 page do. Nothing is drawn for such a request, or the draw would be made before the visit.
 - A canonical address is a hint. A search engine that finds a public link with the parameter may still list that address by itself.
-- The link to the other language names its portfolio when it is not the GameBoy, so a visitor whose browser refuses cookies stays in it. If that browser also prefers French, it cannot go back to English: next-intl has nowhere to remember the choice.
+- The link to the other language names its portfolio when it is not the GameBoy, so a visitor whose browser refuses cookies stays in it in another tab. If that browser also prefers French, a reload in English goes back to French: next-intl has nowhere to remember the choice.
