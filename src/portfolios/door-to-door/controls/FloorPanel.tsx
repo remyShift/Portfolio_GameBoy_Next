@@ -40,7 +40,7 @@ export default function FloorPanel({ tour, floors, labels }: FloorPanelProps) {
       />
       <WheelLink
         label={labels.wheel}
-        className={`${PRESSED} border-ink flex items-center justify-center gap-2 border-t-4 leading-tight text-balance`}
+        className={`${PRESSED} border-ink flex items-center justify-center gap-2 border-t-4 px-4 leading-tight text-balance`}
       />
     </div>
   );
