@@ -48,9 +48,10 @@ interface View {
 export function viewOf({ width, height }: { width: number; height: number }): View {
   const isPhoneLyingDown = width > height && height < HEIGHT_OF_A_PHONE_LYING_DOWN;
   const proportions = width / height;
+  const areWordsUnderTheWheel = !isPhoneLyingDown && proportions < ROOM_BESIDE_THE_STAND;
   return {
     proportions,
-    words: proportions < ROOM_BESIDE_THE_STAND ? WORDS_HEIGHT / height : 0,
+    words: areWordsUnderTheWheel ? WORDS_HEIGHT / height : 0,
     covered: isPhoneLyingDown ? { bottom: 0, right: BUTTONS_WIDTH } : { bottom: BUTTONS_HEIGHT / height, right: 0 },
   };
 }
