@@ -1,6 +1,6 @@
 # The pages are made again every hour
 
-Some of what the site says depends on the day: from January 1, 2027, in Paris, Rémy is available now. Nobody should have to deploy for that. The pages stay prerendered and cached, one for each inner route (ADR 0002), and the server makes them again in the background when they are more than an hour old. A page more than a day old is never served: its visitor waits for the new one.
+Some of what the site says depends on the day: from January 1, 2027, in Paris, Rémy is available now. Nobody should have to deploy for that. The pages stay prerendered and cached, one for each route (ADR 0002), and the server makes them again in the background when they are more than an hour old. A page more than a day old is never served: its visitor waits for the new one.
 
 The server alone chooses the words, when it makes the page. The browser receives them and never looks at the clock.
 

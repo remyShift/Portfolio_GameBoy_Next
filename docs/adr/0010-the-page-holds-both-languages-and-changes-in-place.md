@@ -19,7 +19,7 @@ The link to the other language is a real link. Without JavaScript, or in another
 - A scene that writes words draws them again when they change, in the same canvas, or frees the former ones: the screen of the GameBoy, the plates and the shouts of the building.
 - A text may take fewer pages in the other language. The console then shows the last one.
 - The portfolio under the wheel sleeps in the HTML of the server (ADR 0002). The state of the language is an object that never changes, for React to leave that HTML alone, and the portfolio wakes in the language of its page, then changes at once.
-- The address is replaced, not added: the back button leads to the page before, as it did. A page that comes back as it was kept takes the last language chosen.
+- The address is replaced, not added: the back button leads to the page before, as it did. A page that comes back as it was kept takes the last language chosen, and so does the wheel when the back button opens it again (ADR 0002).
 - The HTML is 3 to 4 kB heavier, compressed. The JavaScript is 2 kB lighter: the browser no longer needs the links of next-intl.
 - The rest of the head, such as the description and the canonical address, does not change with the words. Only robots read it, and each address serves its own.
 - A change of language no longer counts as a page seen in Vercel Analytics.
