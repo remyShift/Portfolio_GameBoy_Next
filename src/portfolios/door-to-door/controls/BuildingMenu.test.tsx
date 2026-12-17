@@ -1,7 +1,7 @@
-import { NextIntlClientProvider } from 'next-intl';
 import { describe, expect, it } from 'vitest';
 import { act, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import LanguageProvider from '@/language/LanguageProvider';
 import { FLOORS_COPY } from '../floorCopy.fixture';
 import { FLOORS } from '../looks';
 import { createTour } from '../tour';
@@ -13,10 +13,10 @@ function renderMenu() {
   const user = userEvent.setup();
   const tour = createTour();
   render(
-    <NextIntlClientProvider locale="en" messages={null}>
+    <LanguageProvider locale="en">
       <BuildingMenu tour={tour} floors={FLOORS_COPY} labels={LABELS} />
       <button type="button">Ring</button>
-    </NextIntlClientProvider>,
+    </LanguageProvider>,
   );
   return { user, tour, button: screen.getByRole('button', { name: /^Menu/ }) };
 }
@@ -94,6 +94,19 @@ describe('the menu of the building', () => {
     const link = screen.getByRole('link', { name: 'Version française' });
     expect(link).toHaveAttribute('href', '/fr?portfolio=door-to-door');
     expect(link).toHaveAttribute('lang', 'fr');
+  });
+
+  it('changes the language without folding, and leaves the focus on the link, which now leads back', async () => {
+    const { user, tour, button } = renderMenu();
+    await user.click(button);
+    const link = screen.getByRole('link', { name: 'Version française' });
+
+    await user.click(link);
+
+    expect(tour.isMenuOpen.get()).toBe(true);
+    expect(link).toHaveFocus();
+    expect(link).toHaveAttribute('lang', 'en');
+    expect(link).toHaveAttribute('href', '/en?portfolio=door-to-door');
   });
 
   it('leads to the wheel, and says which portfolio the visitor leaves', async () => {

@@ -176,3 +176,20 @@ function openingOf(draw: Opening): Promise<void> {
 export function isOpen({ stage, isLoaded }: Opening): boolean {
   return stage.get() === 'over' || (stage.get() === 'entering' && isLoaded());
 }
+
+const HAS_LANGUAGES: Record<Stage, boolean> = {
+  arriving: false,
+  waiting: false,
+  still: true,
+  spinning: true,
+  stopped: true,
+  choosing: true,
+  entering: false,
+  leaving: false,
+  over: false,
+};
+
+/** Whether the visitor can change the language: in front of the wheel, but not on their way into a portfolio. */
+export function canChangeLanguage({ stage }: Pick<Draw, 'stage'>): boolean {
+  return HAS_LANGUAGES[stage.get()];
+}

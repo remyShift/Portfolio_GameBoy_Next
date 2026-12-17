@@ -1,13 +1,14 @@
 import type { Metadata, Viewport } from 'next';
 import { Analytics } from '@vercel/analytics/next';
 import { SpeedInsights } from '@vercel/speed-insights/next';
-import { NextIntlClientProvider } from 'next-intl';
 import { setRequestLocale } from 'next-intl/server';
 import { routing } from '@/i18n/routing';
-import { iconOf } from '@/lib/pageMetadata';
+import LanguageProvider from '@/language/LanguageProvider';
+import { iconOf } from '@/lib/tabIcons';
 import { SITE_URL } from '@/lib/siteUrls';
 import { pressStart2P } from '@/portfolios/gameboy/fonts';
 import '@/portfolios/gameboy/gameboy.css';
+import type { Locale } from '@/types/locale';
 import WheelView from '@/wheel/WheelView';
 
 type Params = Promise<{ locale: string }>;
@@ -45,8 +46,7 @@ export default async function RootLayout({
     <html lang={locale} className={`${pressStart2P.variable} font-pixel`}>
       <body className="bg-[#b9b1ab] text-[#2b1216]">
         <WheelView />
-        {/* The language only: each page hands its words over, so that the others are not sent. */}
-        <NextIntlClientProvider messages={null}>{children}</NextIntlClientProvider>
+        <LanguageProvider locale={locale as Locale}>{children}</LanguageProvider>
         <Analytics />
         <SpeedInsights />
       </body>

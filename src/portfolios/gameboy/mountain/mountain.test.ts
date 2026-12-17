@@ -105,3 +105,16 @@ describe('the mountain played with the buttons', () => {
     expect(onChange).not.toHaveBeenCalled();
   });
 });
+
+describe('the mountain told in fewer pages', () => {
+  it('goes back to the last page that there is', () => {
+    let pageCount = 3;
+    const mountain = createMountain({ ...CONSOLE, pageCount: () => pageCount });
+    for (const button of ['down', 'a', 'a', 'a'] as const) mountain.press({ button, isRepeated: false });
+
+    pageCount = 2;
+    mountain.stayWithinPages();
+
+    expect(mountain.screen.get()).toEqual({ place: 'kasten', view: { kind: 'reading', page: 1 } });
+  });
+});

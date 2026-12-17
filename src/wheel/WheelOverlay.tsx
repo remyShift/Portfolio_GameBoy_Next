@@ -4,7 +4,7 @@ import { type CSSProperties, useCallback } from 'react';
 import SceneBoundary from '@/scene/SceneBoundary';
 import { useObservable } from '@/scene/useObservable';
 import { PATIENCE } from './arrival';
-import { type Draw, isOpen } from './draw';
+import { canChangeLanguage, type Draw, isOpen } from './draw';
 import { shrikhand } from './fonts';
 import { leaveFor } from './handover';
 // Why: a scene usually comes after the words of its page. Here it is the page, and nothing else has to show first.
@@ -40,7 +40,7 @@ export default function WheelOverlay({ draw, words, search }: WheelOverlayProps)
       </div>
       {stage === 'still' && <ThrowHint draw={draw} />}
       <WheelControls draw={draw} words={words} />
-      {stage === 'still' && <OtherLanguage label={words.otherLanguage} search={search} />}
+      {canChangeLanguage(draw) && <OtherLanguage label={words.otherLanguage} search={search} />}
     </div>
   );
 }

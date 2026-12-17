@@ -1,6 +1,6 @@
 import { musicSwitch, musicVolume, uiVolume } from '@/lib/audioSettings';
 import { PROJECTS } from '@/content/facts';
-import { createObservable, type Observable } from '@/scene/observable';
+import { createObservable, type Observable, type Observed } from '@/scene/observable';
 import { type Buttons, createButtons, type Press } from './buttons';
 import { type Cartridges, createCartridges } from './cartridges/cartridges';
 import { SCREEN_AT_START, type ScreenState, screenAfter } from './screen';
@@ -34,7 +34,10 @@ export interface GameBoy {
   isScreenInSight: Observable<boolean>;
   mountain: Mountain;
   cartridges: Cartridges;
-  copy: MountainCopy;
+  /** Every word that its screen shows, in the language of the visitor. */
+  copy: Observed<MountainCopy>;
+  /** The same words in another language, where the visitor is. */
+  translate: (copy: MountainCopy) => void;
   music: Music;
   volumeWheel: VolumeWheel;
   /** Where each button can be touched. Nowhere when they are out of reach. */
@@ -47,16 +50,17 @@ export interface GameBoy {
   isInvitingToScroll: Observable<boolean>;
 }
 
-export function createGameBoy(copy: MountainCopy): GameBoy {
+export function createGameBoy(copyAtStart: MountainCopy): GameBoy {
+  const copy = createObservable(copyAtStart);
   const buttons = createButtons();
   const screen = createObservable(SCREEN_AT_START);
   const music = createMusic(musicSwitch);
   const mountain = createMountain({
-    pageCount: (place) => copy.entries[place].pages.length,
+    pageCount: (place) => copy.get().entries[place].pages.length,
     isMusicOn: music.isOn,
   });
   const cartridges = createCartridges((project) => ({
-    pageCount: copy.cartridges[project].length,
+    pageCount: copy.get().cartridges[project].length,
     hasLink: PROJECTS[project].link !== undefined,
   }));
   buttons.onPress((press) => {
@@ -68,20 +72,43 @@ export function createGameBoy(copy: MountainCopy): GameBoy {
     if (request.kind === 'open-project') cartridges.pressCartridge(request.project);
     if (request.kind === 'switch-music') music.switchTo(request.isOn);
   });
-  // Why: a visitor who turned the light off would see nothing of the project they asked for.
-  cartridges.screen.subscribe(() => {
-    if (cartridges.screen.get() && !screen.get().isLit) screen.set({ ...screen.get(), isLit: true });
-  });
+  lightUpForProjects({ cartridges, screen });
 
   return {
     buttons,
     screen,
-    isScreenInSight: createObservable(false),
+    ...createSight(),
     mountain,
     cartridges,
     copy,
+    translate: (translated) => {
+      copy.set(translated);
+      for (const read of [mountain, cartridges]) read.stayWithinPages();
+    },
     music,
     volumeWheel: createVolumeWheel({ music: musicVolume, sounds: uiVolume }),
+  };
+}
+
+/** Why: a visitor who turned the light off would see nothing of the project they asked for. They can still turn it off then. */
+function lightUpForProjects({ cartridges, screen }: Pick<GameBoy, 'cartridges' | 'screen'>) {
+  let shown: ShownProject | undefined;
+  cartridges.screen.subscribe(() => {
+    const project = cartridges.screen.get()?.project;
+    if (project && project !== shown) screen.set({ ...screen.get(), isLit: true });
+    shown = project;
+  });
+}
+
+type Sight = Pick<
+  GameBoy,
+  'isScreenInSight' | 'touchZones' | 'cartridgeZones' | 'isReadyToPlay' | 'isInvitingToScroll'
+>;
+
+/** What the scene tells of what it shows: nothing until it is there. */
+function createSight(): Sight {
+  return {
+    isScreenInSight: createObservable(false),
     touchZones: createObservable<TouchZones | null>(null),
     cartridgeZones: createObservable<CartridgeZones | null>(null),
     isReadyToPlay: createObservable(false),

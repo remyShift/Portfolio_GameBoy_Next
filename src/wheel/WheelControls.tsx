@@ -9,6 +9,8 @@ import { PRESS } from './spin';
 import styles from './wheel.module.css';
 
 export interface WheelWords {
+  /** Of the tab. */
+  title: string;
   explanation: string;
   /** Under the hand that shows the gesture. */
   hint: string;

@@ -23,6 +23,11 @@ export function outcomeOf(view: ProjectView, button: Button, content: ProjectCon
   return whileReading(view.page, button, content);
 }
 
+/** The same page, or the last one in a language that takes fewer of them. */
+export function withinPages(view: ProjectView, { pageCount }: Pick<ProjectContent, 'pageCount'>): ProjectView {
+  return view.kind === 'reading' && view.page >= pageCount ? { kind: 'reading', page: pageCount - 1 } : view;
+}
+
 function onTheTitle(view: ProjectView & { kind: 'title' }, button: Button, { hasLink }: ProjectContent): Outcome {
   const isOnTheLink = view.choice === 'link';
   if (isDirection(button) && hasLink) return { view: { kind: 'title', choice: isOnTheLink ? 'read' : 'link' } };

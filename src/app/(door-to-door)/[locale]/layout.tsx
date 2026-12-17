@@ -1,13 +1,14 @@
 import type { Metadata, Viewport } from 'next';
 import { Analytics } from '@vercel/analytics/next';
 import { SpeedInsights } from '@vercel/speed-insights/next';
-import { NextIntlClientProvider } from 'next-intl';
 import { setRequestLocale } from 'next-intl/server';
 import { routing } from '@/i18n/routing';
-import { iconOf } from '@/lib/pageMetadata';
+import LanguageProvider from '@/language/LanguageProvider';
+import { iconOf } from '@/lib/tabIcons';
 import { SITE_URL } from '@/lib/siteUrls';
 import { londrinaSolid } from '@/portfolios/door-to-door/fonts';
 import '@/portfolios/door-to-door/door-to-door.css';
+import type { Locale } from '@/types/locale';
 import WheelView from '@/wheel/WheelView';
 
 type Params = Promise<{ locale: string }>;
@@ -45,8 +46,7 @@ export default async function RootLayout({
     <html lang={locale} className={`${londrinaSolid.variable} font-hand font-black`}>
       <body className="text-ink bg-white">
         <WheelView />
-        {/* Every word comes with the page, and the links only need to know the language. */}
-        <NextIntlClientProvider messages={null}>{children}</NextIntlClientProvider>
+        <LanguageProvider locale={locale as Locale}>{children}</LanguageProvider>
         <Analytics />
         <SpeedInsights />
       </body>

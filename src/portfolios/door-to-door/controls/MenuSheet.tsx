@@ -51,7 +51,7 @@ export default function MenuSheet({ tour, floors, labels, isOpen }: MenuSheetPro
             </div>
           )),
           <div key="elsewhere" className="border-ink border-t-4 landscape:flex">
-            <LanguageLink label={labels.otherLanguage} className={ROW} onClick={tour.foldMenu} />
+            <LanguageLink label={labels.otherLanguage} className={ROW} />
             <WheelLink label={labels.wheel} className={`${ROW} whitespace-nowrap`} />
           </div>,
         ]}

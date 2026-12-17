@@ -1,7 +1,11 @@
 'use client';
 
 import { type ReactNode, useEffect, useState } from 'react';
+import type { Translated } from '@/language/inEveryLanguage';
+import { useWords } from '@/language/useLanguage';
+import { useTitle } from '@/language/useTitle';
 import { keepsCookies } from '@/lib/browserStorage';
+import { iconOf } from '@/lib/tabIcons';
 import { FIRST_PORTFOLIO, type Portfolio } from '@/lib/portfolioChoice';
 import { linkTo, portfolioLeftIn } from '@/lib/portfolioLinks';
 import { useObservable } from '@/scene/useObservable';
@@ -9,7 +13,7 @@ import { openingFor, PATIENCE } from './arrival';
 import { createDraw, type Draw, isOpen } from './draw';
 import { remember, tidyAddress } from './remember';
 import SleepingPortfolio from './SleepingPortfolio';
-import { keepInTab, type Tab } from './tab';
+import { keepTabIcon } from './tabIcon';
 import type { WheelWords } from './WheelControls';
 import WheelOverlay from './WheelOverlay';
 
@@ -18,9 +22,7 @@ const MILLISECONDS = 1000;
 interface FirstVisitProps {
   /** The one that the server drew. */
   portfolio: Portfolio;
-  words: WheelWords;
-  /** What its tab shows once the visitor is in. Until then, it is the one of the wheel. */
-  tab: Tab;
+  words: Translated<WheelWords>;
   /** Fetches all that a portfolio needs, without starting it. A stable function. */
   fetchPortfolio: (portfolio: Portfolio) => void;
   /** The page of the portfolio. Its words are in the HTML, and it only starts once the visitor goes in. */
@@ -28,9 +30,10 @@ interface FirstVisitProps {
 }
 
 /** The page of a portfolio, with the wheel over it until the visitor goes into this one or another. */
-export default function FirstVisit({ portfolio, words, tab, fetchPortfolio, children }: FirstVisitProps) {
+export default function FirstVisit({ portfolio, words: translations, fetchPortfolio, children }: FirstVisitProps) {
   const [draw] = useState(() => createDraw(portfolio, Math.random));
   const stage = useObservable(draw.stage);
+  const words = useWords(translations);
   const given = useObservable(draw.portfolio);
   const search = useFirstSearch();
   useArrival(draw, { portfolio, left: portfolioLeftIn(search) });
@@ -39,7 +42,9 @@ export default function FirstVisit({ portfolio, words, tab, fetchPortfolio, chil
     if (stage !== 'arriving' && stage !== 'waiting') fetchPortfolio(given);
   }, [stage, given, fetchPortfolio]);
   const isIn = isOpen(draw);
-  useEffect(() => (isIn ? keepInTab(tab) : undefined), [isIn, tab]);
+  useEffect(() => (isIn ? keepTabIcon(iconOf(portfolio)) : undefined), [isIn, portfolio]);
+  // Why not after: the portfolio then has its own.
+  useTitle(isIn ? null : words.title);
 
   return (
     <>

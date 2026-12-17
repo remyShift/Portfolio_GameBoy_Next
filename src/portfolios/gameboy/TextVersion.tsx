@@ -1,7 +1,5 @@
-import { useLocale } from 'next-intl';
 import { EMAIL_ADDRESS, PROJECTS, TALK_VIDEO_URL } from '@/content/facts';
-import { Link } from '@/i18n/navigation';
-import { otherLocaleThan } from '@/i18n/routing';
+import { useOtherLanguage } from '@/language/useOtherLanguage';
 import { type LinkFocus, useLinkFocus } from '@/scene/useLinkFocus';
 import type { Entry, MountainCopy } from './mountain/copy';
 import { offerAt, SHOWN_PROJECTS, type ShownProject } from './mountain/mountainScreen';
@@ -82,12 +80,12 @@ function Project({ project, copy, focus }: { project: ShownProject; copy: Mounta
 }
 
 function LanguageLink({ label, focus }: { label: string; focus: LinkFocus }) {
-  const otherLocale = otherLocaleThan(useLocale());
+  const otherLanguage = useOtherLanguage({ search: '' });
   return (
     <p>
-      <Link href="/" locale={otherLocale} lang={otherLocale} prefetch={false} {...focus}>
+      <a {...otherLanguage} {...focus}>
         {label}
-      </Link>
+      </a>
     </p>
   );
 }

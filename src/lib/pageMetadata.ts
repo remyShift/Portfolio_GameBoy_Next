@@ -1,10 +1,7 @@
 import type { Metadata } from 'next';
 import type { Locale } from '@/types/locale';
-import type { Portfolio } from './portfolioChoice';
 import { pageUrl, sharedUrl } from './siteUrls';
-
-/** What has an icon, and a card where its link is shared. */
-type Shared = Portfolio | 'wheel';
+import { iconOf, type Shared } from './tabIcons';
 
 export interface PageWords {
   title: string;
@@ -44,10 +41,6 @@ export function pageMetadata({ words, card, icon }: Page, locale: Locale): Metad
     },
     twitter: { card: 'summary_large_image', title, description, images: [image] },
   };
-}
-
-export function iconOf(shared: Shared): string {
-  return `/assets/icons/${shared}.ico`;
 }
 
 function sharingImageOf(shared: Shared, locale: Locale): string {

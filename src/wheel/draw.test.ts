@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Portfolio } from '@/lib/portfolioChoice';
-import { createDraw, type Draw, SEATS } from './draw';
+import { canChangeLanguage, createDraw, type Draw, SEATS } from './draw';
 import { seatAt } from './seats';
 import { LONGEST_SPIN, PRESS, SHORTEST_SPIN } from './spin';
 import { ENTRY_SECONDS, type Stage } from './stages';
@@ -386,6 +386,33 @@ describe('a wheel that cannot be drawn', () => {
     draw.skip();
 
     expect(draw.isWheelExpected.get()).toBe(true);
+  });
+});
+
+describe('another language', () => {
+  it.each(['still', 'spinning', 'stopped', 'choosing'] as const)(
+    'can be chosen while the visitor is in front of the wheel: %s',
+    (stage) => {
+      expect(canChangeLanguage(drawAt(stage))).toBe(true);
+    },
+  );
+
+  it.each(['arriving', 'waiting', 'entering'] as const)(
+    'cannot before the wheel is there, nor on the way into a portfolio: %s',
+    (stage) => {
+      expect(canChangeLanguage(drawAt(stage))).toBe(false);
+    },
+  );
+
+  it('cannot once the wheel is over, nor while another page opens', () => {
+    const over = drawAt('entering');
+    letPass(ENTRY_SECONDS + 0.1, over);
+    const leaving = drawAt('choosing', { loaded: 'gameboy' });
+    leaving.choose('door-to-door');
+    letPass(ENTRY_SECONDS + 0.1, leaving);
+
+    expect([over, leaving].map((draw) => draw.stage.get())).toEqual(['over', 'leaving']);
+    expect([over, leaving].map(canChangeLanguage)).toEqual([false, false]);
   });
 });
 

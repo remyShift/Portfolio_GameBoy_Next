@@ -1,8 +1,9 @@
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { portfolioMetadata } from '@/app/metadata';
 import { EMAIL_ADDRESS } from '@/content/facts';
-import DoorToDoorStage from '@/portfolios/door-to-door/DoorToDoorStage';
-import type { StageLabels } from '@/portfolios/door-to-door/floorCopy';
+import { inEveryLanguage } from '@/language/inEveryLanguage';
+import DoorToDoorStage, { type StageWords } from '@/portfolios/door-to-door/DoorToDoorStage';
+import type { FloorsCopy, StageLabels } from '@/portfolios/door-to-door/floorCopy';
 import { recordOfFloors } from '@/portfolios/door-to-door/looks';
 import { storiesIn } from '@/portfolios/door-to-door/stories';
 import type { Locale } from '@/types/locale';
@@ -17,10 +18,25 @@ export async function generateMetadata({ params }: { params: Params }) {
 export default async function DoorToDoorPage({ params }: { params: Params }) {
   const { locale } = await params;
   setRequestLocale(locale);
-  const t = await getTranslations({ locale, namespace: 'doorToDoor' });
 
-  const stories = storiesIn(locale as Locale);
-  const floors = recordOfFloors((floor, number) => {
+  return <DoorToDoorStage words={await inEveryLanguage(stageWordsIn)} />;
+}
+
+async function stageWordsIn(locale: Locale): Promise<StageWords> {
+  const t = await getTranslations({ locale, namespace: 'doorToDoor' });
+  return {
+    title: t('title'),
+    unavailableMessage: t('unavailable'),
+    floors: await floorsIn(locale),
+    labels: await labelsIn(locale),
+  };
+}
+
+async function floorsIn(locale: Locale): Promise<FloorsCopy> {
+  const t = await getTranslations({ locale, namespace: 'doorToDoor' });
+  const stories = storiesIn(locale);
+
+  return recordOfFloors((floor, number) => {
     const name = t(`floors.${floor}`);
     const story = stories[floor];
     const { hook } = story;
@@ -36,18 +52,9 @@ export default async function DoorToDoorPage({ params }: { params: Params }) {
       story,
     };
   });
-
-  return (
-    <DoorToDoorStage
-      title={t('title')}
-      unavailableMessage={t('unavailable')}
-      floors={floors}
-      labels={await labelsIn(locale)}
-    />
-  );
 }
 
-async function labelsIn(locale: string): Promise<StageLabels> {
+async function labelsIn(locale: Locale): Promise<StageLabels> {
   const t = await getTranslations({ locale, namespace: 'doorToDoor' });
   const tWheel = await getTranslations({ locale, namespace: 'wheel' });
   return {
