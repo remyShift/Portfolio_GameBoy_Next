@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { addressOnceIn, linkTo, linkToTheWheel, sameWheelIn } from './portfolioLinks';
+import { addressOf, linkTo, linkToTheWheel, portfolioLeftIn, sameWheelIn } from './portfolioLinks';
 
 describe('the links between the portfolios and the wheel', () => {
   it.each(['https://site.test/', 'https://site.test/fr', 'https://site.test/fr?portfolio=gameboy'])(
@@ -13,21 +13,23 @@ describe('the links between the portfolios and the wheel', () => {
   );
 });
 
-describe('the address once the visitor has gone into the portfolio under the wheel', () => {
-  const LEFT = { pathname: '/fr', search: '?leaving=gameboy' };
-
-  it('no longer brings the wheel back', () => {
-    expect(addressOnceIn('door-to-door', LEFT, { isRemembered: true })).toBe('/fr');
+describe('the portfolio that the visitor leaves for the wheel', () => {
+  it('is named by the link that brought them', () => {
+    expect(portfolioLeftIn('?leaving=door-to-door')).toBe('door-to-door');
   });
 
-  it('names the portfolio when the browser refuses cookies, for a reload to find it', () => {
-    expect(addressOnceIn('door-to-door', LEFT, { isRemembered: false })).toBe('/fr?portfolio=door-to-door');
+  it.each(['', '?utm_source=somewhere', '?leaving=village', '?leaving='])('is none of them for "%s"', (search) => {
+    expect(portfolioLeftIn(search)).toBeUndefined();
+  });
+});
+
+describe('the address where a reload finds a portfolio', () => {
+  it('says nothing when the browser remembers it', () => {
+    expect(addressOf('door-to-door', '/fr', { isRemembered: true })).toBe('/fr');
   });
 
-  it.each([true, false])('does not change on a first visit (remembered: %s)', (isRemembered) => {
-    const firstVisit = { pathname: '/', search: '?utm_source=somewhere' };
-
-    expect(addressOnceIn('gameboy', firstVisit, { isRemembered })).toBe('/?utm_source=somewhere');
+  it('names it when the browser refuses cookies', () => {
+    expect(addressOf('door-to-door', '/fr', { isRemembered: false })).toBe('/fr?portfolio=door-to-door');
   });
 });
 
