@@ -11,10 +11,10 @@ describe('the language that the browser remembers', () => {
   });
 
   it('is found among other cookies', () => {
-    expect(localeIn('portfolio=gameboy; NEXT_LOCALE=fr; other=1')).toBe('fr');
+    expect(localeIn('another=1; NEXT_LOCALE=fr; other=1')).toBe('fr');
   });
 
-  it.each(['', 'portfolio=gameboy', 'NEXT_LOCALE=de', 'NEXT_LOCALE=', 'MY_NEXT_LOCALE=fr'])(
+  it.each(['', 'another=1', 'NEXT_LOCALE=de', 'NEXT_LOCALE=', 'MY_NEXT_LOCALE=fr'])(
     'is none of them for "%s"',
     (cookies) => {
       expect(localeIn(cookies)).toBeUndefined();

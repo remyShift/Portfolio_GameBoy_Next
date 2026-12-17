@@ -27,7 +27,7 @@ export default function GlobalNotFound() {
           Retour à l&apos;accueil
         </Link>
         <h2 className={styles.subtitle}>404 - Page not found</h2>
-        <Link href="/" className={styles.link}>
+        <Link href="/en" className={styles.link}>
           Back to the home page
         </Link>
         <Analytics />

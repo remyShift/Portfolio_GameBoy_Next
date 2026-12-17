@@ -1,26 +1,18 @@
 import { describe, expect, it } from 'vitest';
-import { addressIn, linkIn } from './addresses';
+import { addressIn } from './addresses';
 
-describe('the address of the page in a language', () => {
+describe('the address of the page in another language', () => {
   it.each([
-    { locale: 'fr', address: '/fr' },
-    { locale: 'en', address: '/' },
-  ] as const)('is the one that search engines know: $address for $locale', ({ locale, address }) => {
-    expect(addressIn(locale, { search: '', hash: '' })).toBe(address);
+    { pathname: '/fr', address: '/en' },
+    { pathname: '/fr/gameboy', address: '/en/gameboy' },
+    { pathname: '/en/door-to-door', address: '/en/door-to-door' },
+  ])('is the one of the same page: $address from $pathname', ({ pathname, address }) => {
+    expect(addressIn('en', { pathname, search: '', hash: '' })).toBe(address);
   });
 
-  it('keeps the rest, such as the portfolio for a browser that refuses cookies', () => {
-    expect(addressIn('fr', { search: '?portfolio=door-to-door', hash: '#top' })).toBe('/fr?portfolio=door-to-door#top');
-  });
-});
+  it('keeps the rest', () => {
+    const address = { pathname: '/en/gameboy', search: '?utm_source=mail', hash: '#top' };
 
-describe('the link to the page in a language, for who opens it without JavaScript or in another tab', () => {
-  it('names the language even when it is the one by default, for the site to remember it', () => {
-    expect(linkIn('en', '')).toBe('/en');
-    expect(linkIn('fr', '')).toBe('/fr');
-  });
-
-  it('keeps what the address has to say, such as the portfolio that a visitor leaves for the wheel', () => {
-    expect(linkIn('fr', '?leaving=gameboy')).toBe('/fr?leaving=gameboy');
+    expect(addressIn('fr', address)).toBe('/fr/gameboy?utm_source=mail#top');
   });
 });

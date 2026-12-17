@@ -6,13 +6,13 @@ import type { Locale } from '@/types/locale';
 
 const NAMESPACES = { gameboy: 'gameboy', 'door-to-door': 'doorToDoor', wheel: 'wheel' } as const;
 
-/** The bare home page: the words of the GameBoy for search engines, and the card of the wheel for its link (ADR 0002). */
+/** The home page as robots read it: the words of the GameBoy, and the card of the wheel for its link (ADR 0002). */
 export async function homeMetadata(locale: Locale): Promise<Metadata> {
   const card = { ...(await wordsOf('wheel', locale)), of: 'wheel' } as const;
   return pageMetadata({ words: await wordsOf(FIRST_PORTFOLIO, locale), card }, locale);
 }
 
-/** A portfolio that its link names. */
+/** A portfolio at its own address. */
 export async function portfolioMetadata(portfolio: Portfolio, locale: Locale): Promise<Metadata> {
   const words = await wordsOf(portfolio, locale);
   return pageMetadata({ words, card: { ...words, of: portfolio } }, locale);

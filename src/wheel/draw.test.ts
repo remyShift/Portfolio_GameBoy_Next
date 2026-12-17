@@ -416,6 +416,20 @@ describe('another language', () => {
   });
 });
 
+describe('the way the portfolio opens', () => {
+  it('is through the wheel for a visitor who goes in, for the back button to lead there', async () => {
+    await expect(drawAt('entering').opening).resolves.toBe('through the wheel');
+  });
+
+  it.each(['skip', 'giveUp'] as const)('is without it when it never came (%s)', async (way) => {
+    const draw = drawAt('waiting');
+
+    draw[way]();
+
+    await expect(draw.opening).resolves.toBe('without the wheel');
+  });
+});
+
 const FRAME = 1 / 60;
 
 interface Setting {

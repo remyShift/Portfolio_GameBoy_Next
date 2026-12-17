@@ -1,18 +1,16 @@
 'use client';
 
 import { type CSSProperties, useEffect, useState } from 'react';
-import { PORTFOLIO_KEY } from '@/lib/portfolioChoice';
 import { isSceneDrawn } from '@/scene/sceneArrival';
 import { useObservable } from '@/scene/useObservable';
 import { PATIENCE } from './arrival';
-import { VIEW_KEY } from './handover';
+import { VIEW_KEY } from './entrance';
 import { FADE_MILLISECONDS, useFade } from './useFade';
 import styles from './wheel.module.css';
 
 const MILLISECONDS = 1000;
 
-// Why a script of the page: the view has to be there with its first image, long before React. The address then loses the
-// portfolio that it names, as if the visitor had stayed on the same page, unless nothing else keeps it.
+// Why a script of the page: the view has to be there with its first image, long before React.
 const SHOW_THE_VIEW = `(() => {
   try {
     const view = sessionStorage.getItem('${VIEW_KEY}');
@@ -21,7 +19,6 @@ const SHOW_THE_VIEW = `(() => {
     const cover = document.currentScript.previousElementSibling;
     cover.style.backgroundImage = 'url(' + view + ')';
     cover.hidden = false;
-    if (document.cookie.includes('${PORTFOLIO_KEY}=')) history.replaceState(null, '', location.pathname);
   } catch {}
 })()`;
 

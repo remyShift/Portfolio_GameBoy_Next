@@ -1,12 +1,13 @@
 'use client';
 
 import { type CSSProperties, useCallback } from 'react';
+import { useLanguage } from '@/language/useLanguage';
 import SceneBoundary from '@/scene/SceneBoundary';
 import { useObservable } from '@/scene/useObservable';
 import { PATIENCE } from './arrival';
 import { canChangeLanguage, type Draw, isOpen } from './draw';
+import { enterAnotherPage } from './entrance';
 import { shrikhand } from './fonts';
-import { leaveFor } from './handover';
 // Why: a scene usually comes after the words of its page. Here it is the page, and nothing else has to show first.
 import WheelScene, { WHEEL_MODEL } from './scene/WheelScene';
 import OtherLanguage from './OtherLanguage';
@@ -18,12 +19,10 @@ import styles from './wheel.module.css';
 interface WheelOverlayProps {
   draw: Draw;
   words: WheelWords;
-  /** What the address said when the page opened. */
-  search: string;
 }
 
 /** The wheel, over the whole page, and what the visitor can do with it. */
-export default function WheelOverlay({ draw, words, search }: WheelOverlayProps) {
+export default function WheelOverlay({ draw, words }: WheelOverlayProps) {
   const stage = useObservable(draw.stage);
   const { isGone } = useFade({ isOver: stage === 'over' });
   if (isGone) return null;
@@ -40,7 +39,7 @@ export default function WheelOverlay({ draw, words, search }: WheelOverlayProps)
       </div>
       {stage === 'still' && <ThrowHint draw={draw} />}
       <WheelControls draw={draw} words={words} />
-      {canChangeLanguage(draw) && <OtherLanguage label={words.otherLanguage} search={search} />}
+      {canChangeLanguage(draw) && <OtherLanguage label={words.otherLanguage} />}
     </div>
   );
 }
@@ -48,6 +47,7 @@ export default function WheelOverlay({ draw, words, search }: WheelOverlayProps)
 /** The wheel itself, as soon as the page knows that it can come. Without it, the portfolio opens. */
 function WheelPicture({ draw }: Pick<WheelOverlayProps, 'draw'>) {
   const isExpected = useObservable(draw.isWheelExpected);
+  const { locale } = useLanguage();
   const goOnWithoutIt = useCallback(
     (reason: unknown) => {
       console.error(reason);
@@ -55,7 +55,10 @@ function WheelPicture({ draw }: Pick<WheelOverlayProps, 'draw'>) {
     },
     [draw],
   );
-  const leave = useCallback((view: string) => leaveFor(draw.portfolio.get(), view), [draw]);
+  const leave = useCallback(
+    (view: string) => enterAnotherPage(draw.portfolio.get(), { locale: locale.get(), view }),
+    [draw, locale],
+  );
 
   return (
     <>

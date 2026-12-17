@@ -80,10 +80,9 @@ function Project({ project, copy, focus }: { project: ShownProject; copy: Mounta
 }
 
 function LanguageLink({ label, focus }: { label: string; focus: LinkFocus }) {
-  const otherLanguage = useOtherLanguage({ search: '' });
   return (
     <p>
-      <a {...otherLanguage} {...focus}>
+      <a {...useOtherLanguage('gameboy')} {...focus}>
         {label}
       </a>
     </p>

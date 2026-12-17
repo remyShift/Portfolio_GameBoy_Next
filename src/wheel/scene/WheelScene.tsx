@@ -103,15 +103,17 @@ function Wheel({ model, draw, onLeave }: WheelProps) {
     // Why: the first drawing takes the longest. The visitor can turn the wheel from the next one on.
     if (isDrawnRef.current) draw.show();
     isDrawnRef.current = true;
-    const moment = momentAfter(momentRef.current, draw, { elapsed, pegCount: PEG_COUNT });
+    const before = momentRef.current;
+    const moment = momentAfter(before, draw, { elapsed, pegCount: PEG_COUNT });
     momentRef.current = moment;
     wheel.body.rotation.z = -moment.turns * 2 * Math.PI;
     wheel.pointer.rotation.z = moment.pointer;
     wheel.turnIntoPage(draw.portfolio.get(), MathUtils.smoothstep(moment.entering, 0, ENTRY_SECONDS));
     aimCamera(scene, { wheel, draw, moment });
 
-    if (moment.stage === 'leaving') onLeave(pictureOf(scene));
-    else if (moment.stage === 'waiting' || !moment.isAtRest) scene.invalidate();
+    // Why once: the wheel can be drawn again while the browser leaves, and each departure is a page to go back through.
+    if (moment.stage === 'leaving' && before.stage !== 'leaving') onLeave(pictureOf(scene));
+    if (moment.stage === 'waiting' || !moment.isAtRest) scene.invalidate();
   });
 
   return <primitive object={model} />;

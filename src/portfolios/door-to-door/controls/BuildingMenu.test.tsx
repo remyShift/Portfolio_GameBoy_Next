@@ -87,12 +87,12 @@ describe('the menu of the building', () => {
     expect(screen.getByRole('button', { name: 'Ring' })).toHaveFocus();
   });
 
-  it('leads to the other language of this portfolio, even when the browser keeps no cookie', async () => {
+  it('leads to the other language of this portfolio', async () => {
     const { user, button } = renderMenu();
     await user.click(button);
 
     const link = screen.getByRole('link', { name: 'Version française' });
-    expect(link).toHaveAttribute('href', '/fr?portfolio=door-to-door');
+    expect(link).toHaveAttribute('href', '/fr/door-to-door');
     expect(link).toHaveAttribute('lang', 'fr');
   });
 
@@ -106,13 +106,13 @@ describe('the menu of the building', () => {
     expect(tour.isMenuOpen.get()).toBe(true);
     expect(link).toHaveFocus();
     expect(link).toHaveAttribute('lang', 'en');
-    expect(link).toHaveAttribute('href', '/en?portfolio=door-to-door');
+    expect(link).toHaveAttribute('href', '/en/door-to-door');
   });
 
-  it('leads to the wheel, and says which portfolio the visitor leaves', async () => {
+  it('leads to the wheel, on the home page in the same language', async () => {
     const { user, button } = renderMenu();
     await user.click(button);
 
-    expect(screen.getByRole('link', { name: 'Spin the wheel' })).toHaveAttribute('href', '?leaving=door-to-door');
+    expect(screen.getByRole('link', { name: 'Spin the wheel' })).toHaveAttribute('href', '/en');
   });
 });
