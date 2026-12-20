@@ -11,8 +11,8 @@ A good name replaces a comment. A bad name lies about intent and makes the code 
 These words mean nothing. If a module is called `userHelper`, ask yourself **what it actually does** and name it by its intent.
 
 ```
-NO  src/utils/links.ts
-YES src/lib/portfolioLinks.ts  (export linkTo)
+NO  src/utils/requests.ts
+YES src/lib/siteAnswer.ts  (export answerTo)
 
 NO  dateHelper.ts
 YES longDate.ts  (export writeLongDate)
@@ -26,8 +26,8 @@ YES browserStorage.ts
 A function *does* something. Its name starts with a verb.
 
 ```
-YES createVolumeSetting(), writeLongDate(), drawPortfolio(), keepsCookies()
-NO  volumeSetting(), longDate(), portfolio(), cookies()   (look like data)
+YES createVolumeSetting(), writeLongDate(), drawPortfolio(), rememberLocale()
+NO  volumeSetting(), longDate(), portfolio(), locale()   (look like data)
 ```
 
 ### Variables and types = nouns
@@ -45,8 +45,8 @@ NO  const drawPortfolio = portfolioNamed(asked)   (variable named like a functio
 Prefix with `is`, `has`, `can`, `should`, `will`.
 
 ```
-YES isRinging, hasExplored, canBeKept, isSheetOpen
-NO  ringing, explored, kept, sheet
+YES isRinging, hasExplored, canTurn, isSheetOpen
+NO  ringing, explored, turn, sheet
 ```
 
 ## Precision > brevity
@@ -54,9 +54,9 @@ NO  ringing, explored, kept, sheet
 A short ambiguous name is worse than a long explicit one.
 
 ```
-NO  const d = new Date()                           // d = ?
+NO  const w = performance.now() / MILLISECONDS     // w = ?
 NO  const data = storiesIn(locale)                 // data of what?
-YES const openedAt = new Date()
+YES const waited = performance.now() / MILLISECONDS
 YES const stories = storiesIn(locale)
 ```
 
@@ -65,8 +65,8 @@ Exceptions: classic iterators (`i`, `j`) and trivial lambda parameters (`x => x 
 ## No invented abbreviations
 
 ```
-YES pathname, rememberedPortfolio, createVolumeSetting
-NO  pn, remPf, crtVolSet
+YES pathname, rememberLocale, createVolumeSetting
+NO  pn, remLoc, crtVolSet
 ```
 
 Standard domain abbreviations are fine: `url`, `api`, `id`, `db`, `env`.
