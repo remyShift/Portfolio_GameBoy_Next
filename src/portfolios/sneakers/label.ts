@@ -31,9 +31,14 @@ const DIGITS_OF_A_NUMBER = 3;
 
 export function labelOf(box: Box, pile: PileWords): Label {
   const { project, name, line, colourway, size } = box;
+  return { name, line, colourway, size, ...barcodeOf(project), captions: pile.label };
+}
+
+/** The reference of a box and its bars, the same in every language. */
+export function barcodeOf(project: ProjectId): Pick<Label, 'reference' | 'bars'> {
   const { from, until = from } = periodOf(project);
   const reference = writeReference(BRAND_CODES[project], until, PILE.indexOf(project) + 1);
-  return { name, line, colourway, size, reference, bars: barsOf(reference), captions: pile.label };
+  return { reference, bars: barsOf(reference) };
 }
 
 /** The box beside the pile, after the last one. */
