@@ -1,0 +1,58 @@
+import { Group } from 'three';
+import { BOX_LOOKS, EMPTY_BOX_LOOK } from '../looks';
+import { PILE } from '../pile';
+import { createBox, createBoxParts, createOpenBox, type DrawnBox } from './box';
+import { createGauge } from './gauge';
+import { printWall } from './prints';
+import { createLights, createStudio, createWall } from './studio';
+import type { Typefaces } from './useTypefaces';
+
+/** Everything drawn on the pile but the empty box, whose logo is written in the language of the page. */
+export function createPileObjects(typefaces: Typefaces) {
+  const parts = createBoxParts();
+  const boxes = PILE.map((project) =>
+    createBox({ brand: project, look: BOX_LOOKS[project], mark: typefaces.marks[project] }, parts),
+  );
+  const walls = PILE.map((project) => createWall(printWall(typefaces.marks[project])));
+  const studio = createStudio();
+  const lights = createLights();
+  const { gauge, dispose: disposeGauge } = createGauge(typefaces.label.figure);
+  const world = new Group();
+  world.add(studio.studio, lights.lights, gauge, ...boxes.map(({ root }) => root), ...walls.map(({ wall }) => wall));
+  return {
+    world,
+    parts,
+    boxes,
+    walls,
+    studio,
+    lights,
+    dispose: () => {
+      [...boxes, ...walls, studio, lights].forEach((drawn) => drawn.dispose());
+      disposeGauge();
+      parts.dispose();
+    },
+  };
+}
+
+export type PileObjects = ReturnType<typeof createPileObjects>;
+
+/** The box of the visitor, beside the gauge, open: its logo says that it is theirs, in the language of the page. */
+export function createEmptyBox({ parts, typefaces, title, address }: EmptyBoxMaking): DrawnBox {
+  const mark = { text: title.toLocaleUpperCase(), families: typefaces.label.figure, weight: 400 };
+  const box = createOpenBox({ brand: 'empty-box', look: EMPTY_BOX_LOOK, mark }, parts, {
+    text: address,
+    families: typefaces.label.text,
+  });
+  box.root.position.set(4.5, 0, 2.3);
+  box.root.rotation.y = -0.42;
+  return box;
+}
+
+interface EmptyBoxMaking {
+  parts: PileObjects['parts'];
+  typefaces: Typefaces;
+  /** Its logo. */
+  title: string;
+  /** Written inside its lid. */
+  address: string;
+}

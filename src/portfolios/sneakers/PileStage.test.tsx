@@ -11,12 +11,14 @@ const WORDS = {
   fr: {
     title: fr.sneakers.title,
     otherLanguage: fr.sneakers.otherLanguage,
+    unavailable: fr.sneakers.unavailable,
     wheel: fr.wheel.link,
     pile: pileWordsIn('fr'),
   },
   en: {
     title: en.sneakers.title,
     otherLanguage: en.sneakers.otherLanguage,
+    unavailable: en.sneakers.unavailable,
     wheel: en.wheel.link,
     pile: pileWordsIn('en'),
   },
@@ -35,6 +37,22 @@ describe('the page of the pile', () => {
     const [first] = screen.getAllByRole('link');
     expect(first).toHaveAccessibleName(fr.wheel.link);
     expect(first).toHaveAttribute('href', '/fr');
+  });
+
+  it('has one title for the whole page', () => {
+    render(page);
+
+    expect(screen.getAllByRole('heading', { level: 1 }).map(({ textContent }) => textContent)).toEqual([
+      fr.sneakers.title,
+    ]);
+  });
+
+  it('keeps the words of the pile for screen readers, out of the way of the Tab key while the pile is drawn', () => {
+    render(page);
+
+    const writing = screen.getByRole('link', { name: WORDS.fr.pile.controls.write });
+    expect(writing).toHaveAttribute('tabindex', '-1');
+    expect(screen.getByRole('link', { name: fr.wheel.link })).not.toHaveAttribute('tabindex');
   });
 
   it('changes its language in place', async () => {

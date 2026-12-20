@@ -7,17 +7,9 @@ import TextVersion from './TextVersion';
 
 describe.each(routing.locales)('the pile told in plain text in %s', (locale) => {
   const pile = pileWordsIn(locale);
-  const textVersion = <TextVersion title="Rémy Cassagne" pile={pile} />;
+  const textVersion = <TextVersion pile={pile} isShown />;
   // Why: the matcher reads the unbreakable spaces of French as plain ones.
   const plain = (text: string) => text.replaceAll('\u00a0', ' ');
-
-  it('has one title for the whole page', () => {
-    render(textVersion);
-
-    expect(screen.getAllByRole('heading', { level: 1 }).map(({ textContent }) => textContent)).toEqual([
-      'Rémy Cassagne',
-    ]);
-  });
 
   it('names the boxes from the top, then the steps of the gauge, then the empty box', () => {
     render(textVersion);

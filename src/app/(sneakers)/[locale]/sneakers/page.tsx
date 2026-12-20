@@ -25,6 +25,7 @@ async function stageWordsIn(locale: Locale): Promise<StageWords> {
   return {
     title: t('title'),
     otherLanguage: t('otherLanguage'),
+    unavailable: t('unavailable'),
     wheel: tWheel('link'),
     pile: pileWordsIn(locale),
   };

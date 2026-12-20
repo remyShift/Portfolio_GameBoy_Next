@@ -8,8 +8,22 @@
   --font-figure: var(--font-archivo-black), sans-serif;
 }
 
+/* A screen that lies down, or almost square: the title and the little pile go aside. See UPRIGHT in the scene. */
+@custom-variant lying (@media (min-aspect-ratio: 85/100));
+@custom-variant upright (@media not all and (min-aspect-ratio: 85/100));
+
 @theme {
   --color-ink: #1b1410;
   --color-paper: #fffdf8;
   --color-peach: #ffd0bd;
+}
+
+/* The little pile of colours says where the visit is, and the page goes on past what a scrollbar could show. */
+html:has([data-pile]) {
+  scrollbar-width: none;
+  overscroll-behavior: none;
+}
+
+html:has([data-pile])::-webkit-scrollbar {
+  display: none;
 }
