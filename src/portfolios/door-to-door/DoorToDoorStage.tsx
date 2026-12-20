@@ -7,6 +7,8 @@ import { useWords } from '@/language/useLanguage';
 import { useTitle } from '@/language/useTitle';
 import { createListeners } from '@/scene/listeners';
 import SceneBoundary from '@/scene/SceneBoundary';
+import { useMotionPreference } from '@/scene/useMotionPreference';
+import { useScrolledTour } from '@/scene/useScrolledTour';
 import BuildingMenu from './controls/BuildingMenu';
 import DoorButtons from './controls/DoorButtons';
 import DoorWords from './controls/DoorWords';
@@ -14,8 +16,6 @@ import FloorPanel from './controls/FloorPanel';
 import Hint from './controls/Hint';
 import SpokenTour from './controls/SpokenTour';
 import { useKeys } from './controls/useKeys';
-import { useMotionPreference } from './controls/useMotionPreference';
-import { useScrolledTour } from './controls/useScrolledTour';
 import type { FloorsCopy, StageLabels } from './floorCopy';
 import { PAGE_LENGTH } from './pageScroll';
 import type { DoorZones } from './scene/doorZones';
@@ -71,7 +71,7 @@ function Building({ floors, labels, onFailure }: BuildingProps) {
   const [doorZones] = useState(() => createListeners<DoorZones>());
   const pageRef = useRef<HTMLDivElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
-  useScrolledTour(tour, { pageRef, stageRef });
+  useScrolledTour(tour, { pageRef, stageRef, pageLength: PAGE_LENGTH });
   useKeys(tour);
   useMotionPreference(tour);
 
