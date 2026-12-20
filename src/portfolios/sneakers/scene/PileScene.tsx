@@ -78,7 +78,8 @@ function Pile(visit: Visit) {
 }
 
 function PrintedPile({ tour, pile, sheetRef, coveredRef, typefaces }: Visit & { typefaces: Typefaces }) {
-  const objects = useMemo(() => createPileObjects(typefaces), [typefaces]);
+  const invalidate = useThree((state) => state.invalidate);
+  const objects = useMemo(() => createPileObjects(typefaces, { onPicture: invalidate }), [typefaces, invalidate]);
   useEffect(() => () => objects.dispose(), [objects]);
   const emptyBox = useEmptyBox({ objects, typefaces, title: pile.emptyBox.title });
   useLabels({ objects, emptyBox, pile, typefaces });
