@@ -1,5 +1,6 @@
 import { EMAIL_ADDRESS } from '@/content/facts';
 import { BUTTON } from './controls/styles';
+import { KEEPS_ARROWS } from './controls/useKeys';
 import { BOX_LOOKS, EMPTY_BOX_LOOK } from './looks';
 import type { Box, EmptyBox, PileWords, Step } from './pileWords';
 
@@ -15,7 +16,7 @@ const LINK = `${BUTTON} bg-ink text-paper mt-1 justify-self-start`;
 export default function TextVersion({ pile, isShown }: TextVersionProps) {
   const { boxes, steps, emptyBox, label } = pile;
   return (
-    <div className={isShown ? undefined : 'under-the-pile'}>
+    <div {...(isShown ? {} : { className: 'under-the-pile', ...KEEPS_ARROWS })}>
       <div className="mx-auto grid max-w-xl gap-6 px-4 pb-16 text-lg leading-snug">
         <ol className="grid gap-5">
           {boxes.map((box) => (
