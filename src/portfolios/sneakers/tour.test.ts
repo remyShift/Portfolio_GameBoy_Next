@@ -259,3 +259,25 @@ describe('what is told of the box that is out', () => {
     expect(change).toHaveBeenCalledTimes(2);
   });
 });
+
+describe('the landing of the pile', () => {
+  it('is told once the boxes can be opened, and not before', () => {
+    const tour = createTour();
+    tour.arrive();
+    const before = tour.hasLanded.get();
+
+    advance(tour, 2.5);
+
+    expect(before).toBe(false);
+    expect(tour.hasLanded.get()).toBe(true);
+  });
+
+  it('is at once for who prefers less motion', () => {
+    const tour = createTour();
+    tour.preferLessMotion(true);
+
+    tour.arrive();
+
+    expect(tour.hasLanded.get()).toBe(true);
+  });
+});

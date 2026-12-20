@@ -31,6 +31,8 @@ export interface Tour {
   preferLessMotion: (prefersLessMotion: boolean) => void;
   /** The pile is drawn for the first time: its boxes fall onto each other, unless the visitor prefers less motion. */
   arrive: () => void;
+  /** Whether the boxes have landed, and one can be opened. */
+  hasLanded: Observed<boolean>;
   pile: () => MovingPile;
   opening: () => Opening;
   /** What can be read of the box that is out of the pile. Told only when it changes, not at each image. */
@@ -117,24 +119,24 @@ function createBoxes({ prefersLessMotion, onRequest }: Boxing) {
   let opening = SHUT;
   // Why: before the pile is drawn, there is nothing to open.
   let landing = Infinity;
-  const boxOut = createObservable<BoxOut | null>(null);
+  const hasLanded = createObservable(false);
+  const { boxOut, tell } = createBoxOut();
   const change = (next: Opening) => {
     opening = next;
-    const told = boxOut.get();
-    const now = boxOutDuring(opening);
-    if (told?.box !== now?.box || told?.isReadable !== now?.isReadable || told?.isPutBack !== now?.isPutBack)
-      boxOut.set(now);
+    tell(opening);
   };
 
   return {
     boxOut,
+    hasLanded,
     arrive: () => {
       landing = prefersLessMotion() ? 0 : LANDING;
       pile = prefersLessMotion() ? restingPile() : arrivingPile();
+      hasLanded.set(landing <= 0);
     },
     pile: () => pile,
     opening: () => opening,
-    canOpen: () => landing <= 0 && opening.phase === 'shut',
+    canOpen: () => hasLanded.get() && opening.phase === 'shut',
     openBox: (box: BoxInThePile) => {
       change(startOpening(opening, box));
       onRequest();
@@ -146,8 +148,23 @@ function createBoxes({ prefersLessMotion, onRequest }: Boxing) {
     advance: (elapsed: number) => {
       const visit = { elapsed, prefersLessMotion: prefersLessMotion() };
       landing -= elapsed;
+      hasLanded.set(landing <= 0);
       change(openingAfter(opening, elapsed, visit));
       pile = pileDuring(pile, opening, visit);
+    },
+  };
+}
+
+/** What is told of the box that is out: only when it changes, not at each image. */
+function createBoxOut() {
+  const boxOut = createObservable<BoxOut | null>(null);
+  return {
+    boxOut,
+    tell: (opening: Opening) => {
+      const [told, now] = [boxOut.get(), boxOutDuring(opening)];
+      const isSame =
+        told?.box === now?.box && told?.isReadable === now?.isReadable && told?.isPutBack === now?.isPutBack;
+      if (!isSame) boxOut.set(now);
     },
   };
 }

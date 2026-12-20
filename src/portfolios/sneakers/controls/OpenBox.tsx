@@ -18,8 +18,10 @@ const GONE = 'pointer-events-none opacity-0 motion-safe:translate-y-7.5';
 export default function OpenBox({ tour, pile, buttonRef }: OpenBoxProps) {
   const stop = useObservable(tour.stop);
   const isABoxOut = useObservable(tour.boxOut) !== null;
+  const hasLanded = useObservable(tour.hasLanded);
   const box = pile.boxes.find(({ project }) => project === stop);
-  if (!box) return null;
+  // Why: the boxes cannot be opened while they still fall.
+  if (!box || !hasLanded) return null;
 
   return (
     <button

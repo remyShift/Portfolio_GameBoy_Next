@@ -55,6 +55,18 @@ describe('the button that opens a box', () => {
     expect(tour.opening()).toMatchObject({ box: 'e-commerce', phase: 'opening' });
   });
 
+  it('waits for the boxes to land', () => {
+    const tour = createTour();
+    render(<OpenBox tour={tour} pile={PILE_WORDS} buttonRef={createRef()} />);
+
+    act(() => {
+      tour.arrive();
+      tour.followScroll(scrollTo('kasten'));
+    });
+
+    expect(screen.queryByRole('button')).toBeNull();
+  });
+
   it('is not there at the top of the pile', () => {
     const tour = createTour();
     render(<OpenBox tour={tour} pile={PILE_WORDS} buttonRef={createRef()} />);
