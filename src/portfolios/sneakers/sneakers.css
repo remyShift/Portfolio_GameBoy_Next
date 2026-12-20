@@ -8,8 +8,48 @@
   --font-figure: var(--font-archivo-black), sans-serif;
 }
 
+/* A screen that lies down, or almost square: the title and the little pile go aside. See UPRIGHT in the scene. */
+@custom-variant lying (@media (min-aspect-ratio: 85/100));
+@custom-variant upright (@media not all and (min-aspect-ratio: 85/100));
+
 @theme {
   --color-ink: #1b1410;
   --color-paper: #fffdf8;
   --color-peach: #ffd0bd;
+}
+
+/*
+ * The little pile of colours says where the visit is, and the page goes on past what a scrollbar could show. Only with
+ * JavaScript: without it, the page is the text version, which needs its scrollbar.
+ */
+@media (scripting: enabled) {
+  html:has([data-pile]) {
+    scrollbar-width: none;
+    overscroll-behavior: none;
+  }
+
+  html:has([data-pile])::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/*
+ * The words of the pile, under it. Until the boxes open, nothing on the pile leads to the projects or to the address: a
+ * visitor who reaches one of their links with the keyboard sees them come over the pile. Without JavaScript the pile never
+ * comes, and they stay on the page. Why not the other way round, hidden only with JavaScript: a browser that does not know
+ * `scripting`, Safari before 17, would show them all above the pile.
+ */
+.under-the-pile:not(:focus-within) {
+  @apply sr-only;
+}
+
+.under-the-pile:focus-within {
+  @apply bg-peach border-ink fixed inset-x-0 bottom-0 z-30 max-h-[70svh] overflow-y-auto border-t-4 pt-6;
+}
+
+@media (scripting: none) {
+  .under-the-pile:not(:focus-within),
+  .under-the-pile:focus-within {
+    @apply not-sr-only static max-h-none border-t-0 bg-transparent pt-0;
+  }
 }

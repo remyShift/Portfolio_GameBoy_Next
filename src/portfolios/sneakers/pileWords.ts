@@ -12,6 +12,7 @@ import { writePeriods } from '@/content/periods';
 import { keepMarksWithTheirWord } from '@/content/punctuation';
 import { nameStacks } from '@/content/stackNames';
 import type { Locale } from '@/types/locale';
+import { PILE, periodOf } from './pile';
 import en from './words/en.json';
 import fr from './words/fr.json';
 
@@ -45,12 +46,18 @@ export interface Step {
 
 /** The place of the visitor, beside the gauge. */
 export interface EmptyBox {
+  /** What its logo says. */
+  title: string;
   name: string;
   line: string;
+  /** What it will be made of: the visitor decides. */
+  colourway: string;
   /** From when Rémy is available, and where to write. */
   text: string;
   /** The year when Rémy is available. */
   size: string;
+  /** The day when Rémy is available, as 2027-01-01. */
+  availableFrom: string;
 }
 
 export interface PileWords {
@@ -63,12 +70,6 @@ export interface PileWords {
   label: Words['label'];
   controls: Words['controls'];
 }
-
-/** From the top, the latest first. */
-const PILE: readonly ProjectId[] = ['kasten', 'e-commerce', 'kicksfolio', 'drumn-learn', 'enigma'];
-
-/** A project made at a school takes the years of that school as its size. The others are a step of the career. */
-const SCHOOLS: Record<Exclude<ProjectId, CareerStep>, CareerStep> = { 'drumn-learn': 'le-wagon', enigma: 'ada' };
 
 /** What the gauge measures. Kasten and KicksFolio are not there: they have their box. */
 const STEPS = [
@@ -92,9 +93,17 @@ interface Words {
   boxes: Record<ProjectId, { name: string; line: string; story: string }>;
   links: Partial<Record<ProjectId, string>>;
   steps: Record<MeasuredStep, { title: string; text: string }>;
-  emptyBox: { name: string; line: string; text: string };
+  emptyBox: { name: string; line: string; colourway: string; title: string; text: string };
   label: { colourway: string; size: string };
-  controls: { watchTalk: string; write: string };
+  controls: {
+    watchTalk: string;
+    write: string;
+    goDown: string;
+    /** The name of the little pile that leads to each stop, and of its stops that are not a box. */
+    stops: string;
+    top: string;
+    career: string;
+  };
 }
 
 const WORDS: Record<Locale, Words> = { en, fr };
@@ -122,7 +131,7 @@ function boxesIn({ boxes, links }: Words): Box[] {
       line: keepMarksWithTheirWord(line),
       story: keepMarksWithTheirWord(story),
       colourway: nameStacks(stacks),
-      size: sizeOf(yearsOf(project)),
+      size: sizeOf(periodOf(project)),
       link: url && label ? { url, label } : null,
     };
   });
@@ -147,19 +156,14 @@ function emptyBoxIn(
 ): EmptyBox {
   const { text: start } = sayAvailability(availability, { locale, availableFrom });
   return {
+    title: emptyBox.title,
     name: keepMarksWithTheirWord(emptyBox.name),
     line: keepMarksWithTheirWord(emptyBox.line),
+    colourway: keepMarksWithTheirWord(emptyBox.colourway),
     text: keepMarksWithTheirWord(emptyBox.text.replace('{availability}', start).replace('{address}', EMAIL_ADDRESS)),
     size: writeShortYear(availableFrom),
+    availableFrom,
   };
-}
-
-function yearsOf(project: ProjectId): Period {
-  return CAREER[isCareerStep(project) ? project : SCHOOLS[project]];
-}
-
-function isCareerStep(name: string): name is CareerStep {
-  return name in CAREER;
 }
 
 const SHORT_YEAR = new Intl.DateTimeFormat('en', { year: '2-digit', timeZone: 'UTC' });

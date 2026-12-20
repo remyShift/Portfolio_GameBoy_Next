@@ -1,24 +1,33 @@
 import { type RefObject, useLayoutEffect } from 'react';
-import { PAGE_LENGTH } from '../pageScroll';
-import type { Tour } from '../tour';
+
+/** What a scene follows of the scroll of its page, in screens. */
+interface ScrolledTour {
+  /** The page opens scrolled this far: the scene is already there. */
+  startAt: (scrolled: number) => void;
+  followScroll: (scrolled: number) => void;
+  /** Calls back with how far to scroll the page, for it to be where the visitor wants to go. Returns what stops it. */
+  onScrollRequest: (listener: (scrolled: number) => void) => () => void;
+}
 
 interface ScrolledPage {
-  /** As high as the whole climb. */
+  /** As high as the whole tour. */
   pageRef: RefObject<HTMLElement | null>;
   /** Stays in view while the page goes by. */
   stageRef: RefObject<HTMLElement | null>;
+  /** How far the page scrolls, in screens. */
+  pageLength: number;
 }
 
-/** The page takes the character up and down, and goes where the visitor asks to go without scrolling. */
-export function useScrolledTour(tour: Tour, { pageRef, stageRef }: ScrolledPage) {
-  // Why: before the first image, or a page that opens on a floor would show the first one for an instant.
+/** The page takes the scene along, and goes where the visitor asks to go without scrolling. */
+export function useScrolledTour(tour: ScrolledTour, { pageRef, stageRef, pageLength }: ScrolledPage) {
+  // Why: before the first image, or a page that opens further down would show its start for an instant.
   useLayoutEffect(() => {
     const [page, stage] = [pageRef.current, stageRef.current];
     if (!page || !stage) return;
 
     const listening = new AbortController();
     const { signal } = listening;
-    const measureScreen = () => (page.offsetHeight - stage.offsetHeight) / PAGE_LENGTH;
+    const measureScreen = () => (page.offsetHeight - stage.offsetHeight) / pageLength;
     let screen = measureScreen();
     let scrolled = window.scrollY / screen;
 
@@ -27,7 +36,7 @@ export function useScrolledTour(tour: Tour, { pageRef, stageRef }: ScrolledPage)
       scrolled = window.scrollY / screen;
       tour.followScroll(scrolled);
     };
-    // Why: a phone turned on its side keeps its scroll in pixels, which is another floor on a screen of another height.
+    // Why: a phone turned on its side keeps its scroll in pixels, which is another place on a screen of another height.
     const stayThere = () => {
       const measured = measureScreen();
       // Why: the bars of a phone's browser come and go while it scrolls, and scrolling it ourselves would stop it.
@@ -46,5 +55,5 @@ export function useScrolledTour(tour: Tour, { pageRef, stageRef }: ScrolledPage)
       listening.abort();
       stopAnswering();
     };
-  }, [tour, pageRef, stageRef]);
+  }, [tour, pageRef, stageRef, pageLength]);
 }

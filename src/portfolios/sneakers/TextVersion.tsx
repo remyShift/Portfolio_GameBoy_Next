@@ -1,36 +1,39 @@
 import { EMAIL_ADDRESS } from '@/content/facts';
 import { BUTTON } from './controls/styles';
-import { BOX_COLOURS, EMPTY_BOX_COLOUR } from './looks';
+import { KEEPS_ARROWS } from './controls/useKeys';
+import { BOX_LOOKS, EMPTY_BOX_LOOK } from './looks';
 import type { Box, EmptyBox, PileWords, Step } from './pileWords';
 
 interface TextVersionProps {
-  title: string;
   pile: PileWords;
+  /** On the page when the pile cannot be. Otherwise under the pile: see the style sheet. */
+  isShown: boolean;
 }
 
 const LINK = `${BUTTON} bg-ink text-paper mt-1 justify-self-start`;
 
 /** Everything that the pile tells, in the same words and in its order: the boxes, the gauge, then the empty box. */
-export default function TextVersion({ title, pile }: TextVersionProps) {
+export default function TextVersion({ pile, isShown }: TextVersionProps) {
   const { boxes, steps, emptyBox, label } = pile;
   return (
-    <div className="mx-auto grid max-w-xl gap-6 px-4 pb-16 text-lg leading-snug">
-      <h1 className="font-figure text-[2.5rem] leading-none tracking-tight text-balance">{title}</h1>
-      <ol className="grid gap-5">
-        {boxes.map((box) => (
-          <li key={box.project}>
-            <BoxLabel box={box} label={label} colour={BOX_COLOURS[box.project]} />
-          </li>
-        ))}
-      </ol>
-      <ol className="border-ink grid gap-6 border-l-4 py-2 pl-5">
-        {steps.map((step) => (
-          <li key={step.title}>
-            <StepOfTheGauge step={step} />
-          </li>
-        ))}
-      </ol>
-      <EmptyBoxLabel box={emptyBox} label={label} write={pile.controls.write} />
+    <div {...(isShown ? {} : { className: 'under-the-pile', ...KEEPS_ARROWS })}>
+      <div className="mx-auto grid max-w-xl gap-6 px-4 pb-16 text-lg leading-snug">
+        <ol className="grid gap-5">
+          {boxes.map((box) => (
+            <li key={box.project}>
+              <BoxLabel box={box} label={label} colour={BOX_LOOKS[box.project].box} />
+            </li>
+          ))}
+        </ol>
+        <ol className="border-ink grid gap-6 border-l-4 py-2 pl-5">
+          {steps.map((step) => (
+            <li key={step.title}>
+              <StepOfTheGauge step={step} />
+            </li>
+          ))}
+        </ol>
+        <EmptyBoxLabel box={emptyBox} label={label} write={pile.controls.write} />
+      </div>
     </div>
   );
 }
@@ -97,7 +100,7 @@ function EmptyBoxLabel({ box, label, write }: Pick<LabelProps, 'label'> & { box:
   return (
     <article
       className="border-ink grid gap-3 rounded-md border-2 border-dashed p-5"
-      style={{ background: EMPTY_BOX_COLOUR }}
+      style={{ background: EMPTY_BOX_LOOK.box }}
     >
       <Heading name={name} line={line} size={size} label={label} />
       <p>{text}</p>

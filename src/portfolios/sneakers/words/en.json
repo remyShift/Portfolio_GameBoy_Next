@@ -83,6 +83,7 @@
   "emptyBox": {
     "name": "Your project?",
     "line": "The next box is empty. It's missing its pair.",
+    "colourway": "Ours to choose",
     "title": "Over to you",
     "text": "{availability}, front end or full stack, in Lyon or remote. This box is waiting for its pair: write to me at {address}."
   },
@@ -90,6 +91,9 @@
     "open": "Open the {name} box",
     "close": "Put the box back",
     "goDown": "Go down the stack",
+    "stops": "Go to",
+    "top": "The top of the stack",
+    "career": "My career",
     "measure": "Slide to measure",
     "previousStep": "Previous step",
     "nextStep": "Next step",
