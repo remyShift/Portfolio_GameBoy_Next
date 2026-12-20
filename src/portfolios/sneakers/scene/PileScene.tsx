@@ -32,6 +32,8 @@ const SCENE_OPTIONS = {
 };
 // Why: the first image after a rest counts all the time spent without drawing.
 const LONGEST_FRAME = 1 / 20;
+// Seconds: when every object shows itself best, a card of Kasten leafed through, drops around the serum.
+const STILL_MOMENT = 1.2;
 // Narrower than this, the screen is a phone held upright. The style sheet says the same.
 const UPRIGHT = 0.85;
 // Wider than this, a finger across the screen turns the pile as much as it would across this many pixels.
@@ -152,12 +154,15 @@ function usePileMotion({ tour, objects, emptyBox, coveredRef }: Moving) {
     gl.getDrawingBufferSize(objects.studio.screen);
     const screen: Screen = size.width / size.height < UPRIGHT ? 'upright' : 'lying';
     const out = outOf(tour.opening(), coveredRef.current);
-    const moment = { motion: motion.get(), pile: tour.pile(), out, screen, size, elapsed: step, time: timeRef.current };
+    // Why: for who prefers less motion, the object of an open box stands still, as it would at that moment.
+    const time = prefersLessMotion ? STILL_MOMENT : timeRef.current;
+    const moment = { motion: motion.get(), pile: tour.pile(), out, screen, size, elapsed: step, time };
     const shown = showPile(objects, camera, moment);
     azimuthRef.current = shown.azimuth;
     showEmptyBox(emptyBox, { place: motion.get().place, prefersLessMotion });
     // Why: an open box keeps drawing, since its object moves (ADR 0011). Once put back, nothing does.
-    if (motion.isMoving() || shown.isChanging || out || !isPileAtRest(tour.pile())) invalidate();
+    const isObjectMoving = out !== null && (!prefersLessMotion || tour.opening().phase !== 'open');
+    if (motion.isMoving() || shown.isChanging || isObjectMoving || !isPileAtRest(tour.pile())) invalidate();
   });
 
   return motion;

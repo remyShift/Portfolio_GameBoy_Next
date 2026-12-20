@@ -1,4 +1,5 @@
 import { Group, SRGBColorSpace, TextureLoader } from 'three';
+import { KICKSFOLIO_SCREENSHOT } from '@/content/facts';
 import { BOX_LOOKS, EMPTY_BOX_LOOK } from '../looks';
 import { PILE } from '../pile';
 import { createBox, createBoxParts, createOpenBox, type DrawnBox } from './box';
@@ -53,7 +54,7 @@ export type PileObjects = ReturnType<typeof createPileObjects>;
 
 /** KicksFolio on the App Store, for the screen of its phone: the one picture of the pile (ADR 0011). */
 function loadScreenshot() {
-  const screenshot = new TextureLoader().load('/assets/img/kicksfolio-app-store.jpg');
+  const screenshot = new TextureLoader().load(KICKSFOLIO_SCREENSHOT);
   screenshot.colorSpace = SRGBColorSpace;
   screenshot.anisotropy = 8;
   return screenshot;
