@@ -16,6 +16,8 @@
   --color-ink: #1b1410;
   --color-paper: #fffdf8;
   --color-peach: #ffd0bd;
+  /* Of what is printed small on a label: the colourway of a box. */
+  --color-kraft: #7a5a2e;
 }
 
 /*
@@ -33,9 +35,15 @@
   }
 }
 
+/* The page does not go down the pile while a box is open. */
+html:has(dialog[open]) {
+  overflow: hidden;
+}
+
 /*
- * The words of the pile, under it. Until the boxes open, nothing on the pile leads to the projects or to the address: a
- * visitor who reaches one of their links with the keyboard sees them come over the pile. Without JavaScript the pile never
+ * The words of the pile, under it. Each box opens on the pile, with its link, which the Tab key leaves aside here. Until
+ * the gauge and the empty box have their own, nothing on the pile leads to the talk or to the address: a visitor who
+ * reaches one of these links with the keyboard sees the words come over the pile. Without JavaScript the pile never
  * comes, and they stay on the page. Why not the other way round, hidden only with JavaScript: a browser that does not know
  * `scripting`, Safari before 17, would show them all above the pile.
  */

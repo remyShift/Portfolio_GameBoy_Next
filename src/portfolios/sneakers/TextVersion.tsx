@@ -1,4 +1,5 @@
 import { EMAIL_ADDRESS } from '@/content/facts';
+import { type LinkFocus, useLinkFocus } from '@/scene/useLinkFocus';
 import { BUTTON } from './controls/styles';
 import { KEEPS_ARROWS } from './controls/useKeys';
 import { BOX_LOOKS, EMPTY_BOX_LOOK } from './looks';
@@ -15,13 +16,15 @@ const LINK = `${BUTTON} bg-ink text-paper mt-1 justify-self-start`;
 /** Everything that the pile tells, in the same words and in its order: the boxes, the gauge, then the empty box. */
 export default function TextVersion({ pile, isShown }: TextVersionProps) {
   const { boxes, steps, emptyBox, label } = pile;
+  // Why only for the boxes: each opens on the pile, with its link. Nothing there leads to the others yet.
+  const focus = useLinkFocus({ isShown });
   return (
     <div {...(isShown ? {} : { className: 'under-the-pile', ...KEEPS_ARROWS })}>
       <div className="mx-auto grid max-w-xl gap-6 px-4 pb-16 text-lg leading-snug">
         <ol className="grid gap-5">
           {boxes.map((box) => (
             <li key={box.project}>
-              <BoxLabel box={box} label={label} colour={BOX_LOOKS[box.project].box} />
+              <BoxLabel box={box} label={label} colour={BOX_LOOKS[box.project].box} focus={focus} />
             </li>
           ))}
         </ol>
@@ -43,7 +46,7 @@ interface LabelProps {
   colour: string;
 }
 
-function BoxLabel({ box, label, colour }: LabelProps & { box: Box }) {
+function BoxLabel({ box, label, colour, focus }: LabelProps & { box: Box; focus: LinkFocus }) {
   const { name, line, story, colourway, size, link } = box;
   return (
     <article className="bg-paper border-ink overflow-hidden rounded-md border-2">
@@ -55,7 +58,7 @@ function BoxLabel({ box, label, colour }: LabelProps & { box: Box }) {
         </p>
         <p>{story}</p>
         {link && (
-          <a href={link.url} className={LINK}>
+          <a href={link.url} className={LINK} {...focus}>
             {link.label}
           </a>
         )}

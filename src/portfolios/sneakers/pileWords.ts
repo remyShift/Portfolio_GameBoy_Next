@@ -96,6 +96,10 @@ interface Words {
   emptyBox: { name: string; line: string; colourway: string; title: string; text: string };
   label: { colourway: string; size: string };
   controls: {
+    /** Of the button that opens the box in view. */
+    open: string;
+    /** Of the button that puts it back. */
+    close: string;
     watchTalk: string;
     write: string;
     goDown: string;

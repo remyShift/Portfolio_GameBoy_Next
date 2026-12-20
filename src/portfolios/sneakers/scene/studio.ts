@@ -84,7 +84,15 @@ const FADING = 5;
 // As wide as the logo is on its canvas, in the units of the scene.
 const WALL_WIDTH = 16;
 
-/** The logo of a brand, giant, far behind the pile, which comes when its box is in view on a wide screen. */
+/** Where a wall stands behind what the camera looks at, and how much of the width of the screen it takes. */
+export interface Framing {
+  /** In the units of the scene, from the middle of the screen, at the distance of the wall. */
+  x: number;
+  y: number;
+  share: number;
+}
+
+/** The logo of a brand, giant, far behind the pile, which comes when its box is in view on a wide screen or opens. */
 export function createWall(print: Texture) {
   const material = new MeshBasicMaterial({
     map: print,
@@ -98,18 +106,15 @@ export function createWall(print: Texture) {
   wall.visible = false;
   return {
     wall,
-    /**
-     * Fades towards an opacity. `aside` is how far its box is from the one in view, in boxes: it slides away with it.
-     * Returns whether it is still fading.
-     */
+    /** Fades towards an opacity. Returns whether it is still fading. */
     fade: (
       camera: PerspectiveCamera,
-      { opacity, aside, elapsed }: { opacity: number; aside: number; elapsed: number },
+      { opacity, framing, elapsed }: { opacity: number; framing: Framing; elapsed: number },
     ) => {
       const now = MathUtils.damp(material.opacity, opacity, FADING, elapsed);
       material.opacity = Math.abs(now - opacity) < 0.002 ? opacity : now;
       wall.visible = material.opacity > 0.004;
-      if (wall.visible) placeWall(wall, { camera, aside });
+      if (wall.visible) placeWall(wall, { camera, framing });
       return material.opacity !== opacity;
     },
     dispose: () => {
@@ -119,12 +124,17 @@ export function createWall(print: Texture) {
   };
 }
 
-/** Facing the camera, as wide as most of the screen. */
-function placeWall(wall: Mesh, { camera, aside }: { camera: PerspectiveCamera; aside: number }) {
-  const width = 2 * Math.tan((camera.fov * Math.PI) / 360) * WALL_DISTANCE * camera.aspect;
+/** Half the height of the screen, at the distance of the walls, in the units of the scene. */
+export function halfHeightAtTheWalls(camera: PerspectiveCamera): number {
+  return Math.tan((camera.fov * Math.PI) / 360) * WALL_DISTANCE;
+}
+
+/** Facing the camera. */
+function placeWall(wall: Mesh, { camera, framing }: { camera: PerspectiveCamera; framing: Framing }) {
+  const width = 2 * halfHeightAtTheWalls(camera) * camera.aspect;
   wall.quaternion.copy(camera.quaternion);
-  wall.scale.setScalar(Math.min(1.5, (width * 0.9) / WALL_WIDTH));
-  wall.position.set(aside * 4, 1.2, -WALL_DISTANCE).applyMatrix4(camera.matrixWorld);
+  wall.scale.setScalar(Math.min(1.5, (width * framing.share) / WALL_WIDTH));
+  wall.position.set(framing.x, framing.y, -WALL_DISTANCE).applyMatrix4(camera.matrixWorld);
 }
 
 function disposeMesh({ geometry, material }: Mesh) {

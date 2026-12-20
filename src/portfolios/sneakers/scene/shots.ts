@@ -88,16 +88,25 @@ interface Moment {
   screen: Screen;
   /** Seconds since the page opened. */
   arrival: number;
+  /** While a box is out: how far the pile has gone aside, and the part of the screen that its story covers. */
+  opened: { aside: number; covered: number };
 }
 
+// How far the camera moves sideways to leave the pile aside, while a box is open, and turns a little more.
+const ASIDE = { upright: 5.6, lying: 8.5 };
+const TURNING_ASIDE = 0.1;
+// Where the picture goes while a box is open: under it on a phone, its story on the right of a wide screen.
+const ASIDE_OF_THE_STORY = -0.17;
+
 /** Where the camera is at a place of the visit, between two stops. Returns what it looks at, and how far aside. */
-export function placeCamera(camera: PerspectiveCamera, { place, screen, arrival }: Moment) {
+export function placeCamera(camera: PerspectiveCamera, { place, screen, arrival, opened }: Moment) {
   const from = Math.min(Math.floor(place), STOPS.length - 2);
   const [before, after] = [shotAt(from, screen), shotAt(from + 1, screen)];
   const along = MathUtils.smoothstep(place - from, 0, 1);
   const mix = (start: number, end: number) => MathUtils.lerp(start, end, along);
   const target = new Vector3(...before.target.map((value, axis) => mix(value, after.target[axis] ?? value)));
-  const [azimuth, elevation] = [mix(before.azimuth, after.azimuth), mix(before.elevation, after.elevation)];
+  const azimuth = mix(before.azimuth, after.azimuth) + opened.aside * TURNING_ASIDE;
+  const elevation = mix(before.elevation, after.elevation);
   const slope = Math.tan((camera.fov * Math.PI) / 360);
   const fitting = Math.max(
     mix(before.width, after.width) / 2 / (slope * camera.aspect),
@@ -115,9 +124,12 @@ export function placeCamera(camera: PerspectiveCamera, { place, screen, arrival 
     .add(target);
   camera.position.set(position.x, Math.max(LOWEST, position.y), position.z);
   camera.lookAt(target);
-  return {
-    target,
-    azimuth,
-    aside: [mix(before.aside[0], after.aside[0]), mix(before.aside[1], after.aside[1])] as const,
-  };
+  const isUpright = screen === 'upright';
+  const truck = new Vector3(1, 0, 0).applyQuaternion(camera.quaternion).multiplyScalar(-opened.aside * ASIDE[screen]);
+  camera.position.add(truck);
+  const asideOfTheStory = isUpright ? [0, opened.covered / 2] : [ASIDE_OF_THE_STORY, 0];
+  const aside = [0, 1].map((axis) =>
+    MathUtils.lerp(mix(before.aside[axis]!, after.aside[axis]!), asideOfTheStory[axis]!, opened.aside),
+  );
+  return { target, truck, azimuth, aside: [aside[0]!, aside[1]!] as const };
 }

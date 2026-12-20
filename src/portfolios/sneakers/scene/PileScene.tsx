@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { type RefObject, useEffect, useMemo, useRef, useState } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import { PerspectiveCamera } from 'three';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
@@ -9,14 +9,19 @@ import { followDrag } from '@/scene/followDrag';
 import SceneCanvas from '@/scene/SceneCanvas';
 import { useSceneArrival } from '@/scene/sceneArrival';
 import { useReflections } from '@/scene/useReflections';
+import { isPileAtRest } from '../fall';
 import { labelOf, labelOfEmptyBox } from '../label';
+import { type Opening, stagesOf } from '../opening';
+import { PILE } from '../pile';
 import type { PileWords } from '../pileWords';
 import type { Tour } from '../tour';
 import type { DrawnBox } from './box';
 import { createMotion } from './motion';
 import { createEmptyBox, createPileObjects, type PileObjects } from './pileObjects';
-import { showEmptyBox, showPile } from './showPile';
+import type { Screen } from './shots';
+import { type Out, showEmptyBox, showPile } from './showPile';
 import { printSticker } from './sticker';
+import { usePointing } from './usePointing';
 import { type Typefaces, useTypefaces } from './useTypefaces';
 
 const SCENE_OPTIONS = {
@@ -35,6 +40,10 @@ const WIDEST_TURN = 700;
 interface PileSceneProps {
   tour: Tour;
   pile: PileWords;
+  /** The story of the box that is out, over the scene. */
+  sheetRef: RefObject<HTMLDialogElement | null>;
+  /** The part of the screen that the story covers, at the bottom of a phone. */
+  coveredRef: RefObject<number>;
   onFailure: (reason: unknown) => void;
 }
 
@@ -66,12 +75,13 @@ function Pile(visit: Visit) {
   return typefaces && <PrintedPile {...visit} typefaces={typefaces} />;
 }
 
-function PrintedPile({ tour, pile, typefaces }: Visit & { typefaces: Typefaces }) {
+function PrintedPile({ tour, pile, sheetRef, coveredRef, typefaces }: Visit & { typefaces: Typefaces }) {
   const objects = useMemo(() => createPileObjects(typefaces), [typefaces]);
   useEffect(() => () => objects.dispose(), [objects]);
   const emptyBox = useEmptyBox({ objects, typefaces, title: pile.emptyBox.title });
   useLabels({ objects, emptyBox, pile, typefaces });
-  usePileMotion({ tour, objects, emptyBox });
+  const motion = usePileMotion({ tour, objects, emptyBox, coveredRef });
+  usePointing({ tour, motion, objects, sheetRef });
   useSceneArrival();
 
   return (
@@ -113,31 +123,70 @@ function useLabels({ objects, emptyBox, pile, typefaces }: Labelled) {
   }, [objects, emptyBox, pile, typefaces, invalidate]);
 }
 
+interface Moving {
+  tour: Tour;
+  objects: PileObjects;
+  emptyBox: DrawnBox;
+  coveredRef: RefObject<number>;
+}
+
 /** Moves everything at each image while something moves, and stops drawing once all of it rests. */
-function usePileMotion({ tour, objects, emptyBox }: { tour: Tour; objects: PileObjects; emptyBox: DrawnBox }) {
+function usePileMotion({ tour, objects, emptyBox, coveredRef }: Moving) {
   const [motion] = useState(() => createMotion({ place: tour.place(), prefersLessMotion: tour.prefersLessMotion() }));
   const azimuthRef = useRef(0);
+  const timeRef = useRef(0);
   const invalidate = useThree((state) => state.invalidate);
-  useTurningHand(motion);
+  useTurningHand(tour, motion);
+  useBoxOut(tour, motion);
 
+  useEffect(() => tour.arrive(), [tour]);
   useEffect(() => tour.onChange(invalidate), [tour, invalidate]);
 
   useFrame(({ camera, size, gl }, elapsed) => {
     if (!(camera instanceof PerspectiveCamera)) return;
     const step = Math.min(elapsed, LONGEST_FRAME);
+    timeRef.current += step;
     const prefersLessMotion = tour.prefersLessMotion();
+    tour.advance(step);
     motion.advance(step, { place: tour.place(), prefersLessMotion, azimuth: azimuthRef.current });
     gl.getDrawingBufferSize(objects.studio.screen);
-    const screen = size.width / size.height < UPRIGHT ? 'upright' : 'lying';
-    const shown = showPile(objects, camera, { motion: motion.get(), screen, size, elapsed: step });
+    const screen: Screen = size.width / size.height < UPRIGHT ? 'upright' : 'lying';
+    const out = outOf(tour.opening(), coveredRef.current);
+    const moment = { motion: motion.get(), pile: tour.pile(), out, screen, size, elapsed: step, time: timeRef.current };
+    const shown = showPile(objects, camera, moment);
     azimuthRef.current = shown.azimuth;
     showEmptyBox(emptyBox, { place: motion.get().place, prefersLessMotion });
-    if (motion.isMoving() || shown.isChanging) invalidate();
+    // Why: an open box keeps drawing, since its object moves (ADR 0011). Once put back, nothing does.
+    if (motion.isMoving() || shown.isChanging || out || !isPileAtRest(tour.pile())) invalidate();
   });
+
+  return motion;
 }
 
+function outOf(opening: Opening, covered: number): Out | null {
+  if (opening.phase === 'shut') return null;
+  const { box, phase } = opening;
+  return { index: PILE.indexOf(box), stages: stagesOf(opening), isPutBack: phase === 'closing', covered };
+}
+
+/** A box that comes out shows its object from the front, and the mouse no longer points at the pile. */
+function useBoxOut(tour: Tour, motion: Motion) {
+  useEffect(
+    () =>
+      tour.boxOut.subscribe(() => {
+        const out = tour.boxOut.get();
+        if (!out || out.isReadable || out.isPutBack) return;
+        motion.straightenObject();
+        motion.hover(null);
+      }),
+    [tour, motion],
+  );
+}
+
+type Motion = ReturnType<typeof createMotion>;
+
 /** A finger or the mouse across the screen turns the pile, which twists before it follows. */
-function useTurningHand(motion: ReturnType<typeof createMotion>) {
+function useTurningHand(tour: Tour, motion: Motion) {
   const canvas = useThree((state) => state.gl.domElement);
   const width = useThree((state) => state.size.width);
   const invalidate = useThree((state) => state.invalidate);
@@ -145,7 +194,8 @@ function useTurningHand(motion: ReturnType<typeof createMotion>) {
   useEffect(
     () =>
       followDrag(canvas, {
-        canDrag: () => true,
+        // Why: while a box is out, its sheet covers the scene, and the finger turns its object there.
+        canDrag: () => tour.opening().phase === 'shut',
         onHold: () => {
           motion.hold();
           invalidate();
@@ -159,6 +209,6 @@ function useTurningHand(motion: ReturnType<typeof createMotion>) {
           invalidate();
         },
       }),
-    [canvas, width, motion, invalidate],
+    [canvas, width, tour, motion, invalidate],
   );
 }

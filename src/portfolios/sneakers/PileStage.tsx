@@ -9,7 +9,9 @@ import SceneBoundary from '@/scene/SceneBoundary';
 import { useMotionPreference } from '@/scene/useMotionPreference';
 import { useObservable } from '@/scene/useObservable';
 import { useScrolledTour } from '@/scene/useScrolledTour';
+import BoxSheet from './controls/BoxSheet';
 import LanguageLink from './controls/LanguageLink';
+import OpenBox from './controls/OpenBox';
 import StopPile from './controls/StopPile';
 import { BUTTON } from './controls/styles';
 import { useKeys } from './controls/useKeys';
@@ -35,7 +37,8 @@ export interface StageWords {
 
 // Without JavaScript the pile never comes: the words go back to the page.
 const NAVIGATION_ON_THE_PAGE = 'mx-auto flex max-w-xl flex-wrap items-center justify-between gap-3 px-4 py-4';
-const NAVIGATION_OVER_THE_PILE = `pointer-events-none fixed inset-x-0 top-0 z-20 flex items-center justify-between gap-3 p-3 *:pointer-events-auto noscript:static noscript:mx-auto noscript:max-w-xl noscript:px-4 noscript:py-4`;
+// Why it goes while a box is open: the sheet of the box covers it, and a tap there puts the box back.
+const NAVIGATION_OVER_THE_PILE = `pointer-events-none fixed inset-x-0 top-0 z-20 flex items-center justify-between gap-3 p-3 *:pointer-events-auto noscript:static noscript:mx-auto noscript:max-w-xl noscript:px-4 noscript:py-4 motion-safe:transition-opacity motion-safe:duration-300 [html:has(dialog[open])_&]:opacity-0`;
 
 /** The pile of sneaker boxes, and what it tells in plain text for those who cannot see it. */
 export default function PileStage({ words }: { words: Translated<StageWords> }) {
@@ -87,9 +90,17 @@ interface PileProps {
 function Pile({ tour, pile, onFailure }: PileProps) {
   const pageRef = useRef<HTMLDivElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
+  const sheetRef = useRef<HTMLDialogElement>(null);
+  const coveredRef = useRef(0);
+  const openRef = useRef<HTMLButtonElement>(null);
   useScrolledTour(tour, { pageRef, stageRef, pageLength: PAGE_LENGTH });
   useKeys(tour);
   useMotionPreference(tour);
+  const cover = useCallback((share: number) => {
+    coveredRef.current = share;
+  }, []);
+  // Why: a box opened by a finger had no button to give the focus back to.
+  const giveTheFocusBack = useCallback(() => openRef.current?.focus({ preventScroll: true }), []);
 
   return (
     <div ref={pageRef} className="noscript:hidden" style={{ height: `calc(${PAGE_LENGTH} * 100svh + 100lvh)` }}>
@@ -97,14 +108,16 @@ function Pile({ tour, pile, onFailure }: PileProps) {
       <div ref={stageRef} className="sticky top-0 h-lvh overflow-clip">
         <div aria-hidden="true" className="h-full touch-pan-y select-none">
           <SceneBoundary onFailure={onFailure}>
-            <PileScene tour={tour} pile={pile} onFailure={onFailure} />
+            <PileScene tour={tour} pile={pile} sheetRef={sheetRef} coveredRef={coveredRef} onFailure={onFailure} />
           </SceneBoundary>
         </div>
         {/* As high as what the browser shows: its bars do not cover what is at the bottom. */}
         <div className="pointer-events-none absolute inset-x-0 top-0 h-dvh *:pointer-events-auto">
           <StopPile tour={tour} pile={pile} />
           <GoDown tour={tour} label={pile.controls.goDown} />
+          <OpenBox tour={tour} pile={pile} buttonRef={openRef} />
         </div>
+        <BoxSheet tour={tour} pile={pile} sheetRef={sheetRef} onCover={cover} onClosed={giveTheFocusBack} />
       </div>
     </div>
   );
