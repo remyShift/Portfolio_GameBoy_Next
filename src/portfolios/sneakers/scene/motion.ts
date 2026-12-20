@@ -30,6 +30,8 @@ function approach(current: number, [target, rate]: [number, number], elapsed: nu
 }
 
 const NOTHING_HOVERED: number | null = null;
+/** In pixels. Wider than this, a finger across the screen turns as much as it would across this many. */
+export const WIDEST_TURN = 700;
 // How far a finger across the whole screen turns the pile, or the object of an open box, in radians.
 const TURN_BY_SCREEN = 3.4;
 

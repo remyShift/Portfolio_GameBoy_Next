@@ -2,11 +2,11 @@
 
 import { type RefObject, useEffect } from 'react';
 import { useThree } from '@react-three/fiber';
-import { type Camera, type Mesh, Raycaster, Vector2 } from 'three';
+import { type Camera, type Mesh, type Object3D, Raycaster, Vector2 } from 'three';
 import { followDrag, FURTHEST_MOVE_OF_A_TAP } from '@/scene/followDrag';
 import { PILE } from '../pile';
 import type { Tour } from '../tour';
-import type { createMotion } from './motion';
+import { type createMotion, WIDEST_TURN } from './motion';
 import type { PileObjects } from './pileObjects';
 
 type Motion = ReturnType<typeof createMotion>;
@@ -18,9 +18,6 @@ interface Pointing {
   /** Over the scene while a box is out: what it does not cover is the scene. */
   sheetRef: RefObject<HTMLDialogElement | null>;
 }
-
-// Wider than this, a finger across the screen turns as much as it would across this many pixels.
-const WIDEST_TURN = 700;
 
 /** The mouse shows which box it would open, and a tap opens it. While a box is out, the finger turns its object, and a
  * tap beside it puts it back. */
@@ -93,7 +90,8 @@ function useHandOnTheOpenBox({ tour, motion, objects, sheetRef }: Pointing) {
         const opening = tour.opening();
         if (event.target !== sheet || !tap.isTap(event) || opening.phase !== 'open') return;
         const out = objects.boxes[PILE.indexOf(opening.box)];
-        if (out && boxUnder(event, { canvas, camera, hits: [out.hit] }) === null) tour.closeBox();
+        // Why all of it: the object rises above the box, and the lid stands behind it.
+        if (out && !isPointedAt(out.root, { event, canvas, camera })) tour.closeBox();
       },
       { signal },
     );
@@ -123,16 +121,29 @@ function followTaps(element: HTMLElement, signal: AbortSignal) {
 const pointer = new Vector2();
 const raycaster = new Raycaster();
 
-/** The box under the pointer, by its place in the pile, or null. */
-function boxUnder(
-  { clientX, clientY }: MouseEvent,
-  { canvas, camera, hits }: { canvas: HTMLCanvasElement; camera: Camera; hits: Mesh[] },
-): number | null {
+interface Seen {
+  canvas: HTMLCanvasElement;
+  camera: Camera;
+}
+
+/** Casts a ray from the camera through the pointer. */
+function aimAt({ clientX, clientY }: MouseEvent, { canvas, camera }: Seen) {
   const { left, top, width, height } = canvas.getBoundingClientRect();
   pointer.set(((clientX - left) / width) * 2 - 1, 1 - ((clientY - top) / height) * 2);
   raycaster.setFromCamera(pointer, camera);
+}
+
+/** The box under the pointer, by its place in the pile, or null. */
+function boxUnder(event: MouseEvent, { hits, ...seen }: Seen & { hits: Mesh[] }): number | null {
+  aimAt(event, seen);
   const [first] = raycaster.intersectObjects(hits, false);
   if (!first) return null;
   const found = hits.findIndex((hit) => hit === first.object);
   return found < 0 ? null : found;
+}
+
+/** Whether the pointer is on any part of what is drawn there. */
+function isPointedAt(drawn: Object3D, { event, ...seen }: Seen & { event: MouseEvent }): boolean {
+  aimAt(event, seen);
+  return raycaster.intersectObject(drawn, true).length > 0;
 }

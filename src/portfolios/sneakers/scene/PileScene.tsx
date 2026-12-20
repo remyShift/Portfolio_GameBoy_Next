@@ -16,7 +16,7 @@ import { PILE } from '../pile';
 import type { PileWords } from '../pileWords';
 import type { Tour } from '../tour';
 import type { DrawnBox } from './box';
-import { createMotion } from './motion';
+import { createMotion, WIDEST_TURN } from './motion';
 import { createEmptyBox, createPileObjects, type PileObjects } from './pileObjects';
 import type { Screen } from './shots';
 import { type Out, showEmptyBox, showPile } from './showPile';
@@ -36,8 +36,6 @@ const LONGEST_FRAME = 1 / 20;
 const STILL_MOMENT = 1.2;
 // Narrower than this, the screen is a phone held upright. The style sheet says the same.
 const UPRIGHT = 0.85;
-// Wider than this, a finger across the screen turns the pile as much as it would across this many pixels.
-const WIDEST_TURN = 700;
 
 interface PileSceneProps {
   tour: Tour;
