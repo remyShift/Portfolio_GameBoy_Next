@@ -47,12 +47,14 @@ describe('the page of the pile', () => {
     ]);
   });
 
-  it('keeps the words of the pile for screen readers, out of the way of the Tab key while the pile is drawn', () => {
+  it('leads the Tab key to every link of the words of the pile, which nothing on the pile leads to yet', async () => {
+    const user = userEvent.setup();
     render(page);
-
     const writing = screen.getByRole('link', { name: WORDS.fr.pile.controls.write });
-    expect(writing).toHaveAttribute('tabindex', '-1');
-    expect(screen.getByRole('link', { name: fr.wheel.link })).not.toHaveAttribute('tabindex');
+
+    for (let presses = 0; presses < 30 && document.activeElement !== writing; presses += 1) await user.tab();
+
+    expect(writing).toHaveFocus();
   });
 
   it('changes its language in place', async () => {

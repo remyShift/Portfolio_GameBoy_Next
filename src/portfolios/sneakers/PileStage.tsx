@@ -68,8 +68,8 @@ export default function PileStage({ words }: { words: Translated<StageWords> }) 
 const TITLE_ON_THE_PAGE =
   'mx-auto max-w-xl px-4 pb-6 font-figure text-[2.5rem] leading-none tracking-tight text-balance';
 const TITLE_OVER_THE_PILE =
-  'pointer-events-none fixed inset-x-4 top-20 z-10 font-figure text-[clamp(2rem,8.6vw,4rem)] leading-none tracking-tight text-balance transition-[opacity,translate] duration-500 lying:top-1/2 lying:right-[8vw] lying:left-auto lying:w-[38vw] lying:text-[clamp(2rem,3.6vw,3.25rem)] lying:-translate-y-1/2 noscript:static noscript:mx-auto noscript:max-w-xl noscript:px-4 noscript:pb-6 noscript:text-[2.5rem] noscript:translate-y-0';
-const OUT_OF_VIEW = 'opacity-0 -translate-y-6 lying:-translate-y-[60%]';
+  'pointer-events-none fixed inset-x-4 top-20 z-10 font-figure text-[clamp(2rem,8.6vw,4rem)] leading-none tracking-tight text-balance motion-safe:transition-[opacity,translate] motion-safe:duration-500 lying:top-1/2 lying:right-[8vw] lying:left-auto lying:w-[38vw] lying:text-[clamp(2rem,3.6vw,3.25rem)] lying:-translate-y-1/2 noscript:static noscript:mx-auto noscript:max-w-xl noscript:px-4 noscript:pb-6 noscript:text-[2.5rem] noscript:translate-y-0';
+const OUT_OF_VIEW = 'opacity-0 motion-safe:-translate-y-6 motion-safe:lying:-translate-y-[60%]';
 
 /** Over the pile at its top, and gone once the visit goes down. */
 function Title({ tour, title, isOverThePile }: { tour: Tour; title: string; isOverThePile: boolean }) {
@@ -119,7 +119,7 @@ function GoDown({ tour, label }: { tour: Tour; label: string }) {
       type="button"
       onClick={tour.goDown}
       inert={!isAtTheTop}
-      className={`${BUTTON} bg-ink text-paper lying:right-[8vw] lying:left-auto lying:translate-x-0 absolute bottom-[max(1.125rem,env(safe-area-inset-bottom))] left-1/2 -translate-x-1/2 transition-opacity duration-300 ${isAtTheTop ? '' : 'opacity-0'}`}
+      className={`${BUTTON} bg-ink text-paper lying:right-[8vw] lying:left-auto lying:translate-x-0 absolute bottom-[max(1.125rem,env(safe-area-inset-bottom))] left-1/2 -translate-x-1/2 motion-safe:transition-opacity motion-safe:duration-300 ${isAtTheTop ? '' : 'opacity-0'}`}
     >
       {label}
     </button>

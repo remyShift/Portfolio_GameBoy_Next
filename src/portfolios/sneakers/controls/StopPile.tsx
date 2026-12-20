@@ -17,7 +17,7 @@ export default function StopPile({ tour, pile }: StopPileProps) {
   return (
     <nav
       aria-label={pile.controls.stops}
-      className={`lying:top-1/2 lying:-translate-y-1/2 absolute top-18 right-1 transition-[opacity,visibility] duration-300 ${atTheTop}`}
+      className={`lying:top-1/2 lying:-translate-y-1/2 absolute top-18 right-1 motion-safe:transition-[opacity,visibility] motion-safe:duration-300 ${atTheTop}`}
     >
       <ul>
         {STOPS.map((stop) => (
@@ -31,7 +31,7 @@ export default function StopPile({ tour, pile }: StopPileProps) {
             >
               <span
                 style={{ backgroundColor: markColourOf(stop) }}
-                className="border-ink h-full w-3.5 rounded-xs border-2 transition-[width] duration-300 group-aria-[current]:w-6.5"
+                className="border-ink h-full w-3.5 rounded-xs border-2 group-aria-[current]:w-6.5 motion-safe:transition-[width] motion-safe:duration-300"
               />
             </button>
           </li>

@@ -1,41 +1,36 @@
 import { EMAIL_ADDRESS } from '@/content/facts';
-import { type LinkFocus, useLinkFocus } from '@/scene/useLinkFocus';
 import { BUTTON } from './controls/styles';
 import { BOX_LOOKS, EMPTY_BOX_LOOK } from './looks';
 import type { Box, EmptyBox, PileWords, Step } from './pileWords';
 
 interface TextVersionProps {
   pile: PileWords;
-  /** On the page when the pile cannot be. Otherwise only search engines and screen readers find it. */
+  /** On the page when the pile cannot be. Otherwise under the pile: see the style sheet. */
   isShown: boolean;
 }
-
-// Without JavaScript the pile never comes, and nothing can tell: the style sheet shows the text by itself.
-const HIDDEN_BY_THE_PILE = 'sr-only noscript:not-sr-only';
 
 const LINK = `${BUTTON} bg-ink text-paper mt-1 justify-self-start`;
 
 /** Everything that the pile tells, in the same words and in its order: the boxes, the gauge, then the empty box. */
 export default function TextVersion({ pile, isShown }: TextVersionProps) {
   const { boxes, steps, emptyBox, label } = pile;
-  const focus = useLinkFocus({ isShown });
   return (
-    <div className={`mx-auto grid max-w-xl gap-6 px-4 pb-16 text-lg leading-snug ${isShown ? '' : HIDDEN_BY_THE_PILE}`}>
+    <div className={`mx-auto grid max-w-xl gap-6 px-4 pb-16 text-lg leading-snug ${isShown ? '' : 'under-the-pile'}`}>
       <ol className="grid gap-5">
         {boxes.map((box) => (
           <li key={box.project}>
-            <BoxLabel box={box} label={label} colour={BOX_LOOKS[box.project].box} focus={focus} />
+            <BoxLabel box={box} label={label} colour={BOX_LOOKS[box.project].box} />
           </li>
         ))}
       </ol>
       <ol className="border-ink grid gap-6 border-l-4 py-2 pl-5">
         {steps.map((step) => (
           <li key={step.title}>
-            <StepOfTheGauge step={step} focus={focus} />
+            <StepOfTheGauge step={step} />
           </li>
         ))}
       </ol>
-      <EmptyBoxLabel box={emptyBox} label={label} write={pile.controls.write} focus={focus} />
+      <EmptyBoxLabel box={emptyBox} label={label} write={pile.controls.write} />
     </div>
   );
 }
@@ -43,10 +38,9 @@ export default function TextVersion({ pile, isShown }: TextVersionProps) {
 interface LabelProps {
   label: PileWords['label'];
   colour: string;
-  focus: LinkFocus;
 }
 
-function BoxLabel({ box, label, colour, focus }: LabelProps & { box: Box }) {
+function BoxLabel({ box, label, colour }: LabelProps & { box: Box }) {
   const { name, line, story, colourway, size, link } = box;
   return (
     <article className="bg-paper border-ink overflow-hidden rounded-md border-2">
@@ -58,7 +52,7 @@ function BoxLabel({ box, label, colour, focus }: LabelProps & { box: Box }) {
         </p>
         <p>{story}</p>
         {link && (
-          <a href={link.url} className={LINK} {...focus}>
+          <a href={link.url} className={LINK}>
             {link.label}
           </a>
         )}
@@ -82,7 +76,7 @@ function Heading({ name, line, size, label }: Pick<Box, 'name' | 'line' | 'size'
   );
 }
 
-function StepOfTheGauge({ step, focus }: { step: Step; focus: LinkFocus }) {
+function StepOfTheGauge({ step }: { step: Step }) {
   const { title, dates, text, link } = step;
   return (
     <article className="grid gap-1">
@@ -90,7 +84,7 @@ function StepOfTheGauge({ step, focus }: { step: Step; focus: LinkFocus }) {
       <p className="text-sm font-bold tracking-wide uppercase">{dates}</p>
       <p>{text}</p>
       {link && (
-        <a href={link.url} className={LINK} {...focus}>
+        <a href={link.url} className={LINK}>
           {link.label}
         </a>
       )}
@@ -98,12 +92,7 @@ function StepOfTheGauge({ step, focus }: { step: Step; focus: LinkFocus }) {
   );
 }
 
-function EmptyBoxLabel({
-  box,
-  label,
-  write,
-  focus,
-}: Pick<LabelProps, 'label' | 'focus'> & { box: EmptyBox; write: string }) {
+function EmptyBoxLabel({ box, label, write }: Pick<LabelProps, 'label'> & { box: EmptyBox; write: string }) {
   const { name, line, text, size } = box;
   return (
     <article
@@ -112,7 +101,7 @@ function EmptyBoxLabel({
     >
       <Heading name={name} line={line} size={size} label={label} />
       <p>{text}</p>
-      <a href={`mailto:${EMAIL_ADDRESS}`} className={LINK} {...focus}>
+      <a href={`mailto:${EMAIL_ADDRESS}`} className={LINK}>
         {write}
       </a>
     </article>

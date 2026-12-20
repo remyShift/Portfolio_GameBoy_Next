@@ -27,3 +27,18 @@ html:has([data-pile]) {
 html:has([data-pile])::-webkit-scrollbar {
   display: none;
 }
+
+/*
+ * The words of the pile, under it. Without JavaScript the pile never comes, and they stay on the page. Until the boxes open,
+ * nothing on the pile leads to the projects or to the address: a visitor who reaches one of their links with the keyboard
+ * sees them come over the pile.
+ */
+@media (scripting: enabled) {
+  .under-the-pile:not(:focus-within) {
+    @apply sr-only;
+  }
+
+  .under-the-pile:focus-within {
+    @apply bg-peach border-ink fixed inset-x-0 bottom-0 z-30 max-h-[70svh] overflow-y-auto border-t-4 pt-6;
+  }
+}
