@@ -18,14 +18,19 @@
   --color-peach: #ffd0bd;
 }
 
-/* The little pile of colours says where the visit is, and the page goes on past what a scrollbar could show. */
-html:has([data-pile]) {
-  scrollbar-width: none;
-  overscroll-behavior: none;
-}
+/*
+ * The little pile of colours says where the visit is, and the page goes on past what a scrollbar could show. Only with
+ * JavaScript: without it, the page is the text version, which needs its scrollbar.
+ */
+@media (scripting: enabled) {
+  html:has([data-pile]) {
+    scrollbar-width: none;
+    overscroll-behavior: none;
+  }
 
-html:has([data-pile])::-webkit-scrollbar {
-  display: none;
+  html:has([data-pile])::-webkit-scrollbar {
+    display: none;
+  }
 }
 
 /*
