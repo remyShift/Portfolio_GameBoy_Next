@@ -63,9 +63,9 @@ export function createMotion({ place, prefersLessMotion }: { place: number; pref
     advance: (elapsed: number, visit: { place: number; prefersLessMotion: boolean; azimuth: number }) => {
       const before = state;
       state = { ...state, ...visited(state, visit, elapsed) };
-      state = { ...state, ...turned(state, elapsed), fall: pileAfter(state.fall, elapsed) };
       // For who prefers less motion, the box in view is at once where the camera jumps, and the pile turns in one piece.
       const posing = visit.prefersLessMotion ? Infinity : elapsed;
+      state = { ...state, ...turned(state, posing), fall: pileAfter(state.fall, elapsed) };
       state = { ...state, poses: posed(state, { azimuth: visit.azimuth, elapsed: posing }) };
       isMoving = state.isHeld || !isPileAtRest(state.fall) || state.arrival < ARRIVAL || hasMoved(before, state);
     },
@@ -92,6 +92,7 @@ function visited(
 /** Let go, the pile comes back the way it was. */
 function turned({ spin, spinSpeed, isHeld }: Motion, elapsed: number) {
   if (isHeld) return { spin, spinSpeed };
+  if (elapsed === Infinity) return { spin: 0, spinSpeed: 0 };
   return {
     spin: approach(spin, [0, 1.8], elapsed) + spinSpeed * elapsed,
     spinSpeed: approach(spinSpeed, [0, 3.5], elapsed),

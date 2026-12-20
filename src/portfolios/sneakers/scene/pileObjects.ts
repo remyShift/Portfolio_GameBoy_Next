@@ -38,7 +38,8 @@ export type PileObjects = ReturnType<typeof createPileObjects>;
 
 /** The box of the visitor, beside the gauge, open: its logo says that it is theirs, in the language of the page. */
 export function createEmptyBox({ parts, typefaces, title, address }: EmptyBoxMaking): DrawnBox {
-  const mark = { text: title.toLocaleUpperCase(), families: typefaces.label.figure, weight: 400 };
+  // Why not in the language of the browser: Turkish would dot the I of TOI.
+  const mark = { text: title.toUpperCase(), families: typefaces.label.figure, weight: 400 };
   const box = createOpenBox({ brand: 'empty-box', look: EMPTY_BOX_LOOK, mark }, parts, {
     text: address,
     families: typefaces.label.text,
