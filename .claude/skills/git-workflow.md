@@ -26,7 +26,7 @@ Strict **Conventional Commits**:
 
 ### Description
 
-- Present imperative, in **English**: `feat: limit submissions to the contact API`
+- Present imperative, in **English**: `feat: throw the wheel with the speed of the gesture`
 - No trailing period
 - Under 70 characters
 
@@ -39,11 +39,10 @@ Strict **Conventional Commits**:
 ### Example
 
 ```
-fix: show the right breadcrumb on nested routes
+fix: keep the music silent in a tab that is hidden
 
-isKnown compared the segment alone (/fun-stats) with VALID_PATHS instead of
-the full path (/projects/fun-stats): every route two levels deep or more
-fell into a 404. Compare the path, and add a regression test.
+After a change of language, the new console took for granted that the visitor
+was looking at it, and played in a tab they had already left.
 ```
 
 ## Branches
@@ -51,8 +50,8 @@ fell into a 404. Compare the path, and add a regression test.
 Naming: `<type>/<short-kebab-case>`
 
 ```
-feat/boot-animation
-fix/breadcrumb-nested
+feat/wheel-throw
+fix/music-in-hidden-tab
 refactor/code-cleanup
 chore/deps-bump-react-19
 test/vitest-setup
