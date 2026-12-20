@@ -1,0 +1,102 @@
+{
+  "availability": {
+    "later": {
+      "when": "{date}",
+      "text": "I'm looking for a full-time job or contract from {date}"
+    },
+    "now": {
+      "when": "Available now",
+      "text": "I'm available now for a full-time job or contract"
+    }
+  },
+  "label": {
+    "colourway": "Colourway",
+    "size": "Size"
+  },
+  "boxes": {
+    "kasten": {
+      "name": "Kasten",
+      "line": "My notes, filed like an old library.",
+      "story": "An app that files my Obsidian notes like an old library card catalogue: index cards, drawers, a corkboard for the links. You can ask the archivist: it searches the notes and answers with its sources. I built it for myself, then released it as open source on npm. Anyone can write a plugin and submit it to the catalogue. I wrote the first two: a job application tracker and a timetable."
+    },
+    "e-commerce": {
+      "name": "Oli's Lab",
+      "line": "A store rebuilt as a team, without closing up shop.",
+      "story": "Rebuilding a cosmetics store while people are shopping in it. As a team, we were replacing older React and Express code, bit by bit, with Next.js, TypeScript and a new CMS. I led the way on that CMS, from the first prototype to building it with the team, and worked on search, the cart and checkout. We also set up the automated tests, to change the code of a live store without crossing our fingers."
+    },
+    "kicksfolio": {
+      "name": "KicksFolio",
+      "line": "The app I wanted for my own sneakers.",
+      "story": "I wanted a simple app to keep track of my sneakers, so I built it. Scan the barcode on the box, the pair is added and the app estimates what it's worth. You can follow other collectors, or show your collection with a simple link, even to someone with no account. I took it to the App Store on my own. It passed a hundred downloads on its first weekend, then averaged around 200 active users."
+    },
+    "drumn-learn": {
+      "name": "Drum'n Learn",
+      "line": "An online drum machine, built by four of us in two weeks.",
+      "story": "An online drum machine to learn rhythms by style of music and share your own. It was our final project at Le Wagon, and I'm proud of it. There were four of us, and we had two weeks. With a teammate, I coded the drum machine itself. Four days before the end, we moved the whole app from mobile to desktop."
+    },
+    "enigma": {
+      "name": "Enigma",
+      "line": "Goblins kidnapped a grandpa. Go and get him back.",
+      "story": "An adventure game on Pico-8, a retro console that only exists as software. Three of us wrote it in Lua at Ada Tech School, where I was learning the basics of the web. Red goblins have kidnapped a grandpa, and getting him back takes some work: a maze in the fog, lava and an island in the sky. You can play it right in your browser."
+    }
+  },
+  "links": {
+    "kasten": "See the code of Kasten",
+    "e-commerce": "Visit Oli's Lab",
+    "drumn-learn": "See the code of Drum'n Learn",
+    "enigma": "Play Enigma"
+  },
+  "steps": {
+    "maximo": {
+      "title": "Sales rep at Maximo",
+      "text": "I sold frozen food door to door. It taught me to ring without shaking, and to listen before I sell."
+    },
+    "first-piscine": {
+      "title": "School 42, first try",
+      "text": "Four intensive weeks of C to get into the school. I discover code, it clicks right away, and it's a no, with no explanation."
+    },
+    "second-piscine": {
+      "title": "School 42, second try",
+      "text": "I go back a year later, having taught myself C in between. Faster, more organized, and it's still a no. I keep going anyway."
+    },
+    "ada": {
+      "title": "Ada Tech School",
+      "text": "The basics of the web, my first team projects and my first developer meetups. The school wasn't right for me, so I carried on alone."
+    },
+    "le-wagon": {
+      "title": "Le Wagon",
+      "text": "An intensive bootcamp, after six months of teaching myself TypeScript, React and Next.js. I came out with Ruby on Rails, some structure and Drum'n Learn."
+    },
+    "spash": {
+      "title": "Developer at Spash",
+      "text": "They film padel matches, and an AI analyzes them. I built the tool that shows what it sees, and what it misses."
+    },
+    "e-commerce": {
+      "title": "Developer at Oli's Lab",
+      "text": "An online store to rebuild as a team, without ever closing up shop. Its story is in its box."
+    },
+    "talk": {
+      "title": "Speaker at Lyon Craft",
+      "text": "My first talk, in French: how I became a developer by sheer stubbornness. 45 minutes on slammed doors, and what you make of them."
+    }
+  },
+  "emptyBox": {
+    "name": "Your project?",
+    "line": "The next box is empty. It's missing its pair.",
+    "title": "Over to you",
+    "text": "{availability}, front end or full stack, in Lyon or remote. This box is waiting for its pair: write to me at {address}."
+  },
+  "controls": {
+    "open": "Open the {name} box",
+    "close": "Put the box back",
+    "goDown": "Go down the stack",
+    "measure": "Slide to measure",
+    "previousStep": "Previous step",
+    "nextStep": "Next step",
+    "watchTalk": "Watch the talk, in French",
+    "write": "Write to me",
+    "copy": "Copy the address",
+    "copied": "Address copied",
+    "copyRefused": "Your browser refused to copy it"
+  }
+}

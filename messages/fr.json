@@ -59,6 +59,13 @@
     },
     "otherLanguage": "English version"
   },
+  "sneakers": {
+    "title": "Rémy Cassagne, développeur par obstination",
+    "description": "Le portfolio de Rémy Cassagne, développeur, dans une pile de boîtes à sneakers en 3D. Ouvre les boîtes de ses projets et mesure son parcours.",
+    "sharingImage": "Rémy Cassagne. Une pile de boîtes à sneakers en 3D, de toutes les couleurs, chacune avec son étiquette.",
+    "unavailable": "La pile de boîtes ne peut pas s'afficher dans ce navigateur.",
+    "otherLanguage": "English version"
+  },
   "wheel": {
     "title": "Rémy Cassagne, développeur : lance la roue",
     "description": "Une roue de la fortune tire au sort un des portfolios de Rémy Cassagne, développeur. Lance-la, ou triche et choisis ta carte.",
