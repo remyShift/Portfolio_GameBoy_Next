@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { Portfolio } from '@/lib/portfolioChoice';
+import type { PortfolioOnTheWheel } from '@/lib/portfolioChoice';
 import { canChangeLanguage, createDraw, type Draw, SEATS } from './draw';
 import { seatAt } from './seats';
 import { LONGEST_SPIN, PRESS, SHORTEST_SPIN } from './spin';
@@ -433,7 +433,7 @@ describe('the way the portfolio opens', () => {
 const FRAME = 1 / 60;
 
 interface Setting {
-  loaded?: Portfolio;
+  loaded?: PortfolioOnTheWheel;
   chance?: () => number;
 }
 
@@ -485,7 +485,7 @@ function letPass(seconds: number, draw: Draw) {
   for (let frame = 0; frame < Math.round(seconds / FRAME); frame++) draw.advance(FRAME);
 }
 
-function portfolioAtTheTop(draw: Draw): Portfolio | undefined {
+function portfolioAtTheTop(draw: Draw): PortfolioOnTheWheel | undefined {
   return seatAt(0, { seats: SEATS, turned: draw.turned() });
 }
 

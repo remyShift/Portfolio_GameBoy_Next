@@ -1,5 +1,5 @@
 import { Color, InstancedMesh, Matrix4, Mesh, MeshStandardMaterial, type Object3D, Vector3 } from 'three';
-import { PORTFOLIOS, type Portfolio } from '@/lib/portfolioChoice';
+import { ON_THE_WHEEL, type PortfolioOnTheWheel } from '@/lib/portfolioChoice';
 import { pegCountFor } from '../seats';
 
 interface Look {
@@ -12,7 +12,7 @@ interface Look {
   pageColor: string;
 }
 
-const LOOKS: Record<Portfolio, Look> = {
+const LOOKS: Record<PortfolioOnTheWheel, Look> = {
   gameboy: { miniature: 'Miniature_GameBoy', entrance: 'GameBoy_Screen', color: '#f9b6ca', pageColor: '#b9b1ac' },
   'door-to-door': {
     miniature: 'Miniature_DoorToDoor',
@@ -36,15 +36,15 @@ export interface Wheel {
   /** Turns around z when a peg pushes it. */
   pointer: Object3D;
   /** Where the camera goes in each portfolio, when its miniature is at the top. */
-  entrances: Record<Portfolio, Entrance>;
+  entrances: Record<PortfolioOnTheWheel, Entrance>;
   /** Gives the seats of a portfolio the colour of its page, from 0, not at all, to 1. */
-  turnIntoPage: (portfolio: Portfolio, part: number) => void;
+  turnIntoPage: (portfolio: PortfolioOnTheWheel, part: number) => void;
   /** Takes the copies away and frees them. The model frees what they are copies of. */
   dispose: () => void;
 }
 
 /** Puts the parts of the model together. Each part that comes several times is drawn in one go. */
-export function assembleWheel(model: Object3D, seats: readonly Portfolio[]): Wheel {
+export function assembleWheel(model: Object3D, seats: readonly PortfolioOnTheWheel[]): Wheel {
   // Why: the copies are placed from the places of the parts, which a model only works out once it is drawn.
   model.updateMatrixWorld();
   const colouredSeats = seatsOf(model, seats);
@@ -68,7 +68,7 @@ export function assembleWheel(model: Object3D, seats: readonly Portfolio[]): Whe
   };
 }
 
-function entranceOf(model: Object3D, portfolio: Portfolio, seatCount: number): Entrance {
+function entranceOf(model: Object3D, portfolio: PortfolioOnTheWheel, seatCount: number): Entrance {
   const entrance = new Matrix4().multiplyMatrices(
     nodeOf(model, `Seat_${seatCount}_Miniature`).matrix,
     nodeOf(model, LOOKS[portfolio].entrance).matrix,
@@ -79,7 +79,7 @@ function entranceOf(model: Object3D, portfolio: Portfolio, seatCount: number): E
   };
 }
 
-function seatsOf(model: Object3D, seats: readonly Portfolio[]): InstancedMesh {
+function seatsOf(model: Object3D, seats: readonly PortfolioOnTheWheel[]): InstancedMesh {
   const copies = repeat(meshOf(model, `Seat_${seats.length}`), turnsOf(seats.length));
   copies.material.color.set('#ffffff');
   seats.forEach((portfolio, seat) => copies.setColorAt(seat, new Color(LOOKS[portfolio].color)));
@@ -87,11 +87,11 @@ function seatsOf(model: Object3D, seats: readonly Portfolio[]): InstancedMesh {
 }
 
 interface Page {
-  portfolio: Portfolio;
+  portfolio: PortfolioOnTheWheel;
   part: number;
 }
 
-function colourSeats(copies: InstancedMesh, seats: readonly Portfolio[], { portfolio, part }: Page) {
+function colourSeats(copies: InstancedMesh, seats: readonly PortfolioOnTheWheel[], { portfolio, part }: Page) {
   const { color, pageColor } = LOOKS[portfolio];
   const mixed = new Color(color).lerp(new Color(pageColor), part);
   seats.forEach((seated, seat) => {
@@ -101,11 +101,11 @@ function colourSeats(copies: InstancedMesh, seats: readonly Portfolio[], { portf
   if (instanceColor) instanceColor.needsUpdate = true;
 }
 
-function miniaturesOf(model: Object3D, seats: readonly Portfolio[]): InstancedMesh[] {
+function miniaturesOf(model: Object3D, seats: readonly PortfolioOnTheWheel[]): InstancedMesh[] {
   const placeInSeat = nodeOf(model, `Seat_${seats.length}_Miniature`).matrix;
   const turns = turnsOf(seats.length);
 
-  return PORTFOLIOS.map((portfolio) => {
+  return ON_THE_WHEEL.map((portfolio) => {
     const places = turns
       .filter((_, seat) => seats[seat] === portfolio)
       .map((turn) => new Matrix4().multiplyMatrices(turn, placeInSeat));

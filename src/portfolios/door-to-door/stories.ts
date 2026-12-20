@@ -1,9 +1,10 @@
 import { AVAILABLE_FROM, CAREER, type Period, type ProjectId, PROJECTS, TALK_VIDEO_URL } from '@/content/facts';
 import { type AvailabilityWords, sayAvailability } from '@/content/availability';
+import { writePeriods } from '@/content/periods';
+import { keepMarksWithTheirWord } from '@/content/punctuation';
 import { nameStacks } from '@/content/stackNames';
 import type { Locale } from '@/types/locale';
 import { type Floor, recordOfFloors } from './looks';
-import { writePeriods } from './periods';
 import en from './words/en.json';
 import fr from './words/fr.json';
 
@@ -76,11 +77,4 @@ export function storiesIn(locale: Locale, availableFrom = AVAILABLE_FROM): Stori
       video: video && filmed ? { address: video.file, poster: video.poster, description: say(filmed) } : null,
     };
   });
-}
-
-const UNBREAKABLE_SPACE = ' ';
-
-/** French sets a space before some marks and after an opening quote: no line ends there. */
-function keepMarksWithTheirWord(text: string): string {
-  return text.replaceAll(/ (?=[:;?!»])/g, UNBREAKABLE_SPACE).replaceAll('« ', `«${UNBREAKABLE_SPACE}`);
 }

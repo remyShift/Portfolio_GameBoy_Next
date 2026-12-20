@@ -1,0 +1,15 @@
+@import 'tailwindcss' source(none);
+
+@source '.';
+@source '../../app/(sneakers)';
+
+@theme inline {
+  --font-label: var(--font-archivo-narrow), 'Arial Narrow', sans-serif;
+  --font-figure: var(--font-archivo-black), sans-serif;
+}
+
+@theme {
+  --color-ink: #1b1410;
+  --color-paper: #fffdf8;
+  --color-peach: #ffd0bd;
+}

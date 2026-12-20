@@ -6,6 +6,8 @@ const ADDRESSES = [
   { page: 'wheel', locale: 'en', address: '/en' },
   { page: 'gameboy', locale: 'fr', address: '/fr/gameboy' },
   { page: 'door-to-door', locale: 'en', address: '/en/door-to-door' },
+  { page: 'sneakers', locale: 'fr', address: '/fr/sneakers' },
+  { page: 'sneakers', locale: 'en', address: '/en/sneakers' },
 ] as const;
 
 describe('the address of a page', () => {

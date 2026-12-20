@@ -6,7 +6,7 @@ import { useLanguage, useLocale, useWords } from '@/language/useLanguage';
 import { useTitle } from '@/language/useTitle';
 import { addressOf } from '@/lib/addresses';
 import { iconOf } from '@/lib/tabIcons';
-import { FIRST_PORTFOLIO, type Portfolio } from '@/lib/portfolioChoice';
+import { FIRST_PORTFOLIO, type PortfolioOnTheWheel } from '@/lib/portfolioChoice';
 import { useObservable } from '@/scene/useObservable';
 import { openingFor, PATIENCE } from './arrival';
 import { createDraw, type Draw, isOpen } from './draw';
@@ -20,10 +20,10 @@ const MILLISECONDS = 1000;
 
 interface PortfolioUnderWheelProps {
   /** The one that the server drew. */
-  portfolio: Portfolio;
+  portfolio: PortfolioOnTheWheel;
   words: Translated<WheelWords>;
   /** Fetches all that a portfolio needs, without starting it. A stable function. */
-  fetchPortfolio: (portfolio: Portfolio) => void;
+  fetchPortfolio: (portfolio: PortfolioOnTheWheel) => void;
   /** The page of the portfolio. Its words are in the HTML, and it only starts once the visitor goes in. */
   children: ReactNode;
 }
@@ -81,7 +81,7 @@ function useArrival(draw: Draw) {
 }
 
 /** Once the visitor is in the portfolio, the address is its own. */
-function useAddress(draw: Draw, portfolio: Portfolio) {
+function useAddress(draw: Draw, portfolio: PortfolioOnTheWheel) {
   const { locale } = useLanguage();
 
   useEffect(() => {
