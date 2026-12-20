@@ -83,6 +83,7 @@
   "emptyBox": {
     "name": "Ton projet ?",
     "line": "La prochaine boîte est vide. Il manque la paire.",
+    "colourway": "À choisir ensemble",
     "title": "À toi",
     "text": "{availability}, côté front ou fullstack, à Lyon ou en télétravail. Cette boîte attend sa paire : écris-moi à {address}."
   },
@@ -90,6 +91,9 @@
     "open": "Ouvrir la boîte {name}",
     "close": "Ranger la boîte",
     "goDown": "Descendre la pile",
+    "stops": "Aller à",
+    "top": "Le haut de la pile",
+    "career": "Mon parcours",
     "measure": "Glisse pour mesurer",
     "previousStep": "Étape précédente",
     "nextStep": "Étape suivante",
