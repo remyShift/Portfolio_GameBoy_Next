@@ -84,6 +84,6 @@ Never:
 
 For rebases onto main on a pushed branch, use `git push --force-with-lease` only (never bare `--force`).
 
-## Pre-commit hooks
+## Pre-commit hook
 
-This project has no pre-commit hook yet. Until it does, run the checks listed in `CLAUDE.md` by hand before a commit.
+Husky lints and formats what is staged. It runs neither the types, the tests nor the build: run the checks listed in `CLAUDE.md` by hand before a commit.
