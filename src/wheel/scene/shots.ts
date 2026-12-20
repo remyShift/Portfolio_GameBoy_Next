@@ -1,7 +1,7 @@
 import { type Camera, MathUtils, Vector3 } from 'three';
 import { type Shot, turnOf } from '@/scene/fitShot';
 import { ENTRY_SECONDS } from '../stages';
-import type { Portfolio } from '@/lib/portfolioChoice';
+import type { PortfolioOnTheWheel } from '@/lib/portfolioChoice';
 import type { Entrance } from './assembleWheel';
 
 export const FIELD_OF_VIEW = 25;
@@ -23,7 +23,7 @@ interface LastView {
 }
 
 /** What the camera sees when the wheel fades: as close as can be to the first image of the portfolio behind it. */
-const LAST_VIEWS: Record<Portfolio, LastView> = {
+const LAST_VIEWS: Record<PortfolioOnTheWheel, LastView> = {
   gameboy: { width: 0.5, height: 0.42, at: [0.5, 0.5] },
   'door-to-door': { width: 0.585, height: 0.84, at: [0.29, 0.47] },
 };
@@ -66,7 +66,7 @@ interface Shots {
 }
 
 interface Destination {
-  portfolio: Portfolio;
+  portfolio: PortfolioOnTheWheel;
   entrance: Entrance;
 }
 

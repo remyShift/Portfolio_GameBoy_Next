@@ -1,4 +1,4 @@
-import { drawPortfolio, type Portfolio, PORTFOLIOS } from '@/lib/portfolioChoice';
+import { drawPortfolio, type PortfolioOnTheWheel, ON_THE_WHEEL } from '@/lib/portfolioChoice';
 import { createObservable, type Observable, type Observed } from '@/scene/observable';
 import { seatsFor } from './seats';
 import { type Launch, spinFor } from './spin';
@@ -6,7 +6,7 @@ import { createStages, ENTRY_SECONDS, type Stage } from './stages';
 import { createTurning, type Turning } from './turning';
 
 /** Who sits where around the wheel. */
-export const SEATS = seatsFor(PORTFOLIOS);
+export const SEATS = seatsFor(ON_THE_WHEEL);
 
 /** How the visitor comes to the portfolio. */
 export type WayIn = 'through the wheel' | 'without the wheel';
@@ -14,7 +14,7 @@ export type WayIn = 'through the wheel' | 'without the wheel';
 export interface Draw {
   stage: Observed<Stage>;
   /** The one that the wheel gives, or that the visitor chose. */
-  portfolio: Observed<Portfolio>;
+  portfolio: Observed<PortfolioOnTheWheel>;
   /** Whether there is a wheel to draw. It never goes back: it is still there while it fades. */
   isWheelExpected: Observed<boolean>;
   /** Whether that one is loaded under the wheel. */
@@ -46,7 +46,7 @@ export interface Draw {
   openChoice: () => void;
   closeChoice: () => void;
   /** Goes into this one, whatever the wheel gave. */
-  choose: (portfolio: Portfolio) => void;
+  choose: (portfolio: PortfolioOnTheWheel) => void;
   /** Lets this many seconds pass. */
   advance: (elapsed: number) => void;
   /** Straight to the portfolio under the wheel: the wheel cannot be drawn. */
@@ -59,7 +59,7 @@ export interface Draw {
  * What happens in front of the wheel, from the empty page to the portfolio. The first spin gives the one that the server
  * has drawn, loaded under the wheel. `chance` gives a number from 0 up to 1, for each of the next ones and for the spin.
  */
-export function createDraw(loaded: Portfolio, chance: () => number): Draw {
+export function createDraw(loaded: PortfolioOnTheWheel, chance: () => number): Draw {
   const portfolio = createObservable(loaded);
   const isWheelExpected = createObservable(false);
   const turning = createTurning(SEATS);
@@ -92,8 +92,8 @@ export function createDraw(loaded: Portfolio, chance: () => number): Draw {
 
 interface Wheel {
   stages: ReturnType<typeof createStages>;
-  portfolio: Observable<Portfolio>;
-  turning: Turning<Portfolio>;
+  portfolio: Observable<PortfolioOnTheWheel>;
+  turning: Turning<PortfolioOnTheWheel>;
 }
 
 /** What a hand does to the wheel, and the spins that come out of it. */

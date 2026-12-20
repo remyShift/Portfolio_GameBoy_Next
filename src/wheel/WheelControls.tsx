@@ -1,7 +1,7 @@
 'use client';
 
 import { type ComponentProps, type KeyboardEvent, type RefObject, useEffect, useRef } from 'react';
-import { type Portfolio, PORTFOLIOS } from '@/lib/portfolioChoice';
+import { type PortfolioOnTheWheel, ON_THE_WHEEL } from '@/lib/portfolioChoice';
 import { useObservable } from '@/scene/useObservable';
 import type { Draw } from './draw';
 import PlayingCard from './PlayingCard';
@@ -26,7 +26,7 @@ export interface WheelWords {
   backToTheDraw: string;
   /** The name of the other language, in that language. */
   otherLanguage: string;
-  names: Record<Portfolio, string>;
+  names: Record<PortfolioOnTheWheel, string>;
 }
 
 interface WheelControlsProps {
@@ -109,7 +109,7 @@ function LaunchButton({ draw, label }: { draw: Draw; label: string }) {
   );
 }
 
-const CORNERS: Record<Portfolio, Pick<ComponentProps<typeof PlayingCard>, 'rank' | 'corner'>> = {
+const CORNERS: Record<PortfolioOnTheWheel, Pick<ComponentProps<typeof PlayingCard>, 'rank' | 'corner'>> = {
   gameboy: { rank: 'K', corner: 'diamond' },
   'door-to-door': { rank: 'Q', corner: 'heart' },
 };
@@ -118,7 +118,7 @@ function Choice({ draw, words }: WheelControlsProps) {
   return (
     <>
       <div className={styles.cards}>
-        {PORTFOLIOS.map((portfolio) => (
+        {ON_THE_WHEEL.map((portfolio) => (
           <PlayingCard
             key={portfolio}
             label={words.names[portfolio]}

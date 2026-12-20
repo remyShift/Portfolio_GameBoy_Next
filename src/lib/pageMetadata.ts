@@ -48,6 +48,7 @@ function sharingImageOf(page: SitePage, locale: Locale): string {
   const images: Record<SitePage, string> = {
     gameboy: 'sharing.jpg',
     'door-to-door': 'sharing-door-to-door.jpg',
+    sneakers: 'sharing-sneakers.jpg',
     wheel: `sharing-wheel-${locale}.jpg`,
   };
   return `/assets/img/${images[page]}`;

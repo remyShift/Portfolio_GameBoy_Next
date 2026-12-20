@@ -37,6 +37,10 @@ describe('a visitor who leaves a portfolio for the wheel', () => {
     }
   });
 
+  it('draws among the portfolios of the wheel when they leave the pile of sneakers, which is not on it', () => {
+    expect(drawsOf(`${SITE}/fr/sneakers`)).toEqual(CHANCES.map((chance) => answerTo({ ...VISIT, chance })));
+  });
+
   it.each([`${SITE}/fr`, 'https://www.linkedin.com/', 'android-app://com.slack/', 'damaged', ''])(
     'can get any of them when they come from "%s", which is no portfolio',
     (cameFrom) => {
@@ -52,6 +56,11 @@ describe('the address of a portfolio', () => {
 
       expect(answerTo(visit)).toEqual({ kind: 'page' });
     }
+  });
+
+  it('opens the pile of sneakers in both languages, though the wheel never gives it', () => {
+    for (const pathname of ['/fr/sneakers', '/en/sneakers'])
+      expect(answerTo({ ...VISIT, pathname })).toEqual({ kind: 'page' });
   });
 });
 
@@ -98,6 +107,7 @@ describe('any other address', () => {
     '/fr/gameboy/nope',
     '/fr/gameboy/wheel/nope',
     '/fr/wheel/wheel',
+    '/fr/sneakers/wheel',
     '/fr/fr/gameboy/wheel',
     '/de',
     '/de/gameboy',

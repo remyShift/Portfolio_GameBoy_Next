@@ -1,6 +1,6 @@
 import { routing } from '@/i18n/routing';
 import { addressOf, pageAt, partsOf, type SitePage } from './addresses';
-import { drawPortfolio, type Portfolio, portfolioNamed, PORTFOLIOS } from './portfolioChoice';
+import { drawPortfolio, ON_THE_WHEEL, type Portfolio, portfolioNamed } from './portfolioChoice';
 
 interface Visit {
   pathname: string;
@@ -23,7 +23,7 @@ type Answer =
   | { kind: 'redirect'; address: string }
   | { kind: 'unknown' };
 
-/** The page of a portfolio with the wheel over it. It only answers under the address of the home page. */
+/** The page of a portfolio of the wheel, with the wheel over it. It only answers under the address of the home page. */
 const UNDER_THE_WHEEL = '/wheel';
 
 /** What the site answers at an address. */
@@ -46,7 +46,7 @@ function homeAnswerTo(visit: Visit): Answer {
 
 function isUnderTheWheel(pathname: string): boolean {
   const { path } = partsOf(pathname);
-  return PORTFOLIOS.some((portfolio) => path === addressOf(portfolio) + UNDER_THE_WHEEL);
+  return ON_THE_WHEEL.some((portfolio) => path === addressOf(portfolio) + UNDER_THE_WHEEL);
 }
 
 // Why: links with these are still around, in mails and on other sites. Every portfolio used to answer on the home page.
