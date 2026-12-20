@@ -88,18 +88,17 @@ describe.each(routing.locales)('the empty box in %s', (locale) => {
   });
 
   it('says from when Rémy is available, and where to write', () => {
-    const { when, text } = pileWordsIn(locale, '2099-03-01').emptyBox;
+    const { text } = pileWordsIn(locale, '2099-03-01').emptyBox;
 
-    expect(when).toMatch(/2099/);
     expect(text).toMatch(/2099/);
     expect(text).toContain(EMAIL_ADDRESS);
     expect(text).not.toMatch(/\{\w+\}/);
   });
 
   it('says that Rémy is available now, once the day has come', () => {
-    const { when, text } = pileWordsIn(locale, '2020-01-01').emptyBox;
+    const { text } = pileWordsIn(locale, '2020-01-01').emptyBox;
 
-    expect(when).not.toMatch(/\d/);
     expect(text).not.toMatch(/\d{4}/);
+    expect(text).not.toMatch(/\{\w+\}/);
   });
 });

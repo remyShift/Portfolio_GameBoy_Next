@@ -24,6 +24,7 @@ interface Link {
 
 /** What the label of a box says, and what is told when it opens. */
 export interface Box {
+  project: ProjectId;
   name: string;
   line: string;
   story: string;
@@ -46,9 +47,7 @@ export interface Step {
 export interface EmptyBox {
   name: string;
   line: string;
-  title: string;
-  /** From when Rémy is available, in a few words. */
-  when: string;
+  /** From when Rémy is available, and where to write. */
   text: string;
   /** The year when Rémy is available. */
   size: string;
@@ -60,6 +59,9 @@ export interface PileWords {
   /** From the first one. */
   steps: Step[];
   emptyBox: EmptyBox;
+  /** The names of what a label says. */
+  label: Words['label'];
+  controls: Words['controls'];
 }
 
 /** From the top, the latest first. */
@@ -90,8 +92,9 @@ interface Words {
   boxes: Record<ProjectId, { name: string; line: string; story: string }>;
   links: Partial<Record<ProjectId, string>>;
   steps: Record<MeasuredStep, { title: string; text: string }>;
-  emptyBox: { name: string; line: string; title: string; text: string };
-  controls: { watchTalk: string };
+  emptyBox: { name: string; line: string; text: string };
+  label: { colourway: string; size: string };
+  controls: { watchTalk: string; write: string };
 }
 
 const WORDS: Record<Locale, Words> = { en, fr };
@@ -103,6 +106,8 @@ export function pileWordsIn(locale: Locale, availableFrom = AVAILABLE_FROM): Pil
     boxes: boxesIn(words),
     steps: stepsIn(words, locale),
     emptyBox: emptyBoxIn(words, { locale, availableFrom }),
+    label: words.label,
+    controls: words.controls,
   };
 }
 
@@ -112,6 +117,7 @@ function boxesIn({ boxes, links }: Words): Box[] {
     const { stacks, link: url } = PROJECTS[project];
     const label = links[project];
     return {
+      project,
       name,
       line: keepMarksWithTheirWord(line),
       story: keepMarksWithTheirWord(story),
@@ -139,12 +145,10 @@ function emptyBoxIn(
   { availability, emptyBox }: Words,
   { locale, availableFrom }: { locale: Locale; availableFrom: string },
 ): EmptyBox {
-  const { when, text: start } = sayAvailability(availability, { locale, availableFrom });
+  const { text: start } = sayAvailability(availability, { locale, availableFrom });
   return {
     name: keepMarksWithTheirWord(emptyBox.name),
     line: keepMarksWithTheirWord(emptyBox.line),
-    title: keepMarksWithTheirWord(emptyBox.title),
-    when,
     text: keepMarksWithTheirWord(emptyBox.text.replace('{availability}', start).replace('{address}', EMAIL_ADDRESS)),
     size: writeShortYear(availableFrom),
   };

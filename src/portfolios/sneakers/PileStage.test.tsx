@@ -1,0 +1,50 @@
+import { render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { describe, expect, it } from 'vitest';
+import LanguageProvider from '@/language/LanguageProvider';
+import en from '../../../messages/en.json';
+import fr from '../../../messages/fr.json';
+import { pileWordsIn } from './pileWords';
+import PileStage from './PileStage';
+
+const WORDS = {
+  fr: {
+    title: fr.sneakers.title,
+    otherLanguage: fr.sneakers.otherLanguage,
+    wheel: fr.wheel.link,
+    pile: pileWordsIn('fr'),
+  },
+  en: {
+    title: en.sneakers.title,
+    otherLanguage: en.sneakers.otherLanguage,
+    wheel: en.wheel.link,
+    pile: pileWordsIn('en'),
+  },
+};
+
+describe('the page of the pile', () => {
+  const page = (
+    <LanguageProvider locale="fr">
+      <PileStage words={WORDS} />
+    </LanguageProvider>
+  );
+
+  it('leads back to the wheel in the language of the visitor, before anything else', () => {
+    render(page);
+
+    const [first] = screen.getAllByRole('link');
+    expect(first).toHaveAccessibleName(fr.wheel.link);
+    expect(first).toHaveAttribute('href', '/fr');
+  });
+
+  it('changes its language in place', async () => {
+    const user = userEvent.setup();
+    render(page);
+
+    await user.click(screen.getByRole('link', { name: fr.sneakers.otherLanguage }));
+
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(en.sneakers.title);
+    expect(screen.getByRole('link', { name: en.wheel.link })).toHaveAttribute('href', '/en');
+    expect(screen.getByRole('link', { name: en.sneakers.otherLanguage })).toHaveAttribute('href', '/fr/sneakers');
+  });
+});
