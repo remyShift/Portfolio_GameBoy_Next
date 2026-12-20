@@ -59,6 +59,13 @@
     },
     "otherLanguage": "Version française"
   },
+  "sneakers": {
+    "title": "Rémy Cassagne, developer by sheer stubbornness",
+    "description": "I'm Rémy Cassagne, a developer, and this is my portfolio in a 3D stack of sneaker boxes. Open the boxes of my projects and measure my career.",
+    "sharingImage": "Rémy Cassagne. A 3D stack of sneaker boxes in every colour, each with its own label.",
+    "unavailable": "The stack of boxes cannot be shown in this browser.",
+    "otherLanguage": "Version française"
+  },
   "wheel": {
     "title": "Rémy Cassagne, developer: spin the wheel",
     "description": "A wheel of fortune draws one of the portfolios of Rémy Cassagne, a developer. Throw it, or cheat and pick your card.",
