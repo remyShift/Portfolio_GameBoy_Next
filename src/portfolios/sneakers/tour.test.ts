@@ -96,6 +96,48 @@ describe('the changes of the tour', () => {
 
     expect(change).toHaveBeenCalledTimes(2);
   });
+
+  it('include the cursor of the gauge going to another step', () => {
+    const tour = createTour();
+    const change = vi.fn();
+    tour.onChange(change);
+
+    tour.gauge.goForward();
+    tour.gauge.goBack();
+    tour.gauge.goBack();
+
+    expect(change).toHaveBeenCalledTimes(2);
+  });
+});
+
+describe('a hand across the screen', () => {
+  it('measures the career at the gauge', () => {
+    const tour = tourOnAPileAtRest();
+
+    tour.followScroll(scrollTo('gauge'));
+
+    expect(tour.isMeasuring()).toBe(true);
+  });
+
+  it('turns the pile everywhere else', () => {
+    const tour = tourOnAPileAtRest();
+
+    const measuring = STOPS.filter((stop) => {
+      tour.followScroll(scrollTo(stop));
+      return tour.isMeasuring();
+    });
+
+    expect(measuring).toEqual(['gauge']);
+  });
+
+  it('turns the object of the box that is out, even with the gauge in view behind it', () => {
+    const tour = tourOnAPileAtRest();
+    tour.followScroll(scrollTo('gauge'));
+
+    tour.openBox('enigma');
+
+    expect(tour.isMeasuring()).toBe(false);
+  });
 });
 
 /** A tour whose pile has arrived and rests, as when the visitor has been there for a while. */

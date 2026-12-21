@@ -8,6 +8,7 @@ import type { DrawnBox, PileBox } from './box';
 import { easeInOut } from './easing';
 import type { Motion } from './motion';
 import type { PileObjects } from './pileObjects';
+import type { Covered } from '../controls/useCovering';
 import { placeCamera, type Screen } from './shots';
 import { showOpenBox } from './showOpenBox';
 import { type Framing, halfHeightAtTheWalls } from './studio';
@@ -35,6 +36,7 @@ interface Moment {
   pile: MovingPile;
   out: Out | null;
   screen: Screen;
+  covered: Covered;
   /** In pixels. */
   size: { width: number; height: number };
   elapsed: number;
@@ -45,15 +47,15 @@ interface Moment {
 /** Puts everything where the motion says, and the camera on it. Returns where the camera looks around the pile, and
  * whether something still has to change. */
 export function showPile(objects: PileObjects, camera: PerspectiveCamera, moment: Moment) {
-  const { motion, screen, size, out } = moment;
+  const { motion, screen, size, out, covered } = moment;
   const aside = easeInOut(out?.stages.aside ?? 0);
-  const opened = { aside, covered: out?.covered ?? 0 };
-  const shot = placeCamera(camera, { place: motion.place, screen, arrival: motion.arrival, opened });
+  const shot = placeCamera(camera, { place: motion.place, screen, arrival: motion.arrival, opened: aside, covered });
   const { width, height } = size;
   camera.setViewOffset(width, height, -shot.aside[0] * width, shot.aside[1] * height, width, height);
   camera.updateMatrixWorld();
   objects.studio.backdrop.position.copy(camera.position);
   objects.lights.follow(shot.target.clone().addScaledVector(shot.truck, 0.5));
+  objects.gauge.measure(motion.measured);
   objects.boxes.forEach((box, index) => {
     placeBox(box, { motion, pile: moment.pile, index });
     if (index === out?.index) showOpenBox(box, camera, { motion, out, screen, time: moment.time });

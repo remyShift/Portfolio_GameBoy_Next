@@ -16,7 +16,7 @@ const LINK = `${BUTTON} bg-ink text-paper mt-1 justify-self-start`;
 /** Everything that the pile tells, in the same words and in its order: the boxes, the gauge, then the empty box. */
 export default function TextVersion({ pile, isShown }: TextVersionProps) {
   const { boxes, steps, emptyBox, label } = pile;
-  // Why only for the boxes: each opens on the pile, with its link. Nothing there leads to the others yet.
+  // Why not for the address: nothing on the pile leads to it yet. The boxes and the gauge have their link there.
   const focus = useLinkFocus({ isShown });
   return (
     <div {...(isShown ? {} : { className: 'under-the-pile', ...KEEPS_ARROWS })}>
@@ -31,7 +31,7 @@ export default function TextVersion({ pile, isShown }: TextVersionProps) {
         <ol className="border-ink grid gap-6 border-l-4 py-2 pl-5">
           {steps.map((step) => (
             <li key={step.title}>
-              <StepOfTheGauge step={step} />
+              <StepOfTheGauge step={step} focus={focus} />
             </li>
           ))}
         </ol>
@@ -82,7 +82,7 @@ function Heading({ name, line, size, label }: Pick<Box, 'name' | 'line' | 'size'
   );
 }
 
-function StepOfTheGauge({ step }: { step: Step }) {
+function StepOfTheGauge({ step, focus }: { step: Step; focus: LinkFocus }) {
   const { title, dates, text, link } = step;
   return (
     <article className="grid gap-1">
@@ -90,7 +90,7 @@ function StepOfTheGauge({ step }: { step: Step }) {
       <p className="text-sm font-bold tracking-wide uppercase">{dates}</p>
       <p>{text}</p>
       {link && (
-        <a href={link.url} className={LINK}>
+        <a href={link.url} className={LINK} {...focus}>
           {link.label}
         </a>
       )}

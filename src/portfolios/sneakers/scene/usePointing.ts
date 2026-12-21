@@ -2,7 +2,7 @@
 
 import { type RefObject, useEffect } from 'react';
 import { useThree } from '@react-three/fiber';
-import { type Camera, type Mesh, type Object3D, Raycaster, Vector2 } from 'three';
+import { type Camera, type Mesh, type Object3D, Raycaster, Vector2, type Vector3 } from 'three';
 import { followDrag, FURTHEST_MOVE_OF_A_TAP } from '@/scene/followDrag';
 import { PILE } from '../pile';
 import type { Tour } from '../tour';
@@ -19,8 +19,8 @@ interface Pointing {
   sheetRef: RefObject<HTMLDialogElement | null>;
 }
 
-/** The mouse shows which box it would open, and a tap opens it. While a box is out, the finger turns its object, and a
- * tap beside it puts it back. */
+/** The mouse shows which box it would open, and a tap opens it. At the gauge, a tap on the scale takes the cursor there.
+ * While a box is out, the finger turns its object, and a tap beside it puts it back. */
 export function usePointing(pointing: Pointing) {
   usePointingAtThePile(pointing);
   useHandOnTheOpenBox(pointing);
@@ -34,14 +34,17 @@ function usePointingAtThePile({ tour, motion, objects }: Pointing) {
   useEffect(() => {
     const listening = new AbortController();
     const { signal } = listening;
-    const boxAt = (event: MouseEvent) => boxUnder(event, { canvas, camera, hits: objects.boxes.map(({ hit }) => hit) });
+    const seen = { canvas, camera };
+    const boxAt = (event: MouseEvent) => boxUnder(event, { ...seen, hits: objects.boxes.map(({ hit }) => hit) });
+    const scaleAt = (event: MouseEvent) =>
+      tour.isMeasuring() ? pointOn(objects.gauge.plate, { event, ...seen }) : null;
     const tap = followTaps(canvas, signal);
     canvas.addEventListener(
       'pointermove',
       (event) => {
         if (event.pointerType !== 'mouse' || tour.opening().phase !== 'shut') return;
         const hovered = boxAt(event);
-        canvas.style.cursor = hovered === null ? '' : 'pointer';
+        canvas.style.cursor = hovered === null && scaleAt(event) === null ? '' : 'pointer';
         if (hovered === motion.get().hovered) return;
         motion.hover(hovered);
         invalidate();
@@ -51,7 +54,9 @@ function usePointingAtThePile({ tour, motion, objects }: Pointing) {
     canvas.addEventListener(
       'click',
       (event) => {
-        const pressed = tap.isTap(event) ? boxAt(event) : null;
+        if (!tap.isTap(event)) return;
+        const [pressed, measured] = [boxAt(event), scaleAt(event)];
+        if (measured && pressed === null) tour.gauge.touch(objects.gauge.monthAt(measured));
         if (pressed === null) return;
         motion.hover(null);
         canvas.style.cursor = '';
@@ -140,6 +145,12 @@ function boxUnder(event: MouseEvent, { hits, ...seen }: Seen & { hits: Mesh[] })
   if (!first) return null;
   const found = hits.findIndex((hit) => hit === first.object);
   return found < 0 ? null : found;
+}
+
+/** Where the pointer is on what is drawn there, or null. */
+function pointOn(drawn: Object3D, { event, ...seen }: Seen & { event: MouseEvent }): Vector3 | null {
+  aimAt(event, seen);
+  return raycaster.intersectObject(drawn, false)[0]?.point ?? null;
 }
 
 /** Whether the pointer is on any part of what is drawn there. */
