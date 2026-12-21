@@ -110,7 +110,9 @@ function byHand(
   return {
     isHeld,
     hold: () => {
-      if (isAtRest()) isHeld.set(true);
+      if (!isAtRest()) return;
+      isHeld.set(true);
+      turning.hold();
     },
     turnBy: (turns) => {
       if (isAtRest()) turning.turnBy(turns);

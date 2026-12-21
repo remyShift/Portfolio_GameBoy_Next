@@ -63,6 +63,18 @@ describe('the arrival of the wheel', () => {
     expect(draw.turned()).toBeCloseTo(0);
   });
 
+  it('stops under a hand that takes it while it comes in, even a still one', () => {
+    const draw = drawAt('waiting');
+    draw.show();
+    letPass(0.2, draw);
+    const turnedWhenTaken = draw.turned();
+
+    draw.hold();
+    letPass(ARRIVAL.seconds, draw);
+
+    expect(draw.turned()).toBeCloseTo(turnedWhenTaken);
+  });
+
   it('can be taken by a hand while it comes in', () => {
     const draw = drawAt('waiting');
     draw.show();
