@@ -1,9 +1,9 @@
-import { useId } from 'react';
+import { useId, useRef } from 'react';
 import Image from 'next/image';
+import { useModal } from '@/scene/useModal';
 import type { FloorCopy } from '../floorCopy';
 import type { Story } from '../stories';
 import StoryVideo from './StoryVideo';
-import { useModal } from './useModal';
 import { usePressAround } from './usePressAround';
 
 interface StorySheetProps {
@@ -26,7 +26,8 @@ const PICTURE = { width: 1200, height: 900 };
 
 /** The whole story of a floor, over the building. */
 export default function StorySheet({ floor, isOpen, closeLabel, onClose }: StorySheetProps) {
-  const { dialogRef, titleRef } = useModal({ isOpen });
+  const dialogRef = useRef<HTMLDialogElement>(null);
+  const titleRef = useModal(dialogRef, { isOpen });
   const titleId = useId();
   const pressAround = usePressAround(onClose);
 

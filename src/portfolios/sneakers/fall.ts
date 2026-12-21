@@ -14,6 +14,8 @@ export interface MovingBox {
   tiltSpeed: number;
   /** Taken out of the pile, to be opened: it holds nothing up, and the scene moves it. */
   isOut: boolean;
+  /** Lifted to let a box back in under it: it does not fall. */
+  isHeld: boolean;
 }
 
 /** From the top of the pile, as `PILE`. */
@@ -31,9 +33,12 @@ const BOUNCE = 0.2;
 const SLOWEST_BOUNCE = 2.4;
 // Below that speed, a box lands without a shake.
 const SLOWEST_SHAKE = 1.2;
-const STILL = { height: 0, speed: 0, squash: 0, squashSpeed: 0, tilt: 0, tiltSpeed: 0, isOut: false };
-// How far the boxes above rise to let a box back in, before they fall onto it.
+const STILL = { height: 0, speed: 0, squash: 0, squashSpeed: 0, tilt: 0, tiltSpeed: 0, isOut: false, isHeld: false };
+// How far the boxes above rise to let a box back in, before they fall onto it, and how fast. Each one rises a little more
+// than the one under it.
 const ROOM_TO_COME_BACK = 0.42;
+const ROOM_BY_BOX = 0.07;
+const LIFTING = 11;
 
 export function restingPile(): MovingPile {
   return PILE.map((project) => ({ ...STILL, height: restingHeightOf(project) }));
@@ -53,14 +58,34 @@ export function takeOut(pile: MovingPile, project: BoxInThePile): MovingPile {
   return pile.map((box, other) => (other === index ? { ...STILL, height: box.height, isOut: true } : box));
 }
 
+/** The boxes above a box that is out rise, a little more at each image, to make room for it under them. */
+export function liftAbove(pile: MovingPile, project: BoxInThePile, elapsed: number): MovingPile {
+  const index = PILE.indexOf(project);
+  return pile.map((box, other) => {
+    if (other >= index) return box;
+    const room = restingHeightOf(PILE[other]!) + ROOM_TO_COME_BACK + (index - other) * ROOM_BY_BOX;
+    const height = room + (box.height - room) * Math.exp(-LIFTING * elapsed);
+    return { ...box, height, speed: 0, isHeld: true };
+  });
+}
+
 /** The boxes above it rise to let it in, then fall back onto it. */
 export function putBack(pile: MovingPile, project: BoxInThePile): MovingPile {
   const index = PILE.indexOf(project);
   return pile.map((box, other) => {
     if (other === index) return { ...STILL, height: restingHeightOf(project) };
     if (other > index) return box;
-    return { ...box, height: Math.max(box.height, restingHeightOf(PILE[other]!) + ROOM_TO_COME_BACK) };
+    const height = Math.max(box.height, restingHeightOf(PILE[other]!) + ROOM_TO_COME_BACK);
+    return { ...box, height, isHeld: false };
   });
+}
+
+/** Every box at once where it would land, for who prefers less motion. */
+export function settledPile(pile: MovingPile): MovingPile {
+  const settled = [...pile];
+  for (let index = settled.length - 1; index >= 0; index -= 1)
+    if (!settled[index]!.isOut) settled[index] = { ...STILL, height: supportOf(settled, index) };
+  return settled;
 }
 
 /** Where the box above it can rest: lower when it is crushed. */
@@ -71,6 +96,7 @@ export function topOf({ height, squash }: MovingBox): number {
 export function isPileAtRest(pile: MovingPile): boolean {
   return pile.every((box, index) => {
     if (box.isOut) return true;
+    if (box.isHeld) return false;
     const { speed, squash, squashSpeed, tilt, tiltSpeed } = box;
     const isStill = [speed, squash, squashSpeed, tilt, tiltSpeed].every((value) => value === 0);
     return isStill && box.height === supportOf(pile, index);
@@ -90,6 +116,10 @@ function stepOf(pile: MovingPile, elapsed: number): MovingPile {
   let moved = [...pile];
   for (let index = moved.length - 1; index >= 0; index -= 1) {
     if (moved[index]!.isOut) continue;
+    if (moved[index]!.isHeld) {
+      moved[index] = sprung(moved[index]!, elapsed);
+      continue;
+    }
     const { box, landing } = fallen(moved[index]!, { support: supportOf(moved, index), elapsed });
     moved[index] = box;
     if (landing > SLOWEST_SHAKE) moved = shaken(moved, { index, landing });

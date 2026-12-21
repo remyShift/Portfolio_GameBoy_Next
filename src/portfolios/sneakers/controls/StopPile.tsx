@@ -12,12 +12,15 @@ interface StopPileProps {
 /** A little pile of the colours of the stops, which leads to each one. On a phone held upright, nothing at the top. */
 export default function StopPile({ tour, pile }: StopPileProps) {
   const inView = useObservable(tour.stop);
+  const isABoxOut = useObservable(tour.boxOut) !== null;
   const atTheTop = inView === 'top' ? 'upright:invisible upright:opacity-0' : '';
+  // Why: the visit stays with the box that is out, until it is put back.
+  const whileABoxIsOut = isABoxOut ? 'invisible opacity-0' : '';
 
   return (
     <nav
       aria-label={pile.controls.stops}
-      className={`lying:top-1/2 lying:-translate-y-1/2 absolute top-18 right-1 motion-safe:transition-[opacity,visibility] motion-safe:duration-300 ${atTheTop}`}
+      className={`lying:top-1/2 lying:-translate-y-1/2 absolute top-18 right-1 motion-safe:transition-[opacity,visibility] motion-safe:duration-300 ${atTheTop} ${whileABoxIsOut}`}
     >
       <ul>
         {STOPS.map((stop) => (

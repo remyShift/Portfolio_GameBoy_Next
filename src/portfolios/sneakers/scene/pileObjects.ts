@@ -1,14 +1,20 @@
-import { Group } from 'three';
+import { Group, SRGBColorSpace, TextureLoader } from 'three';
+import { KICKSFOLIO_SCREENSHOT } from '@/content/facts';
 import { BOX_LOOKS, EMPTY_BOX_LOOK } from '../looks';
 import { PILE } from '../pile';
 import { createBox, createBoxParts, createOpenBox, type DrawnBox } from './box';
 import { createGauge } from './gauge';
 import { printWall } from './prints';
 import { createLights, createStudio, createWall } from './studio';
+import { disposeThing } from './things/parts';
+import { createThings } from './things/things';
 import type { Typefaces } from './useTypefaces';
 
+// Why: the objects were drawn for a box a little smaller than those of the pile.
+const THING_SCALE = 1.22;
+
 /** Everything drawn on the pile but the empty box, whose logo is written in the language of the page. */
-export function createPileObjects(typefaces: Typefaces) {
+export function createPileObjects(typefaces: Typefaces, { onPicture }: { onPicture: () => void }) {
   const parts = createBoxParts();
   const boxes = PILE.map((project) =>
     createBox({ brand: project, look: BOX_LOOKS[project], mark: typefaces.marks[project] }, parts),
@@ -17,17 +23,27 @@ export function createPileObjects(typefaces: Typefaces) {
   const studio = createStudio();
   const lights = createLights();
   const { gauge, dispose: disposeGauge } = createGauge(typefaces.label.figure);
+  const screenshot = loadScreenshot(onPicture);
+  const things = createThings({ typefaces, screenshot });
+  boxes.forEach(({ holder }, index) => {
+    const { group } = things[PILE[index]!];
+    group.scale.setScalar(THING_SCALE);
+    holder.add(group);
+  });
   const world = new Group();
   world.add(studio.studio, lights.lights, gauge, ...boxes.map(({ root }) => root), ...walls.map(({ wall }) => wall));
   return {
     world,
     parts,
     boxes,
+    things,
     walls,
     studio,
     lights,
     dispose: () => {
       [...boxes, ...walls, studio, lights].forEach((drawn) => drawn.dispose());
+      Object.values(things).forEach(disposeThing);
+      screenshot.dispose();
       disposeGauge();
       parts.dispose();
     },
@@ -35,6 +51,17 @@ export function createPileObjects(typefaces: Typefaces) {
 }
 
 export type PileObjects = ReturnType<typeof createPileObjects>;
+
+/**
+ * KicksFolio on the App Store, for the screen of its phone: the one picture of the pile (ADR 0011). Calls back once it is
+ * there, for a scene that no longer draws by itself to show it.
+ */
+function loadScreenshot(onLoad: () => void) {
+  const screenshot = new TextureLoader().load(KICKSFOLIO_SCREENSHOT, onLoad);
+  screenshot.colorSpace = SRGBColorSpace;
+  screenshot.anisotropy = 8;
+  return screenshot;
+}
 
 /** The box of the visitor, beside the gauge, open: its logo says that it is theirs, in the language of the page. */
 export function createEmptyBox({ parts, typefaces, title, address }: EmptyBoxMaking): DrawnBox {

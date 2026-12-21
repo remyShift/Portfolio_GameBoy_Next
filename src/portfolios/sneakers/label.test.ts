@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { routing } from '@/i18n/routing';
-import { labelOf, labelOfEmptyBox } from './label';
+import { barcodeOf, labelOf, labelOfEmptyBox } from './label';
 import { pileWordsIn } from './pileWords';
 
 describe('the label of a box', () => {
@@ -22,6 +22,15 @@ describe('the label of a box', () => {
     const references = pile.boxes.map((box) => labelOf(box, pile).reference);
 
     expect(references).toEqual(['KS 2612 001', 'OL 2612 002', 'KF 2509 003', 'DL 2412 004', 'EN 2402 005']);
+  });
+});
+
+describe('the barcode of a box', () => {
+  it('is the one of its label, in any language, for the phone of KicksFolio to scan it', () => {
+    const pile = pileWordsIn('en');
+    const { reference, bars } = labelOf(pile.boxes[2]!, pile);
+
+    expect(barcodeOf('kicksfolio')).toEqual({ reference, bars });
   });
 });
 

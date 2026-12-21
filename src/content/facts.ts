@@ -11,6 +11,8 @@ export interface Period {
 export const AVAILABLE_FROM = '2027-01-01';
 export const EMAIL_ADDRESS = 'contact@remy-shift.dev';
 export const TALK_VIDEO_URL = 'https://youtu.be/ByUHoqpBp6Q';
+/** KicksFolio on the App Store, as a phone shows it, 560 pixels wide. Its path from `public/`. */
+export const KICKSFOLIO_SCREENSHOT = '/assets/img/projects/kicksfolio-app-store.jpg';
 
 export const CAREER = {
   // Kasten and KicksFolio stand at the month they came out.

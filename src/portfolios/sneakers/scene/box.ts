@@ -3,7 +3,9 @@ import {
   type BufferGeometry,
   Group,
   type Material,
+  MathUtils,
   Mesh,
+  MeshBasicMaterial,
   MeshStandardMaterial,
   PlaneGeometry,
   type Texture,
@@ -20,6 +22,13 @@ const WALL_HEIGHT = BOX_HEIGHT - 0.05;
 const LID = { width: BOX_WIDTH + 0.07, depth: BOX_DEPTH + 0.07, hinge: BOX_DEPTH / 2 + 0.03 };
 // Why: a box that is open stands it up and a little further back than straight, to show what it holds.
 const OPEN_LID = 1.95;
+// Why less than the empty box: the object rises in front of it, and would hide in its shadow.
+const LID_OF_A_PILE_BOX = 1.86;
+const TISSUE_HEIGHT = BOX_HEIGHT - 0.24;
+const BED_HEIGHT = BOX_HEIGHT - 0.42;
+// Where the object is, shut in the box under its tissue paper, and how high it rises out of it.
+const OBJECT_INSIDE = BOX_HEIGHT - 1.25;
+const OBJECT_RISE = 1.55;
 
 /** What every box is made of: the same shapes, and the inside of the cardboard. Shared, so made once. */
 export function createBoxParts() {
@@ -34,17 +43,19 @@ export function createBoxParts() {
     lidEnd: rounded(LID.width, LID_HEIGHT, CARDBOARD),
     sticker: new BoxGeometry(1.96, 0.98, 0.008),
     bed: new PlaneGeometry(BOX_WIDTH - 0.08, BOX_DEPTH - 0.08),
+    hit: new BoxGeometry(BOX_WIDTH + 0.1, BOX_HEIGHT, BOX_DEPTH + 0.1),
   };
   const inside = new MeshStandardMaterial({ color: '#e9e2d4', roughness: 0.95 });
   const bed = new MeshStandardMaterial({ color: '#f6f1e6', roughness: 1 });
+  const unseen = new MeshBasicMaterial({ visible: false });
   return {
     geometries,
     inside,
     bed,
+    unseen,
     dispose: () => {
       Object.values(geometries).forEach((geometry) => geometry.dispose());
-      inside.dispose();
-      bed.dispose();
+      [inside, bed, unseen].forEach((material) => material.dispose());
     },
   };
 }
@@ -113,13 +124,85 @@ function lidOf({ geometries }: BoxParts, { lid, lidTop }: Materials, underside: 
   return hinged;
 }
 
+/** How far a box of the pile is open, each part from 0 to 1. */
+export interface Opened {
+  lid: number;
+  tissue: number;
+  /** Of the object, out of the tissue paper. Past 1 as it springs up. */
+  rise: number;
+}
+
+/** A box of the pile, which a finger takes out and opens. */
+export interface PileBox extends DrawnBox {
+  /** Unseen, as large as the box: what the pointer finds. */
+  hit: Mesh;
+  /** Holds the object of the project, which the finger turns. */
+  holder: Group;
+  open: (opened: Opened) => void;
+}
+
 /** Shut, as every box of the pile is until it is opened. */
-export function createBox(printed: Printed, parts: BoxParts): DrawnBox {
+export function createBox(printed: Printed, parts: BoxParts): PileBox {
   const materials = materialsOf(printed);
   const root = new Group();
-  const sticker = labelOf(parts, materials.sticker);
-  root.add(...wallsOf(parts, materials), lidOf(parts, materials, materials.box), sticker);
-  return { root, label: (texture) => relabel(materials.sticker, texture), dispose: () => disposeOf(materials) };
+  const lid = lidOf(parts, materials, materials.box);
+  const inside = insideOf(parts);
+  const hit = new Mesh(parts.geometries.hit, parts.unseen);
+  hit.position.y = BOX_HEIGHT / 2;
+  root.add(...wallsOf(parts, materials), lid, labelOf(parts, materials.sticker), inside.group, hit);
+  return {
+    root,
+    hit,
+    holder: inside.holder,
+    open: (opened) => {
+      lid.rotation.x = -opened.lid * LID_OF_A_PILE_BOX;
+      inside.open(opened);
+    },
+    label: (texture) => relabel(materials.sticker, texture),
+    dispose: () => {
+      disposeOf(materials);
+      inside.dispose();
+    },
+  };
+}
+
+/** The tissue paper, the bed under it and the object: only drawn once the lid lifts. */
+function insideOf(parts: BoxParts) {
+  const group = new Group();
+  const tissues = ([-1, 1] as const).map((side) => ({ side, sheet: createTissue(side, TISSUE_HEIGHT) }));
+  const bed = new Mesh(parts.geometries.bed, parts.bed);
+  bed.rotation.x = -Math.PI / 2;
+  bed.position.y = BED_HEIGHT;
+  bed.receiveShadow = true;
+  const holder = new Group();
+  group.add(bed, holder, ...tissues.map(({ sheet }) => sheet));
+  group.visible = false;
+  let folded = -1;
+  const fold = (opening: number) => {
+    if (opening === folded) return;
+    folded = opening;
+    // Why: the second sheet opens a little after the first, as a hand opens them.
+    tissues.forEach(({ side, sheet }, index) =>
+      foldTissue(sheet, { side, opening: index === 0 ? opening : MathUtils.clamp(opening * 1.12 - 0.06, 0, 1) }),
+    );
+  };
+  return {
+    group,
+    holder,
+    open: ({ lid, tissue, rise }: Opened) => {
+      group.visible = lid > 0;
+      if (!group.visible) return;
+      fold(tissue);
+      holder.visible = rise > 0.002;
+      holder.position.y = OBJECT_INSIDE + rise * OBJECT_RISE;
+      holder.scale.setScalar(0.55 + 0.45 * Math.min(1.1, rise));
+    },
+    dispose: () =>
+      tissues.forEach(({ sheet }) => {
+        sheet.geometry.dispose();
+        sheet.material.dispose();
+      }),
+  };
 }
 
 function relabel(sticker: MeshStandardMaterial, texture: Texture) {

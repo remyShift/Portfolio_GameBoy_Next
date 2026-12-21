@@ -105,7 +105,7 @@ interface Barcode {
 }
 
 /** Bars and spaces, as wide as the label says, across the whole width. */
-function drawBarcode(canvas: HTMLCanvasElement, { bars, x, y, width, height }: Barcode) {
+export function drawBarcode(canvas: HTMLCanvasElement, { bars, x, y, width, height }: Barcode) {
   const thinnest = width / bars.reduce((total, bar) => total + bar, 0);
   let left = x;
   for (const [index, bar] of bars.entries()) {

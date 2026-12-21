@@ -47,7 +47,14 @@ describe('the page of the pile', () => {
     ]);
   });
 
-  it('leads the Tab key to every link of the words of the pile, which nothing on the pile leads to yet', async () => {
+  it('leaves the links of the boxes to their sheets, out of the way of the Tab key', () => {
+    render(page);
+
+    for (const { link } of WORDS.fr.pile.boxes)
+      if (link) expect(screen.getByRole('link', { name: link.label })).toHaveAttribute('tabindex', '-1');
+  });
+
+  it('leads the Tab key to the links of the words that nothing on the pile leads to yet', async () => {
     const user = userEvent.setup();
     render(page);
     const writing = screen.getByRole('link', { name: WORDS.fr.pile.controls.write });

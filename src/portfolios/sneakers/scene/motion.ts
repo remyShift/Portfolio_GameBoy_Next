@@ -1,6 +1,6 @@
 import { MathUtils } from 'three';
-import { arrivingPile, isPileAtRest, pileAfter, restingPile } from '../fall';
 import { PILE } from '../pile';
+import { easeInOut } from './easing';
 
 /** How a box of the pile turns and comes forward, on top of how it falls. */
 interface BoxPose {
@@ -10,6 +10,8 @@ interface BoxPose {
   twist: number;
   /** Around the pile, in radians. */
   yaw: number;
+  /** From 0 to 1, as it comes out a little under the mouse. */
+  hover: number;
 }
 
 /** From the top of the pile: each box a little askew, one way or the other. */
@@ -27,35 +29,39 @@ function approach(current: number, [target, rate]: [number, number], elapsed: nu
   return Math.abs(next - target) < TOO_SMALL_TO_SEE ? target : next;
 }
 
+const NOTHING_HOVERED: number | null = null;
+/** In pixels. Wider than this, a finger across the screen turns as much as it would across this many. */
+export const WIDEST_TURN = 700;
+// How far a finger across the whole screen turns the pile, or the object of an open box, in radians.
+const TURN_BY_SCREEN = 3.4;
+
 /** Everything that moves on the pile without being the domain's: the camera catching up, the twist, the lean. */
-export function createMotion({ place, prefersLessMotion }: { place: number; prefersLessMotion: boolean }) {
-  let state = {
-    place,
-    /** How fast the visit goes down the pile: the boxes lean against it. */
-    lean: 0,
-    arrival: prefersLessMotion ? ARRIVAL : 0,
-    spin: 0,
-    spinSpeed: 0,
-    isHeld: false,
-    fall: prefersLessMotion ? restingPile() : arrivingPile(),
-    poses: RESTING_YAWS.map((yaw, index): BoxPose => ({
-      focus: 0,
-      twist: 0,
-      yaw: prefersLessMotion ? yaw : yaw + (index % 2 ? 1 : -1) * FALLING_YAW,
-    })),
-  };
+export function createMotion(start: { place: number; prefersLessMotion: boolean }) {
+  let state = stateAtTheStart(start);
   let isMoving = true;
 
   return {
     get: () => state,
     isMoving: () => isMoving,
     hold: () => {
-      state = { ...state, isHeld: true, spinSpeed: 0 };
+      state = { ...state, isHeld: true, spinSpeed: 0, objectTurnSpeed: 0 };
     },
     /** By a part of the width of the screen. */
     turn: (part: number) => {
-      const angle = part * 3.4;
+      const angle = part * TURN_BY_SCREEN;
       state = { ...state, spin: state.spin + angle, spinSpeed: angle * 26 };
+    },
+    /** The object of the open box, which keeps turning a little once let go. */
+    turnObject: (part: number) => {
+      const angle = part * TURN_BY_SCREEN;
+      state = { ...state, objectTurn: state.objectTurn + angle, objectTurnSpeed: angle * 45 };
+    },
+    /** A box that opens shows its object from the front. */
+    straightenObject: () => {
+      state = { ...state, objectTurn: 0, objectTurnSpeed: 0 };
+    },
+    hover: (index: number | null) => {
+      state = { ...state, hovered: index };
     },
     letGo: () => {
       state = { ...state, isHeld: false };
@@ -65,10 +71,34 @@ export function createMotion({ place, prefersLessMotion }: { place: number; pref
       state = { ...state, ...visited(state, visit, elapsed) };
       // For who prefers less motion, the box in view is at once where the camera jumps, and the pile turns in one piece.
       const posing = visit.prefersLessMotion ? Infinity : elapsed;
-      state = { ...state, ...turned(state, posing), fall: pileAfter(state.fall, elapsed) };
+      state = { ...state, ...turned(state, posing), ...objectTurned(state, elapsed) };
       state = { ...state, poses: posed(state, { azimuth: visit.azimuth, elapsed: posing }) };
-      isMoving = state.isHeld || !isPileAtRest(state.fall) || state.arrival < ARRIVAL || hasMoved(before, state);
+      isMoving = state.isHeld || state.arrival < ARRIVAL || hasMoved(before, state);
     },
+  };
+}
+
+/** The visit as the page opens: the boxes are still falling, turned, unless the visitor prefers less motion. */
+function stateAtTheStart({ place, prefersLessMotion }: { place: number; prefersLessMotion: boolean }) {
+  return {
+    place,
+    /** How fast the visit goes down the pile: the boxes lean against it. */
+    lean: 0,
+    arrival: prefersLessMotion ? ARRIVAL : 0,
+    spin: 0,
+    spinSpeed: 0,
+    isHeld: false,
+    /** The box under the mouse, which comes out a little. */
+    hovered: NOTHING_HOVERED,
+    /** How far the finger has turned the object of the open box, in radians. */
+    objectTurn: 0,
+    objectTurnSpeed: 0,
+    poses: RESTING_YAWS.map((yaw, index): BoxPose => ({
+      focus: 0,
+      twist: 0,
+      yaw: prefersLessMotion ? yaw : yaw + (index % 2 ? 1 : -1) * FALLING_YAW,
+      hover: 0,
+    })),
   };
 }
 
@@ -99,20 +129,30 @@ function turned({ spin, spinSpeed, isHeld }: Motion, elapsed: number) {
   };
 }
 
-function easeInOut(part: number): number {
-  return part < 0.5 ? 4 * part ** 3 : 1 - (-2 * part + 2) ** 3 / 2;
+/** Let go, the object of the open box slows down until it stops. */
+function objectTurned({ objectTurn, objectTurnSpeed }: Motion, elapsed: number) {
+  return {
+    objectTurn: objectTurn + objectTurnSpeed * elapsed,
+    objectTurnSpeed: approach(objectTurnSpeed, [0, 2.2], elapsed),
+  };
 }
 
 /** The box in view comes forward and turns to the camera. The finger turns it first, and the others after. */
-function posed({ place, spin, arrival, poses }: Motion, { azimuth, elapsed }: { azimuth: number; elapsed: number }) {
+function posed(state: Motion, { azimuth, elapsed }: { azimuth: number; elapsed: number }) {
+  const { place, spin, arrival, poses, hovered } = state;
   const inView = MathUtils.clamp(place - 1, 0, PILE.length - 1);
   const settling = MathUtils.smoothstep(arrival, 0.4, ARRIVAL);
-  return poses.map(({ focus, twist, yaw }, index) => {
+  return poses.map(({ focus, twist, yaw, hover }, index) => {
     const closeness = MathUtils.clamp(1 - Math.abs(place - index - 1), 0, 1);
     const nextFocus = approach(focus, [easeInOut(closeness), 9], elapsed);
     const nextTwist = approach(twist, [spin, 13 - Math.abs(index - inView) * 2.4], elapsed);
     const facing = MathUtils.lerp(RESTING_YAWS[index] ?? 0, azimuth * 0.62, nextFocus) + nextTwist;
-    return { focus: nextFocus, twist: nextTwist, yaw: approach(yaw, [facing, settling * 14 + 1], elapsed) };
+    return {
+      focus: nextFocus,
+      twist: nextTwist,
+      yaw: approach(yaw, [facing, settling * 14 + 1], elapsed),
+      hover: approach(hover, [hovered === index ? 1 : 0, 10], elapsed),
+    };
   });
 }
 
@@ -122,7 +162,8 @@ function hasMoved(before: Motion, after: Motion): boolean {
     state.lean,
     state.spin,
     state.spinSpeed,
-    ...state.poses.flatMap(({ focus, twist, yaw }) => [focus, twist, yaw]),
+    state.objectTurn,
+    ...state.poses.flatMap(({ focus, twist, yaw, hover }) => [focus, twist, yaw, hover]),
   ];
   const [was, is] = [values(before), values(after)];
   return is.some((value, index) => value !== was[index]);
