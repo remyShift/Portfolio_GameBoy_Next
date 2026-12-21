@@ -112,6 +112,7 @@ function LaunchButton({ draw, label }: { draw: Draw; label: string }) {
 const CORNERS: Record<PortfolioOnTheWheel, Pick<ComponentProps<typeof PlayingCard>, 'rank' | 'corner'>> = {
   gameboy: { rank: 'K', corner: 'diamond' },
   'door-to-door': { rank: 'Q', corner: 'heart' },
+  sneakers: { rank: 'J', corner: 'club' },
 };
 
 function Choice({ draw, words }: WheelControlsProps) {

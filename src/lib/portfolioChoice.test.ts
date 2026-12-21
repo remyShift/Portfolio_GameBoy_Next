@@ -4,17 +4,22 @@ import { drawPortfolio, ON_THE_WHEEL, PORTFOLIOS, portfolioNamed } from './portf
 const CHANCES = [0, 0.3, 0.5, 0.7, 0.999];
 
 describe('a draw', () => {
-  it('never gives the portfolio that the visitor has just had', () => {
-    for (const left of PORTFOLIOS) {
-      expect(CHANCES.map((chance) => drawPortfolio(chance, left))).not.toContain(left);
-    }
+  it('gives each of the three portfolios of the wheel the same chance', () => {
+    expect([0, 0.2, 0.34, 0.5, 0.67, 0.9].map((chance) => drawPortfolio(chance))).toEqual([
+      'gameboy',
+      'gameboy',
+      'door-to-door',
+      'door-to-door',
+      'sneakers',
+      'sneakers',
+    ]);
   });
 
-  it('only gives the portfolios of the wheel, never the pile of sneakers that is not on it yet', () => {
-    for (const left of [undefined, ...PORTFOLIOS]) {
-      for (const chance of CHANCES) expect(ON_THE_WHEEL).toContain(drawPortfolio(chance, left));
-    }
-    expect(ON_THE_WHEEL).not.toContain('sneakers');
+  it.each(ON_THE_WHEEL)('never gives %s again, though two others are left', (left) => {
+    const draws = CHANCES.map((chance) => drawPortfolio(chance, left));
+
+    expect(draws).not.toContain(left);
+    expect(new Set(draws)).toEqual(new Set(ON_THE_WHEEL.filter((portfolio) => portfolio !== left)));
   });
 });
 

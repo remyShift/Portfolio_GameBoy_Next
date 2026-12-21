@@ -17,6 +17,10 @@ export async function wheelWordsIn(locale: Locale): Promise<WheelWords> {
     choose: t('choose'),
     backToTheDraw: t('backToTheDraw'),
     otherLanguage: t('otherLanguage'),
-    names: { gameboy: t('names.gameboy'), 'door-to-door': t('names.door-to-door') },
+    names: {
+      gameboy: t('names.gameboy'),
+      'door-to-door': t('names.door-to-door'),
+      sneakers: t('names.sneakers'),
+    },
   };
 }

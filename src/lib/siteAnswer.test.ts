@@ -4,7 +4,7 @@ import { answerTo } from './siteAnswer';
 
 const VISIT = { pathname: '/fr', search: '', cameFrom: null, isSomeoneWatching: true, chance: 0 };
 const SITE = 'https://www.remy-shift.dev';
-const CHANCES = [0, 0.25, 0.49, 0.5, 0.75, 0.999];
+const CHANCES = [0, 0.3, 0.34, 0.6, 0.67, 0.999];
 
 describe('the home page', () => {
   it('shows the wheel, over the portfolio that the server draws', () => {
@@ -14,7 +14,7 @@ describe('the home page', () => {
 
   it('gives each portfolio the same chance', () => {
     expect(CHANCES.map((chance) => answerTo({ ...VISIT, chance }))).toEqual(
-      ['gameboy', 'gameboy', 'gameboy', 'door-to-door', 'door-to-door', 'door-to-door'].map((drawn) => ({
+      ['gameboy', 'gameboy', 'door-to-door', 'door-to-door', 'sneakers', 'sneakers'].map((drawn) => ({
         kind: 'wheel',
         innerRoute: `/fr/${drawn}/wheel`,
       })),
@@ -37,8 +37,10 @@ describe('a visitor who leaves a portfolio for the wheel', () => {
     }
   });
 
-  it('draws among the portfolios of the wheel when they leave the pile of sneakers, which is not on it', () => {
-    expect(drawsOf(`${SITE}/fr/sneakers`)).toEqual(CHANCES.map((chance) => answerTo({ ...VISIT, chance })));
+  it.each(PORTFOLIOS)('can get both of the others when they leave %s', (left) => {
+    const drawn = new Set(drawsOf(`${SITE}/fr/${left}`).map((answer) => answer.kind === 'wheel' && answer.innerRoute));
+
+    expect(drawn).toEqual(new Set(PORTFOLIOS.filter((other) => other !== left).map((other) => `/fr/${other}/wheel`)));
   });
 
   it.each([`${SITE}/fr`, 'https://www.linkedin.com/', 'android-app://com.slack/', 'damaged', ''])(
@@ -56,11 +58,6 @@ describe('the address of a portfolio', () => {
 
       expect(answerTo(visit)).toEqual({ kind: 'page' });
     }
-  });
-
-  it('opens the pile of sneakers in both languages, though the wheel never gives it', () => {
-    for (const pathname of ['/fr/sneakers', '/en/sneakers'])
-      expect(answerTo({ ...VISIT, pathname })).toEqual({ kind: 'page' });
   });
 });
 
@@ -97,6 +94,7 @@ describe('any other address', () => {
     { pathname: '/fr/door-to-door/wheel', address: '/fr?from=phone' },
     { pathname: '/gameboy/wheel', address: '/?from=phone' },
     { pathname: '/fr/door-to-door%2Fwheel', address: '/fr?from=phone' },
+    { pathname: '/en/sneakers/wheel', address: '/en?from=phone' },
   ])('goes to the wheel from $pathname, the page under it', ({ pathname, address }) => {
     expect(answerTo({ ...VISIT, pathname, search: '?from=phone' })).toEqual({ kind: 'redirect', address });
   });
@@ -107,7 +105,7 @@ describe('any other address', () => {
     '/fr/gameboy/nope',
     '/fr/gameboy/wheel/nope',
     '/fr/wheel/wheel',
-    '/fr/sneakers/wheel',
+    '/fr/sneakers/nope',
     '/fr/fr/gameboy/wheel',
     '/de',
     '/de/gameboy',
