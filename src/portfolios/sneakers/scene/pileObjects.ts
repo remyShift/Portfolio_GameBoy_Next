@@ -2,11 +2,11 @@ import { Group, SRGBColorSpace, TextureLoader } from 'three';
 import { KICKSFOLIO_SCREENSHOT } from '@/content/facts';
 import { BOX_LOOKS, EMPTY_BOX_LOOK } from '../looks';
 import { PILE } from '../pile';
-import { createBox, createBoxParts, createOpenBox, type DrawnBox } from './box';
+import { createBox, createBoxParts, createOpenBox, type DrawnBox, type PileBox } from './box';
 import { createGauge } from './gauge';
 import { printWall } from './prints';
 import { createLights, createStudio, createWall } from './studio';
-import { disposeThing } from './things/parts';
+import { disposeThing, type Thing } from './things/parts';
 import { createThings } from './things/things';
 import type { Typefaces } from './useTypefaces';
 
@@ -22,35 +22,43 @@ export function createPileObjects(typefaces: Typefaces, { onPicture }: { onPictu
   const walls = PILE.map((project) => createWall(printWall(typefaces.marks[project])));
   const studio = createStudio();
   const lights = createLights();
-  const { gauge, dispose: disposeGauge } = createGauge(typefaces.label.figure);
+  const gauge = createGauge(typefaces.label.figure);
   const screenshot = loadScreenshot(onPicture);
   const things = createThings({ typefaces, screenshot });
-  boxes.forEach(({ holder }, index) => {
-    const { group } = things[PILE[index]!];
-    group.scale.setScalar(THING_SCALE);
-    holder.add(group);
-  });
+  boxes.forEach((box, index) => putIn(box, things[PILE[index]!]));
   const world = new Group();
-  world.add(studio.studio, lights.lights, gauge, ...boxes.map(({ root }) => root), ...walls.map(({ wall }) => wall));
+  world.add(
+    studio.studio,
+    lights.lights,
+    gauge.root,
+    ...boxes.map(({ root }) => root),
+    ...walls.map(({ wall }) => wall),
+  );
   return {
     world,
     parts,
     boxes,
+    gauge,
     things,
     walls,
     studio,
     lights,
     dispose: () => {
-      [...boxes, ...walls, studio, lights].forEach((drawn) => drawn.dispose());
+      [...boxes, ...walls, studio, lights, gauge].forEach((drawn) => drawn.dispose());
       Object.values(things).forEach(disposeThing);
       screenshot.dispose();
-      disposeGauge();
       parts.dispose();
     },
   };
 }
 
 export type PileObjects = ReturnType<typeof createPileObjects>;
+
+/** The object that rises from a box when it opens. */
+function putIn({ holder }: PileBox, { group }: Thing) {
+  group.scale.setScalar(THING_SCALE);
+  holder.add(group);
+}
 
 /**
  * KicksFolio on the App Store, for the screen of its phone: the one picture of the pile (ADR 0011). Calls back once it is

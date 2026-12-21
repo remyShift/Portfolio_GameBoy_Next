@@ -1,6 +1,7 @@
 import { createListeners } from '@/scene/listeners';
 import { createObservable, type Observed } from '@/scene/observable';
 import { arrivingPile, type MovingPile, restingPile } from './fall';
+import { createGaugeCursor, type GaugeCursor } from './gaugeCursor';
 import { isReadable, type Opening, openingAfter, pileDuring, SHUT, startClosing, startOpening } from './opening';
 import type { BoxInThePile } from './pile';
 import { closestStopTo, isAt, placeAt, scrollTo, type Stop, STOPS, stopAfter, stopBefore } from './stops';
@@ -41,6 +42,10 @@ export interface Tour {
   openBox: (box: BoxInThePile) => void;
   /** Puts the box that is out back in the pile. */
   closeBox: () => void;
+  /** The step of the career where the cursor of the gauge stands. */
+  gauge: GaugeCursor;
+  /** Whether a hand across the screen goes from step to step on the gauge, rather than turning the pile. */
+  isMeasuring: () => boolean;
   /** Lets some seconds go by. */
   advance: (elapsed: number) => void;
   /** Calls back each time something changes that the scene shows. Returns what stops it. */
@@ -53,6 +58,8 @@ export function createTour(): Tour {
   const changes = createListeners<void>();
   const itinerary = createItinerary(changes.tell);
   const boxes = createBoxes({ prefersLessMotion: itinerary.prefersLessMotion, onRequest: changes.tell });
+  const gauge = createGaugeCursor();
+  gauge.step.subscribe(changes.tell);
   // Why: the page does not scroll while a box is out, and the visit stays with it.
   const goTo = (destination: Stop) => {
     if (boxes.opening().phase === 'shut') itinerary.goTo(destination);
@@ -69,6 +76,8 @@ export function createTour(): Tour {
     goTo,
     goDown: () => goTo(stopAfter(itinerary.scrolledPlace())),
     goUp: () => goTo(stopBefore(itinerary.scrolledPlace())),
+    gauge,
+    isMeasuring: () => itinerary.stop.get() === 'gauge' && boxes.opening().phase === 'shut',
     onChange: changes.listen,
   };
 }

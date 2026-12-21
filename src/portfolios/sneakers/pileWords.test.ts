@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { EMAIL_ADDRESS, PROJECTS, TALK_VIDEO_URL } from '@/content/facts';
 import { routing } from '@/i18n/routing';
+import { MEASURED_STEPS } from './gaugeCursor';
 import { pileWordsIn } from './pileWords';
 
 const UNBREAKABLE = '\u00a0';
@@ -74,6 +75,10 @@ describe('the steps of the gauge', () => {
     ]);
   });
 
+  it('name each step as the cursor of the gauge does', () => {
+    expect(pileWordsIn('en').steps.map(({ id }) => id)).toEqual(MEASURED_STEPS);
+  });
+
   it.each(routing.locales)('lead to the video of the talk, and nowhere else, in %s', (locale) => {
     const links = pileWordsIn(locale).steps.flatMap(({ link }) => link ?? []);
 
@@ -93,6 +98,14 @@ describe.each(routing.locales)('the empty box in %s', (locale) => {
     expect(text).toMatch(/2099/);
     expect(text).toContain(EMAIL_ADDRESS);
     expect(text).not.toMatch(/\{\w+\}/);
+  });
+
+  it('keeps the address apart in what it says, to be selected whole', () => {
+    const { text, textAroundTheAddress } = pileWordsIn(locale, '2099-03-01').emptyBox;
+    const [before, after] = textAroundTheAddress;
+
+    expect(`${before}${EMAIL_ADDRESS}${after}`).toBe(text);
+    expect(before).toMatch(/2099/);
   });
 
   it('says that Rémy is available now, once the day has come', () => {

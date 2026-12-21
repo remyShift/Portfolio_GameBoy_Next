@@ -12,11 +12,10 @@ import { writePeriods } from '@/content/periods';
 import { keepMarksWithTheirWord } from '@/content/punctuation';
 import { nameStacks } from '@/content/stackNames';
 import type { Locale } from '@/types/locale';
+import { MEASURED_STEPS, type MeasuredStep } from './gaugeCursor';
 import { PILE, periodOf } from './pile';
 import en from './words/en.json';
 import fr from './words/fr.json';
-
-type CareerStep = keyof typeof CAREER;
 
 interface Link {
   url: string;
@@ -38,6 +37,7 @@ export interface Box {
 
 /** A step of the career, on the gauge at the foot of the pile. */
 export interface Step {
+  id: MeasuredStep;
   title: string;
   dates: string;
   text: string;
@@ -54,6 +54,8 @@ export interface EmptyBox {
   colourway: string;
   /** From when Rémy is available, and where to write. */
   text: string;
+  /** The same, without the address: what comes before it, and after. */
+  textAroundTheAddress: [string, string];
   /** The year when Rémy is available. */
   size: string;
   /** The day when Rémy is available, as 2027-01-01. */
@@ -71,20 +73,6 @@ export interface PileWords {
   controls: Words['controls'];
 }
 
-/** What the gauge measures. Kasten and KicksFolio are not there: they have their box. */
-const STEPS = [
-  'maximo',
-  'first-piscine',
-  'second-piscine',
-  'ada',
-  'le-wagon',
-  'spash',
-  'e-commerce',
-  'talk',
-] as const satisfies CareerStep[];
-
-type MeasuredStep = (typeof STEPS)[number];
-
 /** Where a step leads, when it can be seen somewhere. */
 const STEP_LINKS: Partial<Record<MeasuredStep, string>> = { talk: TALK_VIDEO_URL };
 
@@ -100,8 +88,15 @@ interface Words {
     open: string;
     /** Of the button that puts it back. */
     close: string;
+    /** What a finger does at the gauge. */
+    measure: string;
+    previousStep: string;
+    nextStep: string;
     watchTalk: string;
     write: string;
+    copy: string;
+    copied: string;
+    copyRefused: string;
     goDown: string;
     /** The name of the little pile that leads to each stop, and of its stops that are not a box. */
     stops: string;
@@ -142,10 +137,11 @@ function boxesIn({ boxes, links }: Words): Box[] {
 }
 
 function stepsIn({ steps, controls }: Words, locale: Locale): Step[] {
-  return STEPS.map((step) => {
+  return MEASURED_STEPS.map((step) => {
     const { title, text } = steps[step];
     const url = STEP_LINKS[step];
     return {
+      id: step,
       title: keepMarksWithTheirWord(title),
       dates: writePeriods(locale, [CAREER[step]]),
       text: keepMarksWithTheirWord(text),
@@ -159,12 +155,16 @@ function emptyBoxIn(
   { locale, availableFrom }: { locale: Locale; availableFrom: string },
 ): EmptyBox {
   const { text: start } = sayAvailability(availability, { locale, availableFrom });
+  const [before = '', after = ''] = keepMarksWithTheirWord(emptyBox.text.replace('{availability}', start)).split(
+    '{address}',
+  );
   return {
     title: emptyBox.title,
     name: keepMarksWithTheirWord(emptyBox.name),
     line: keepMarksWithTheirWord(emptyBox.line),
     colourway: keepMarksWithTheirWord(emptyBox.colourway),
-    text: keepMarksWithTheirWord(emptyBox.text.replace('{availability}', start).replace('{address}', EMAIL_ADDRESS)),
+    text: `${before}${EMAIL_ADDRESS}${after}`,
+    textAroundTheAddress: [before, after],
     size: writeShortYear(availableFrom),
     availableFrom,
   };

@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 import LanguageProvider from '@/language/LanguageProvider';
@@ -54,14 +54,22 @@ describe('the page of the pile', () => {
       if (link) expect(screen.getByRole('link', { name: link.label })).toHaveAttribute('tabindex', '-1');
   });
 
-  it('leads the Tab key to the links of the words that nothing on the pile leads to yet', async () => {
-    const user = userEvent.setup();
+  it('leaves the link of the talk to the card of the gauge, out of the way of the Tab key', () => {
     render(page);
-    const writing = screen.getByRole('link', { name: WORDS.fr.pile.controls.write });
 
-    for (let presses = 0; presses < 30 && document.activeElement !== writing; presses += 1) await user.tab();
+    expect(screen.getByRole('link', { name: WORDS.fr.pile.controls.watchTalk })).toHaveAttribute('tabindex', '-1');
+  });
 
-    expect(writing).toHaveFocus();
+  it('leaves the address to the card of the empty box, out of the way of the Tab key', () => {
+    render(page);
+    const card = screen.getByRole('region', { name: WORDS.fr.pile.emptyBox.title });
+
+    const links = screen.getAllByRole('link', { name: WORDS.fr.pile.controls.write });
+    const onTheCard = within(card).getByRole('link', { name: WORDS.fr.pile.controls.write });
+    expect(onTheCard).not.toHaveAttribute('tabindex');
+    for (const inTheWords of links.filter((link) => link !== onTheCard))
+      expect(inTheWords).toHaveAttribute('tabindex', '-1');
+    expect(links).toHaveLength(2);
   });
 
   it('changes its language in place', async () => {

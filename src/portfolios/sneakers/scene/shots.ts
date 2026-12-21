@@ -1,6 +1,7 @@
 import { MathUtils, type PerspectiveCamera, Vector3 } from 'three';
 import { BOX_HEIGHT, PILE } from '../pile';
 import { STOPS } from '../stops';
+import type { Covered } from '../controls/useCovering';
 import { BOX_DEPTH } from './boxShape';
 
 /** What the camera looks at from a stop, and how much of it has to fit on the screen. */
@@ -20,9 +21,6 @@ interface Shot {
 const AZIMUTHS = [-0.46, 0.42, -0.38, 0.46, -0.42];
 /** A phone held upright, or a screen that lies down. */
 export type Screen = 'upright' | 'lying';
-
-/** Of the screen, under what will be written there. */
-const COVERED = { gauge: 0.35, emptyBox: 0.3 };
 
 function topShot(screen: Screen): Shot {
   const isUpright = screen === 'upright';
@@ -47,10 +45,9 @@ function boxShot(index: number, screen: Screen): Shot {
   return { target, azimuth, elevation: 0.13, width: 3.3, height: screen === 'upright' ? 4.2 : 3.7, aside: [0, 0.035] };
 }
 
-function gaugeShot(screen: Screen): Shot {
+function gaugeShot(screen: Screen, gauge: number): Shot {
   if (screen === 'lying')
     return { target: [-0.3, 0, 5.2], azimuth: 0.3, elevation: 0.74, width: 4, height: 5.4, aside: [-0.16, 0] };
-  const { gauge } = COVERED;
   return {
     target: [-0.3, 0, 5.35],
     azimuth: 0.1,
@@ -61,19 +58,18 @@ function gaugeShot(screen: Screen): Shot {
   };
 }
 
-function emptyBoxShot(screen: Screen): Shot {
+function emptyBoxShot(screen: Screen, covered: number): Shot {
   if (screen === 'lying')
     return { target: [4.4, 1.75, 1.6], azimuth: -0.2, elevation: 0.42, width: 5, height: 7.6, aside: [-0.17, 0] };
-  const { emptyBox } = COVERED;
-  const height = 7.4 / (1 - emptyBox);
-  return { target: [4.5, 1.75, 1.5], azimuth: -0.12, elevation: 0.46, width: 4.5, height, aside: [0, emptyBox / 2] };
+  const height = 7.4 / (1 - covered);
+  return { target: [4.5, 1.75, 1.5], azimuth: -0.12, elevation: 0.46, width: 4.5, height, aside: [0, covered / 2] };
 }
 
-function shotAt(stopNumber: number, screen: Screen): Shot {
+function shotAt(stopNumber: number, { screen, covered }: Pick<Moment, 'screen' | 'covered'>): Shot {
   const stop = STOPS[stopNumber];
   if (stop === 'top' || stop === undefined) return topShot(screen);
-  if (stop === 'gauge') return gaugeShot(screen);
-  if (stop === 'empty-box') return emptyBoxShot(screen);
+  if (stop === 'gauge') return gaugeShot(screen, covered.gauge);
+  if (stop === 'empty-box') return emptyBoxShot(screen, covered.emptyBox);
   return boxShot(PILE.indexOf(stop), screen);
 }
 
@@ -88,8 +84,9 @@ interface Moment {
   screen: Screen;
   /** Seconds since the page opened. */
   arrival: number;
-  /** While a box is out: how far the pile has gone aside, and the part of the screen that its story covers. */
-  opened: { aside: number; covered: number };
+  /** While a box is out: how far the pile has gone aside, from 0 to 1. */
+  opened: number;
+  covered: Covered;
 }
 
 // How far the camera moves sideways to leave the pile aside, while a box is open, and turns a little more.
@@ -99,13 +96,14 @@ const TURNING_ASIDE = 0.1;
 const ASIDE_OF_THE_STORY = -0.17;
 
 /** Where the camera is at a place of the visit, between two stops. Returns what it looks at, and how far aside. */
-export function placeCamera(camera: PerspectiveCamera, { place, screen, arrival, opened }: Moment) {
+export function placeCamera(camera: PerspectiveCamera, moment: Moment) {
+  const { place, screen, arrival, opened, covered } = moment;
   const from = Math.min(Math.floor(place), STOPS.length - 2);
-  const [before, after] = [shotAt(from, screen), shotAt(from + 1, screen)];
+  const [before, after] = [shotAt(from, moment), shotAt(from + 1, moment)];
   const along = MathUtils.smoothstep(place - from, 0, 1);
   const mix = (start: number, end: number) => MathUtils.lerp(start, end, along);
   const target = new Vector3(...before.target.map((value, axis) => mix(value, after.target[axis] ?? value)));
-  const azimuth = mix(before.azimuth, after.azimuth) + opened.aside * TURNING_ASIDE;
+  const azimuth = mix(before.azimuth, after.azimuth) + opened * TURNING_ASIDE;
   const elevation = mix(before.elevation, after.elevation);
   const slope = Math.tan((camera.fov * Math.PI) / 360);
   const fitting = Math.max(
@@ -125,11 +123,11 @@ export function placeCamera(camera: PerspectiveCamera, { place, screen, arrival,
   camera.position.set(position.x, Math.max(LOWEST, position.y), position.z);
   camera.lookAt(target);
   const isUpright = screen === 'upright';
-  const truck = new Vector3(1, 0, 0).applyQuaternion(camera.quaternion).multiplyScalar(-opened.aside * ASIDE[screen]);
+  const truck = new Vector3(1, 0, 0).applyQuaternion(camera.quaternion).multiplyScalar(-opened * ASIDE[screen]);
   camera.position.add(truck);
-  const asideOfTheStory = isUpright ? [0, opened.covered / 2] : [ASIDE_OF_THE_STORY, 0];
+  const asideOfTheStory = isUpright ? [0, covered.story / 2] : [ASIDE_OF_THE_STORY, 0];
   const aside = [0, 1].map((axis) =>
-    MathUtils.lerp(mix(before.aside[axis]!, after.aside[axis]!), asideOfTheStory[axis]!, opened.aside),
+    MathUtils.lerp(mix(before.aside[axis]!, after.aside[axis]!), asideOfTheStory[axis]!, opened),
   );
   return { target, truck, azimuth, aside: [aside[0]!, aside[1]!] as const };
 }

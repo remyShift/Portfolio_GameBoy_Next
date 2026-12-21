@@ -10,8 +10,9 @@ import {
   PlaneGeometry,
   Shape,
   BoxGeometry,
+  type Vector3,
 } from 'three';
-import { CAREER } from '@/content/facts';
+import { MEASURED_STEPS, monthOf } from '../gaugeCursor';
 import { STEEL } from '../looks';
 import { contextOf, paint, printTexture } from './canvases';
 
@@ -19,7 +20,8 @@ const PLATE_WIDTH = 2.4;
 const PLATE_LENGTH = 5.6;
 // The scale, in the pixels of its canvas: from 2020 to 2027, a mark for each month.
 const SCALE = { width: 900, height: 2100, foot: 420, months: 84 };
-const FIRST_YEAR = 2020;
+// In the same pixels: the length of the plate without a mark, under the first one and over the last.
+const UNGRADUATED = 560;
 const MONTHS_IN_A_YEAR = 12;
 
 /** The steel gauge that shoe shops use to measure a foot, graduated in years. It lies at the foot of the pile. */
@@ -32,14 +34,18 @@ export function createGauge(figureFamilies: string) {
   gauge.rotation.y = 0.1;
   const plate = partOf(new PlaneGeometry(PLATE_WIDTH, PLATE_LENGTH).rotateX(-Math.PI / 2), scale, [0, 0.134, 0]);
   plate.castShadow = false;
-  gauge.add(
-    partOf(frameOf(), steel, [0, 0.03, 0]),
-    plate,
-    partOf(heelCupOf(), steel, [-0.32, 0.64, 1.72]),
-    cursorOf(steel, red),
-  );
+  const cursor = cursorOf(steel, red);
+  gauge.add(partOf(frameOf(), steel, [0, 0.03, 0]), plate, partOf(heelCupOf(), steel, [-0.32, 0.64, 1.72]), cursor);
   return {
-    gauge,
+    root: gauge,
+    /** Its scale, where a tap takes the cursor. */
+    plate,
+    /** Puts the cursor at a month since January 2020. */
+    measure: (month: number) => {
+      cursor.position.z = alongTheScale(month);
+    },
+    /** The month under a point of the scale, in the scene. */
+    monthAt: (point: Vector3) => monthAlong(gauge.worldToLocal(point.clone()).z),
     dispose: () => {
       gauge.traverse((part) => {
         if (part instanceof Mesh) part.geometry.dispose();
@@ -95,19 +101,20 @@ function cursorOf(steel: Material, red: Material): Group {
     partOf(new CylinderGeometry(0.16, 0.16, 0.16, 40), red, [-PLATE_WIDTH / 2 - 0.02, 0.27, 0]),
     pointer,
   );
-  slide.position.z = alongTheScale(monthsSince2020(CAREER.maximo.from));
+  slide.position.z = alongTheScale(monthOf(MEASURED_STEPS[0]));
   return slide;
-}
-
-function monthsSince2020(month: string): number {
-  const [year = FIRST_YEAR, monthOfTheYear = 1] = month.split('-').map(Number);
-  return (year - FIRST_YEAR) * MONTHS_IN_A_YEAR + monthOfTheYear - 1;
 }
 
 /** Where a month is on the plate, from its back. */
 function alongTheScale(months: number): number {
   const { height, foot, months: all } = SCALE;
-  return PLATE_LENGTH / 2 - ((foot + (months * (height - 560)) / all) / height) * PLATE_LENGTH;
+  return PLATE_LENGTH / 2 - ((foot + (months * (height - UNGRADUATED)) / all) / height) * PLATE_LENGTH;
+}
+
+/** The month at a place of the plate, from its back. */
+function monthAlong(z: number): number {
+  const { height, foot, months: all } = SCALE;
+  return ((((PLATE_LENGTH / 2 - z) / PLATE_LENGTH) * height - foot) * all) / (height - UNGRADUATED);
 }
 
 const SCALE_INK = '#e9e6df';
@@ -134,7 +141,7 @@ function printScale(figureFamilies: string) {
 }
 
 function heightOf(month: number, height: number): number {
-  return height - SCALE.foot - (month * (height - 560)) / SCALE.months;
+  return height - SCALE.foot - (month * (height - UNGRADUATED)) / SCALE.months;
 }
 
 function drawMarkOf(
