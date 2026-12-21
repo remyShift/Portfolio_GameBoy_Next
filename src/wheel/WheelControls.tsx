@@ -1,6 +1,6 @@
 'use client';
 
-import { type ComponentProps, type KeyboardEvent, type RefObject, useEffect, useRef } from 'react';
+import { type ComponentProps, type CSSProperties, type KeyboardEvent, type RefObject, useEffect, useRef } from 'react';
 import { type PortfolioOnTheWheel, ON_THE_WHEEL } from '@/lib/portfolioChoice';
 import { useObservable } from '@/scene/useObservable';
 import type { Draw } from './draw';
@@ -60,10 +60,14 @@ export default function WheelControls({ draw, words }: WheelControlsProps) {
 }
 
 function Result({ draw, words }: WheelControlsProps) {
+  const name = words.names[useObservable(draw.portfolio)];
+
   return (
     <>
       <span className={styles.spoken}>{words.drawn} </span>
-      {words.names[useObservable(draw.portfolio)]}
+      <span className={styles.drawnName} style={{ '--letters': name.length } as CSSProperties}>
+        {name}
+      </span>
     </>
   );
 }
@@ -128,10 +132,21 @@ function Choice({ draw, words }: WheelControlsProps) {
           />
         ))}
       </div>
-      <button type="button" className={styles.back} onClick={draw.closeChoice}>
-        {words.backToTheDraw}
-      </button>
+      <JokerCard draw={draw} words={words} />
     </>
+  );
+}
+
+/** The way back to the draw: a card apart from the others, after them for the keyboard. */
+function JokerCard({ draw, words }: WheelControlsProps) {
+  return (
+    <PlayingCard
+      label={words.backToTheDraw}
+      rank="Joker"
+      corner="back"
+      className={styles.joker}
+      onClick={draw.closeChoice}
+    />
   );
 }
 
