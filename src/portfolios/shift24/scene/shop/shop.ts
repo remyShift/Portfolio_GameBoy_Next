@@ -12,8 +12,10 @@ import { FRIDGE_WIDTH } from './plan';
 import { createRoom } from './room';
 import { createTill } from './till';
 
-/** What a finger wrote in the fog, but on the first fridge, which says what to do in the language of the page. */
-const SCRIBBLES: Record<Exclude<ProjectId, 'kasten'>, string> = {
+/** Its fog says what to do, in the language of the page. */
+export const GREETING_FRIDGE = 'kasten';
+/** What a finger wrote in the fog of the others. */
+const SCRIBBLES: Record<Exclude<ProjectId, typeof GREETING_FRIDGE>, string> = {
   'e-commerce': SIGNS.hello,
   kicksfolio: ':)',
   'drumn-learn': '♪ ♫',
@@ -44,7 +46,7 @@ export function createShop(lettering: Lettering) {
       parts,
     );
     fridge.root.position.x = index * FRIDGE_WIDTH;
-    if (project !== 'kasten') fridge.fogged.greet(SCRIBBLES[project], lettering);
+    if (project !== GREETING_FRIDGE) fridge.fogged.greet(SCRIBBLES[project], lettering);
     return { project, ...fridge };
   });
   const till = createTill(lettering);
@@ -54,7 +56,8 @@ export function createShop(lettering: Lettering) {
     shop,
     fridges,
     till,
-    greet: (words: string) => fridges.find(({ project }) => project === 'kasten')?.fogged.greet(words, lettering),
+    greet: (words: string) =>
+      fridges.find(({ project }) => project === GREETING_FRIDGE)?.fogged.greet(words, lettering),
     show: (camera: PerspectiveCamera, look: Look) => {
       till.print(look.place - fridges.length);
       for (const fridge of fridges) showFridge(fridge, camera, look);

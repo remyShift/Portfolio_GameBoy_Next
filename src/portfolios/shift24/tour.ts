@@ -134,6 +134,8 @@ interface Glasses {
   wipe: (project: ProjectId, distance: number) => void;
   /** Whether the product of the fridge in view can be seen. */
   isGlassClear: Observed<boolean>;
+  /** The glass is painted again, with other words in its fog. */
+  fogAgain: (project: ProjectId) => void;
   /** Lets some seconds go by on the glasses. Returns the fridges where the fog comes back. */
   letFogReturn: (elapsed: number) => ProjectId[];
 }
@@ -157,6 +159,10 @@ function createGlasses({ stop, opening, onWipe }: GlassesMaking): Glasses {
       glasses.set(project, wipe(glassOf(project), distance));
       look();
       onWipe();
+    },
+    fogAgain: (project) => {
+      glasses.set(project, FOGGED);
+      look();
     },
     letFogReturn: (elapsed) => {
       const open = opening();

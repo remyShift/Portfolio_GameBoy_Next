@@ -149,6 +149,15 @@ describe('the fog on the glass', () => {
     expect(tour.isGlassClear.get()).toBe(false);
   });
 
+  it('is whole again at once when the words written in it change', () => {
+    const { tour } = tourScrolledTo(scrollTo('kasten'));
+    tour.wipe('kasten', 2);
+
+    tour.fogAgain('kasten');
+
+    expect(tour.isGlassClear.get()).toBe(false);
+  });
+
   it('does not come back while the door is open', () => {
     const { tour } = tourScrolledTo(scrollTo('kasten'));
     tour.wipe('kasten', 2);

@@ -15,7 +15,7 @@ import type { Tour } from '../tour';
 import type { Lettering } from './lettering';
 import { SHOP_DEPTH } from './shop/plan';
 import type { ShopFridge } from './shop/fridge';
-import { createShop } from './shop/shop';
+import { createShop, GREETING_FRIDGE } from './shop/shop';
 import { createTurning, type Turning } from './shop/turning';
 import { placeCamera } from './shots';
 import { createStreet } from './street/street';
@@ -75,9 +75,10 @@ function BuiltShop({ tour, words, sheetRef, lettering }: Visit & { lettering: Le
   useEffect(() => () => objects.dispose(), [objects]);
   useEffect(() => {
     objects.shop.greet(words.controls.greeting);
+    tour.fogAgain(GREETING_FRIDGE);
     objects.shop.till.say(words.till);
     invalidate();
-  }, [objects, words, invalidate]);
+  }, [tour, objects, words, invalidate]);
   useVolvic(objects.shop.till.bed);
   useWalk(tour, objects, turning);
   useFogReturn(tour, objects.shop.fridges);
