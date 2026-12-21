@@ -29,7 +29,7 @@ export interface Draw {
   turned: () => number;
   /** The page knows that the wheel can come, and draws it. */
   awaitWheel: () => void;
-  /** The wheel can be seen. */
+  /** The wheel can be seen: it comes in turning. */
   show: () => void;
   /** Whether a hand holds the wheel. */
   isHeld: Observed<boolean>;
@@ -77,7 +77,9 @@ export function createDraw(loaded: PortfolioOnTheWheel, chance: () => number): D
       goTo('waiting');
     },
     show: () => {
-      if (isAt('waiting')) goTo('still');
+      if (!isAt('waiting')) return;
+      goTo('still');
+      turning.arrive();
     },
     advance: (elapsed) => turning.advance(stages.advance(elapsed)),
     skip: () => {
@@ -108,7 +110,9 @@ function byHand(
   return {
     isHeld,
     hold: () => {
-      if (isAtRest()) isHeld.set(true);
+      if (!isAtRest()) return;
+      isHeld.set(true);
+      turning.hold();
     },
     turnBy: (turns) => {
       if (isAtRest()) turning.turnBy(turns);

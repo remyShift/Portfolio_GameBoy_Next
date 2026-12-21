@@ -4,9 +4,14 @@ import { type Spin, spinAt } from './spin';
 /** How long the wheel takes to bring a seat to the top when nobody spins it. */
 export const ROLL_SECONDS = 0.6;
 
+/** The wheel comes in turning, as if somebody had just let it go. A whole turn ends on the seat it started on. */
+export const ARRIVAL: Spin = { turns: 1, seconds: 1.4, isThrown: true };
+
 export interface Turning<Name> {
   /** How far the wheel has turned clockwise since the page opened, in turns. */
   turned: () => number;
+  /** Stops where it is, under a hand. */
+  hold: () => void;
   /** Follows a hand. */
   turnBy: (turns: number) => void;
   /** Spins, then a little further for this name to be at the top. */
@@ -15,6 +20,8 @@ export interface Turning<Name> {
   rollTo: (name: Name) => void;
   /** Brings the nearest seat to the top. */
   settle: () => void;
+  /** Comes in turning, and stops where it was. */
+  arrive: () => void;
   advance: (elapsed: number) => void;
 }
 
@@ -28,16 +35,15 @@ export function createTurning<Name>(seats: readonly Name[]): Turning<Name> {
     motion = next;
     seconds = 0;
   };
+  const stayAt = (place: number) => move(() => place);
   const rollFrom = (from: number, to: number) => {
     move((since) => from + (to - from) * ease(Math.min(since / ROLL_SECONDS, 1)));
   };
 
   return {
     turned,
-    turnBy: (turns) => {
-      const place = turned() + turns;
-      move(() => place);
-    },
+    hold: () => stayAt(turned()),
+    turnBy: (turns) => stayAt(turned() + turns),
     spinTo: (name, spin) => {
       const from = turned();
       const turns = stopAfterSpin(name, { seats, turned: from, turns: spin.turns }) - from;
@@ -45,6 +51,10 @@ export function createTurning<Name>(seats: readonly Name[]): Turning<Name> {
     },
     rollTo: (name) => rollFrom(turned(), nearestStopOn(name, { seats, turned: turned() })),
     settle: () => rollFrom(turned(), nearestSeat({ seats, turned: turned() })),
+    arrive: () => {
+      const from = turned() - ARRIVAL.turns;
+      move((since) => from + spinAt(since, ARRIVAL));
+    },
     advance: (elapsed) => {
       seconds += elapsed;
     },

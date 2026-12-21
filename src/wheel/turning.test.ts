@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { seatAt } from './seats';
-import { createTurning, ROLL_SECONDS } from './turning';
+import { ARRIVAL, createTurning, ROLL_SECONDS } from './turning';
 
 const SEATS = ['one', 'two', 'three', 'four', 'five'];
 
@@ -65,6 +65,20 @@ describe('the turning of the wheel', () => {
     turning.rollTo('one');
     turning.advance(ROLL_SECONDS / 2);
 
+    expect(turning.turned()).toBeCloseTo(0);
+  });
+
+  it('comes in turning clockwise, and stops where it rested', () => {
+    const turning = createTurning(SEATS);
+
+    turning.arrive();
+    const turnedAtFirst = turning.turned();
+    turning.advance(ARRIVAL.seconds / 2);
+    const turnedHalfway = turning.turned();
+    turning.advance(ARRIVAL.seconds);
+
+    expect(turnedAtFirst).toBeCloseTo(-ARRIVAL.turns);
+    expect(turnedHalfway).toBeGreaterThan(turnedAtFirst);
     expect(turning.turned()).toBeCloseTo(0);
   });
 });
