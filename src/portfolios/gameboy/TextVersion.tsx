@@ -27,6 +27,7 @@ export default function TextVersion({ copy, isShown }: TextVersionProps) {
         <Story {...summit} />
         <h2>{tent.title}</h2>
         <Story {...tent} />
+        <p>{copy.volvic}</p>
         <h2>{copy.signs.trail}</h2>
         {CAREER_STEPS.map((step) => (
           <section key={step}>

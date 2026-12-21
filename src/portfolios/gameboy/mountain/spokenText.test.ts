@@ -8,7 +8,7 @@ const heard = (place: MountainScreen['place'], view: View) => spokenTextOf({ pla
 
 describe('what a screen reader says of the screen, which is a picture', () => {
   it('is the place where the climber stands', () => {
-    expect(heard('camp', { kind: 'trail' })).toBe('The camp');
+    expect(heard('camp', { kind: 'trail' })).toBe('The camp. Volvic, my cat, naps by my tent.');
     expect(heard('tent', { kind: 'trail' })).toBe('Who I am');
     expect(heard('talk', { kind: 'trail' })).toBe('2026, Speaker at Lyon Craft');
   });

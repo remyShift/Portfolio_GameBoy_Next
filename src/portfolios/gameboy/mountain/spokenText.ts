@@ -6,7 +6,7 @@ import type { Place } from './trail';
 export function spokenTextOf({ place, view }: MountainScreen, copy: MountainCopy): string {
   if (view.kind === 'menu') return `${copy.menu.title}: ${menuLabelOf(view.choice, view, copy).toLowerCase()}`;
   if (view.kind === 'projects') return `${copy.projects.title}: ${copy.projects[view.choice]}`;
-  if (place === 'camp') return copy.signs.camp;
+  if (place === 'camp') return `${copy.signs.camp}. ${copy.volvic}`;
   if (view.kind === 'trail') return nameOf(place, copy);
   return view.isAddressCopied ? copy.signs.copied : pageOf(place, view.page, copy);
 }

@@ -63,7 +63,7 @@ describe.each(COPIES_OVER_TIME)('the copy of the mountain in $locale, $moment', 
   });
 
   it('has every sign, menu and project', () => {
-    const words = [copy.signs, copy.menu, copy.projects].flatMap((group) => Object.values(group));
+    const words = [copy.signs, copy.menu, copy.projects].flatMap((group) => Object.values(group)).concat(copy.volvic);
 
     expect(words.every(Boolean)).toBe(true);
     expect(JSON.stringify(copy)).not.toMatch(/\{\w+\}/);
