@@ -11,12 +11,14 @@ import { shopWordsIn } from './shopWords';
 const WORDS = {
   fr: {
     title: fr.shift24.title,
+    unavailable: fr.shift24.unavailable,
     otherLanguage: fr.shift24.otherLanguage,
     wheel: fr.wheel.link,
     shop: shopWordsIn('fr'),
   },
   en: {
     title: en.shift24.title,
+    unavailable: en.shift24.unavailable,
     otherLanguage: en.shift24.otherLanguage,
     wheel: en.wheel.link,
     shop: shopWordsIn('en'),
@@ -70,6 +72,14 @@ describe('the page of the shop', () => {
       EMAIL_ADDRESS,
     ];
     for (const words of said) expect(container).toHaveTextContent(plain(words));
+  });
+
+  it('leaves the links of the products to their doors, out of the way of the Tab key', () => {
+    render(page);
+
+    for (const { link } of products)
+      if (link) expect(screen.getByRole('link', { name: link.label })).toHaveAttribute('tabindex', '-1');
+    expect(screen.getByRole('link', { name: WORDS.fr.shop.controls.write })).not.toHaveAttribute('tabindex');
   });
 
   it('links to the work, to the talk and to the address of Rémy', () => {

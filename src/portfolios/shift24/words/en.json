@@ -11,27 +11,22 @@
   },
   "products": {
     "kasten": {
-      "name": "Kasten",
       "kind": "Lunch tray",
       "story": "A place for everything. Kasten files my Obsidian notes like an old library card catalogue: index cards, drawers, a corkboard for the links. The archivist searches the notes and answers with its sources. Released as open source on npm."
     },
     "e-commerce": {
-      "name": "Oli's Lab",
       "kind": "Sheet mask",
       "story": "A full treatment, without closing the store. As a team, we were replacing older React and Express code, bit by bit, with Next.js, TypeScript and a new CMS. I led the way on that CMS, from the first prototype to building it with the team, and worked on search, the cart and checkout."
     },
     "kicksfolio": {
-      "name": "KicksFolio",
       "kind": "Instant noodles",
       "story": "Noodles, or shoelaces. I wanted a simple app to keep track of my sneakers, so I built it. Scan the barcode on the box and the pair is added. I took it to the App Store on my own, and it passed a hundred downloads on its first weekend."
     },
     "drumn-learn": {
-      "name": "Drum'n Learn",
       "kind": "Canned drink",
       "story": "Shake to the beat. An online drum machine to learn rhythms by style of music and share your own. It was our final project at Le Wagon, built by four of us in two weeks. With a teammate, I coded the drum machine itself."
     },
     "enigma": {
-      "name": "Enigma",
       "kind": "Rice triangle",
       "story": "Careful, a goblin got in. An adventure game on Pico-8 that three of us wrote in Lua at Ada Tech School. Red goblins have kidnapped a grandpa, and it's up to you to get him back. You can play it right in your browser."
     }
@@ -88,6 +83,8 @@
     "volvic": "Served by Volvic, my cat, asleep on the counter."
   },
   "controls": {
+    "scroll": "Scroll to go in",
+    "career": "My career",
     "watchTalk": "Watch the talk, in French",
     "write": "Write to me",
     "copy": "Copy the address",

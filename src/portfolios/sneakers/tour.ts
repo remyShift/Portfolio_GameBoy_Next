@@ -16,7 +16,7 @@ export interface BoxOut {
 }
 
 /** Where the visitor is on the pile, and what they ask of it. */
-export interface Tour extends Omit<Itinerary<Stop>, 'scrolledPlace'> {
+export interface Tour extends Omit<Itinerary<Stop>, 'scrolledPlace' | 'askToScroll'> {
   /** To the next stop down the pile. */
   goDown: () => void;
   goUp: () => void;

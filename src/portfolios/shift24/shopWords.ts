@@ -4,6 +4,7 @@ import { periodOf, PROJECTS_FROM_THE_LATEST } from '@/content/projectPeriods';
 import { keepMarksWithTheirWord } from '@/content/punctuation';
 import { nameStacks } from '@/content/stackNames';
 import type { Locale } from '@/types/locale';
+import { PROJECT_NAMES } from './projectNames';
 import en from './words/en.json';
 import fr from './words/fr.json';
 
@@ -67,7 +68,7 @@ export interface ShopWords {
 
 interface Words {
   availability: AvailabilityWords;
-  products: Record<ProjectId, { name: string; kind: string; story: string }>;
+  products: Record<ProjectId, { kind: string; story: string }>;
   links: Partial<Record<ProjectId, string>>;
   steps: Record<CareerStep, { title: string; text: string }>;
   ticket: {
@@ -82,6 +83,10 @@ interface Words {
     volvic: string;
   };
   controls: {
+    /** Invites to go in, from the street. */
+    scroll: string;
+    /** Leads to the ticket. */
+    career: string;
     watchTalk: string;
     write: string;
     copy: string;
@@ -121,12 +126,12 @@ export function shopWordsIn(locale: Locale, availableFrom = AVAILABLE_FROM): Sho
 
 function productsIn({ products, links }: Words): Product[] {
   return PROJECTS_FROM_THE_LATEST.map((project) => {
-    const { name, kind, story } = products[project];
+    const { kind, story } = products[project];
     const { stacks, link: url } = PROJECTS[project];
     const label = links[project];
     return {
       project,
-      name,
+      name: PROJECT_NAMES[project],
       kind,
       koreanKind: KOREAN_KINDS[project],
       story: keepMarksWithTheirWord(story),
