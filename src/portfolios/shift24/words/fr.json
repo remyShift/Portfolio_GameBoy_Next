@@ -1,0 +1,97 @@
+{
+  "availability": {
+    "later": {
+      "when": "{date}",
+      "text": "Je cherche un poste ou une mission à temps plein à partir du {date}"
+    },
+    "now": {
+      "when": "Disponible maintenant",
+      "text": "Je suis disponible maintenant pour un poste ou une mission à temps plein"
+    }
+  },
+  "products": {
+    "kasten": {
+      "name": "Kasten",
+      "kind": "Plateau-repas",
+      "story": "Chaque chose dans sa case. Kasten range mes notes Obsidian comme un vieux fichier de bibliothèque : des fiches, des tiroirs, un tableau de liège pour les liens. L'archiviste cherche dans les notes et répond en citant ses sources. Publié en open source sur npm."
+    },
+    "e-commerce": {
+      "name": "Oli's Lab",
+      "kind": "Masque en tissu",
+      "story": "Un soin complet, sans fermer la boutique. En équipe, on remplaçait petit à petit un ancien code React et Express par Next.js, TypeScript et un nouveau CMS. J'ai porté ce CMS, du premier prototype à la mise en place, et travaillé sur la recherche, le panier et la commande."
+    },
+    "kicksfolio": {
+      "name": "KicksFolio",
+      "kind": "Nouilles instantanées",
+      "story": "Des nouilles, ou des lacets. Je cherchais une app simple pour gérer mes sneakers, alors je l'ai codée. On scanne le code-barres de la boîte et la paire s'ajoute. Menée seul jusqu'à l'App Store, avec plus de cent téléchargements le premier week-end."
+    },
+    "drumn-learn": {
+      "name": "Drum'n Learn",
+      "kind": "Canette",
+      "story": "À secouer en rythme. Une boîte à rythmes en ligne, pour apprendre des rythmes par style de musique et partager les siens. C'est notre projet de fin au Wagon, fait à quatre en deux semaines. Avec une camarade, j'ai codé la boîte à rythmes elle-même."
+    },
+    "enigma": {
+      "name": "Enigma",
+      "kind": "Triangle de riz",
+      "story": "Attention, un gobelin s'est glissé dedans. Un jeu d'aventure sur Pico-8, écrit à trois, en Lua, à Ada Tech School. Des gobelins rouges ont enlevé un papi, à toi de le sauver. Il se joue directement dans le navigateur."
+    }
+  },
+  "links": {
+    "kasten": "Voir le code de Kasten",
+    "e-commerce": "Voir le site d'Oli's Lab",
+    "drumn-learn": "Voir le code de Drum'n Learn",
+    "enigma": "Jouer à Enigma"
+  },
+  "steps": {
+    "talk": {
+      "title": "Speaker à Lyon Craft",
+      "text": "Mon premier talk : « Développeur par obstination ». 45 minutes sur les portes qui claquent, et sur ce qu'on en fait."
+    },
+    "e-commerce": {
+      "title": "Mission chez Oli's Lab",
+      "text": "Une boutique en ligne à reconstruire en équipe, sans jamais baisser le rideau. J'ai porté le nouveau CMS et travaillé sur la recherche, le panier et la commande."
+    },
+    "spash": {
+      "title": "Développeur chez Spash",
+      "text": "Une IA y analyse des matchs de padel filmés. J'ai codé l'outil qui montre ce qu'elle voit, et ce qu'elle rate."
+    },
+    "le-wagon": {
+      "title": "Le Wagon",
+      "text": "Un bootcamp intensif, après six mois à apprendre seul TypeScript, React et Next.js. J'en ressors avec Ruby on Rails, un cadre et Drum'n Learn."
+    },
+    "ada": {
+      "title": "Ada Tech School",
+      "text": "Les bases du web, mes premiers projets en équipe et mes premiers meetups entre devs. L'école ne me correspondait pas, j'ai continué seul."
+    },
+    "second-piscine": {
+      "title": "École 42, deuxième essai",
+      "text": "J'y retourne un an après, avec le C appris seul entre-temps. Plus rapide, plus structuré, et c'est encore non. Je continue quand même."
+    },
+    "first-piscine": {
+      "title": "École 42, premier essai",
+      "text": "Quatre semaines intensives de C pour entrer à l'école. Je découvre le code, j'accroche tout de suite, et c'est non, sans explication."
+    },
+    "maximo": {
+      "title": "Commercial chez Maximo",
+      "text": "Je vendais des surgelés en porte à porte. J'y ai appris à sonner sans trembler, et à écouter avant de vendre."
+    }
+  },
+  "ticket": {
+    "customer": "Rémy Cassagne, développeur",
+    "place": "Lyon ou télétravail",
+    "career": "Mon parcours",
+    "projects": "Mes projets",
+    "total": "Total",
+    "sum": "1 développeur",
+    "availability": "{availability}, côté front ou fullstack.",
+    "thanks": "merci !",
+    "volvic": "Servi par Volvic, mon chat, qui dort sur le comptoir."
+  },
+  "controls": {
+    "watchTalk": "Voir le talk en vidéo",
+    "write": "M'écrire",
+    "copy": "Copier l'adresse",
+    "copied": "Adresse copiée",
+    "copyRefused": "Le navigateur a refusé la copie"
+  }
+}

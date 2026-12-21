@@ -1,0 +1,112 @@
+import { render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { describe, expect, it } from 'vitest';
+import { EMAIL_ADDRESS, PROJECTS, TALK_VIDEO_URL } from '@/content/facts';
+import LanguageProvider from '@/language/LanguageProvider';
+import en from '../../../messages/en.json';
+import fr from '../../../messages/fr.json';
+import ShopStage from './ShopStage';
+import { shopWordsIn } from './shopWords';
+
+const WORDS = {
+  fr: {
+    title: fr.shift24.title,
+    otherLanguage: fr.shift24.otherLanguage,
+    wheel: fr.wheel.link,
+    shop: shopWordsIn('fr'),
+  },
+  en: {
+    title: en.shift24.title,
+    otherLanguage: en.shift24.otherLanguage,
+    wheel: en.wheel.link,
+    shop: shopWordsIn('en'),
+  },
+};
+const { products, ticket } = WORDS.fr.shop;
+// Why: the matcher reads the unbreakable spaces of French as plain ones.
+const plain = (text: string) => text.replaceAll('\u00a0', ' ');
+
+describe('the page of the shop', () => {
+  const page = (
+    <LanguageProvider locale="fr">
+      <ShopStage words={WORDS} />
+    </LanguageProvider>
+  );
+
+  it('leads back to the wheel in the language of the visitor, before anything else', () => {
+    render(page);
+
+    const [first] = screen.getAllByRole('link');
+    expect(first).toHaveAccessibleName(fr.wheel.link);
+    expect(first).toHaveAttribute('href', '/fr');
+  });
+
+  it('has one title for the whole page', () => {
+    render(page);
+
+    expect(screen.getAllByRole('heading', { level: 1 }).map(({ textContent }) => textContent)).toEqual([
+      fr.shift24.title,
+    ]);
+  });
+
+  it('tells the products from the door, then the ticket', () => {
+    render(page);
+
+    expect(screen.getAllByRole('heading', { level: 2 }).map(({ textContent }) => textContent)).toEqual([
+      ...products.map(({ name }) => name),
+      ticket.career,
+      ticket.projects,
+    ]);
+  });
+
+  it('says everything that a door and the ticket can say', () => {
+    const { container } = render(page);
+
+    const said = [
+      ...products.flatMap(({ kind, koreanKind, story, stacks }) => [kind, koreanKind, story, stacks]),
+      ...ticket.steps.flatMap(({ title, years, text }) => [title, years, text]),
+      ticket.availability,
+      ticket.volvic,
+      EMAIL_ADDRESS,
+    ];
+    for (const words of said) expect(container).toHaveTextContent(plain(words));
+  });
+
+  it('links to the work, to the talk and to the address of Rémy', () => {
+    render(page);
+
+    expect(
+      screen
+        .getAllByRole('link')
+        .slice(2)
+        .map((link) => link.getAttribute('href')),
+    ).toEqual([
+      PROJECTS.kasten.link,
+      PROJECTS['e-commerce'].link,
+      PROJECTS['drumn-learn'].link,
+      PROJECTS.enigma.link,
+      TALK_VIDEO_URL,
+      `mailto:${EMAIL_ADDRESS}`,
+    ]);
+  });
+
+  it('copies the address, and says so', async () => {
+    const user = userEvent.setup();
+    render(page);
+
+    await user.click(screen.getByRole('button', { name: WORDS.fr.shop.controls.copy }));
+
+    expect(await navigator.clipboard.readText()).toBe(EMAIL_ADDRESS);
+    expect(screen.getByRole('button', { name: WORDS.fr.shop.controls.copied })).toBeInTheDocument();
+  });
+
+  it('changes its language in place', async () => {
+    const user = userEvent.setup();
+    render(page);
+
+    await user.click(screen.getByRole('link', { name: fr.shift24.otherLanguage }));
+
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(en.shift24.title);
+    expect(screen.getByRole('link', { name: en.shift24.otherLanguage })).toHaveAttribute('href', '/fr/shift24');
+  });
+});

@@ -1,0 +1,38 @@
+@import 'tailwindcss' source(none);
+
+@source '.';
+@source '../../app/(shift24)';
+
+@theme inline {
+  --font-sans: var(--font-plex-sans), system-ui, sans-serif;
+  --font-receipt: var(--font-plex-mono), var(--font-plex-sans), monospace;
+  --font-logo: var(--font-archivo), sans-serif;
+}
+
+@theme {
+  --color-ink: #1d2022;
+  --color-night: #07080b;
+  --color-shop: #0b5a43;
+  --color-receipt: #fdfdf8;
+  --color-seam: #9aa19c;
+}
+
+/* The top of a ticket is torn, on the teeth of the printer. */
+@utility torn {
+  --teeth: conic-gradient(from -45deg at 50% 100%, #000 90deg, #0000 0) 0 0 / 14px 7px repeat-x;
+  mask:
+    var(--teeth),
+    linear-gradient(#000 0 0) 0 7px / 100% 100% no-repeat;
+}
+
+@utility barcode {
+  background: repeating-linear-gradient(
+    90deg,
+    var(--color-ink) 0 2px,
+    #0000 2px 5px,
+    var(--color-ink) 5px 9px,
+    #0000 9px 11px,
+    var(--color-ink) 11px 12px,
+    #0000 12px 16px
+  );
+}
