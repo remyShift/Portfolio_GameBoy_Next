@@ -52,3 +52,6 @@ next-env.d.ts
 
 # Blender backups
 *.blend1
+
+# Python, from the scripts of models/ that Blender runs
+__pycache__/

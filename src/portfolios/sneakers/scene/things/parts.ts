@@ -59,7 +59,7 @@ export function addMesh(parent: Object3D, { geometry, material, at = [0, 0, 0] }
 }
 
 /** Frees everything a thing is made of: shapes, materials and what is printed on them. */
-export function disposeThing({ group }: Pick<Thing, 'group'>) {
+export function disposeThing({ group }: Thing) {
   group.traverse((part) => {
     if (!(part instanceof Mesh)) return;
     part.geometry.dispose();

@@ -15,7 +15,6 @@ import { BOX_HEIGHT } from '../pile';
 import { BOX_DEPTH, BOX_WIDTH } from './boxShape';
 import { type Printed, printFront, printLidInside, printLidTop, printSide } from './prints';
 import { createTissue, foldTissue } from './tissue';
-import { createVolvic } from './volvic';
 
 const LID_HEIGHT = 0.36;
 const CARDBOARD = 0.03;
@@ -30,8 +29,8 @@ const BED_HEIGHT = BOX_HEIGHT - 0.42;
 // Where the object is, shut in the box under its tissue paper, and how high it rises out of it.
 const OBJECT_INSIDE = BOX_HEIGHT - 1.25;
 const OBJECT_RISE = 1.55;
-// Of the cat asleep in the empty box: as wide as half the box.
-const VOLVIC_SIZE = 1.05;
+// Of what lies on the bed of the empty box: Volvic, made 1.2 wide in Blender, as wide as two thirds of the box.
+const SLEEPER_SIZE = 1.2;
 // Why it grows only once out: as wide as the box, it would go through its walls and its tissue paper.
 const OBJECT_SHUT_IN = 0.55;
 // Of the rise, where its lowest point passes the edge of the box.
@@ -232,12 +231,18 @@ function disposeOf(materials: Record<string, MeshStandardMaterial>) {
   }
 }
 
+/** The empty box, open, with its bed. */
+export interface EmptyDrawnBox extends DrawnBox {
+  /** What lies on it: Volvic, asleep, once his model is there. */
+  bed: Group;
+}
+
 /** The empty box, open, its tissue paper folded back: it waits for the project of the visitor. */
 export function createOpenBox(
   printed: Printed,
   parts: BoxParts,
   written: { text: string; families: string },
-): DrawnBox {
+): EmptyDrawnBox {
   const materials = { ...materialsOf(printed), lidInside: new MeshStandardMaterial({ roughness: 0.85 }) };
   materials.lidInside.map = printLidInside(printed, written);
   const root = new Group();
@@ -253,16 +258,16 @@ export function createOpenBox(
   bed.rotation.x = -Math.PI / 2;
   bed.position.y = BOX_HEIGHT - 0.42;
   bed.receiveShadow = true;
-  const volvic = createVolvic();
-  volvic.group.position.set(-0.05, BED_HEIGHT, 0.15);
-  volvic.group.scale.setScalar(VOLVIC_SIZE);
-  root.add(...wallsOf(parts, materials), lid, labelOf(parts, materials.sticker), bed, ...tissues, volvic.group);
+  const onTheBed = new Group();
+  onTheBed.position.set(-0.05, BED_HEIGHT, 0.15);
+  onTheBed.scale.setScalar(SLEEPER_SIZE);
+  root.add(...wallsOf(parts, materials), lid, labelOf(parts, materials.sticker), bed, ...tissues, onTheBed);
   return {
     root,
+    bed: onTheBed,
     label: (texture) => relabel(materials.sticker, texture),
     dispose: () => {
       disposeOf(materials);
-      volvic.dispose();
       tissues.forEach(({ geometry, material }) => {
         geometry.dispose();
         material.dispose();
