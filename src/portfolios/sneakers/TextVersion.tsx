@@ -1,25 +1,25 @@
 import { EMAIL_ADDRESS } from '@/content/facts';
 import { type LinkFocus, useLinkFocus } from '@/scene/useLinkFocus';
 import { BUTTON } from './controls/styles';
-import { KEEPS_ARROWS } from './controls/useKeys';
 import { BOX_LOOKS, EMPTY_BOX_LOOK } from './looks';
 import type { Box, EmptyBox, PileWords, Step } from './pileWords';
 
 interface TextVersionProps {
   pile: PileWords;
-  /** On the page when the pile cannot be. Otherwise under the pile: see the style sheet. */
+  /** On the page when the pile cannot be. Otherwise read only by screen readers, and on a page without JavaScript. */
   isShown: boolean;
 }
 
 const LINK = `${BUTTON} bg-ink text-paper mt-1 justify-self-start`;
+const HIDDEN_BY_THE_PILE = 'sr-only noscript:not-sr-only';
 
 /** Everything that the pile tells, in the same words and in its order: the boxes, the gauge, then the empty box. */
 export default function TextVersion({ pile, isShown }: TextVersionProps) {
   const { boxes, steps, emptyBox, label } = pile;
-  // Why not for the address: nothing on the pile leads to it yet. The boxes and the gauge have their link there.
+  // Why: each link is on the pile, on the sheet of a box or on a card.
   const focus = useLinkFocus({ isShown });
   return (
-    <div {...(isShown ? {} : { className: 'under-the-pile', ...KEEPS_ARROWS })}>
+    <div className={isShown ? '' : HIDDEN_BY_THE_PILE}>
       <div className="mx-auto grid max-w-xl gap-6 px-4 pb-16 text-lg leading-snug">
         <ol className="grid gap-5">
           {boxes.map((box) => (
@@ -35,7 +35,7 @@ export default function TextVersion({ pile, isShown }: TextVersionProps) {
             </li>
           ))}
         </ol>
-        <EmptyBoxLabel box={emptyBox} label={label} write={pile.controls.write} />
+        <EmptyBoxLabel box={emptyBox} label={label} write={pile.controls.write} focus={focus} />
       </div>
     </div>
   );
@@ -98,7 +98,13 @@ function StepOfTheGauge({ step, focus }: { step: Step; focus: LinkFocus }) {
   );
 }
 
-function EmptyBoxLabel({ box, label, write }: Pick<LabelProps, 'label'> & { box: EmptyBox; write: string }) {
+interface EmptyBoxLabelProps extends Pick<LabelProps, 'label'> {
+  box: EmptyBox;
+  write: string;
+  focus: LinkFocus;
+}
+
+function EmptyBoxLabel({ box, label, write, focus }: EmptyBoxLabelProps) {
   const { name, line, text, size } = box;
   return (
     <article
@@ -107,7 +113,7 @@ function EmptyBoxLabel({ box, label, write }: Pick<LabelProps, 'label'> & { box:
     >
       <Heading name={name} line={line} size={size} label={label} />
       <p>{text}</p>
-      <a href={`mailto:${EMAIL_ADDRESS}`} className={LINK}>
+      <a href={`mailto:${EMAIL_ADDRESS}`} className={LINK} {...focus}>
         {write}
       </a>
     </article>

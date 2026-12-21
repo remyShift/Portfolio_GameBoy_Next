@@ -39,25 +39,3 @@
 html:has(dialog[open]) {
   overflow: hidden;
 }
-
-/*
- * The words of the pile, under it. Each box opens on the pile with its link, and the card of the gauge leads to the talk:
- * the Tab key leaves those aside here. Until the empty box has its own, nothing on the pile leads to the address: a
- * visitor who reaches that link with the keyboard sees the words come over the pile. Without JavaScript the pile never
- * comes, and they stay on the page. Why not the other way round, hidden only with JavaScript: a browser that does not know
- * `scripting`, Safari before 17, would show them all above the pile.
- */
-.under-the-pile:not(:focus-within) {
-  @apply sr-only;
-}
-
-.under-the-pile:focus-within {
-  @apply bg-peach border-ink fixed inset-x-0 bottom-0 z-30 max-h-[70svh] overflow-y-auto border-t-4 pt-6;
-}
-
-@media (scripting: none) {
-  .under-the-pile:not(:focus-within),
-  .under-the-pile:focus-within {
-    @apply not-sr-only static max-h-none border-t-0 bg-transparent pt-0;
-  }
-}

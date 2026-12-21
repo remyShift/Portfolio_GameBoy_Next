@@ -54,6 +54,8 @@ export interface EmptyBox {
   colourway: string;
   /** From when Rémy is available, and where to write. */
   text: string;
+  /** The same, without the address: what comes before it, and after. */
+  textAroundTheAddress: [string, string];
   /** The year when Rémy is available. */
   size: string;
   /** The day when Rémy is available, as 2027-01-01. */
@@ -92,6 +94,9 @@ interface Words {
     nextStep: string;
     watchTalk: string;
     write: string;
+    copy: string;
+    copied: string;
+    copyRefused: string;
     goDown: string;
     /** The name of the little pile that leads to each stop, and of its stops that are not a box. */
     stops: string;
@@ -150,12 +155,16 @@ function emptyBoxIn(
   { locale, availableFrom }: { locale: Locale; availableFrom: string },
 ): EmptyBox {
   const { text: start } = sayAvailability(availability, { locale, availableFrom });
+  const [before = '', after = ''] = keepMarksWithTheirWord(emptyBox.text.replace('{availability}', start)).split(
+    '{address}',
+  );
   return {
     title: emptyBox.title,
     name: keepMarksWithTheirWord(emptyBox.name),
     line: keepMarksWithTheirWord(emptyBox.line),
     colourway: keepMarksWithTheirWord(emptyBox.colourway),
-    text: keepMarksWithTheirWord(emptyBox.text.replace('{availability}', start).replace('{address}', EMAIL_ADDRESS)),
+    text: `${before}${EMAIL_ADDRESS}${after}`,
+    textAroundTheAddress: [before, after],
     size: writeShortYear(availableFrom),
     availableFrom,
   };
