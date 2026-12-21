@@ -14,8 +14,8 @@ import EmptyBoxCard from './controls/EmptyBoxCard';
 import GaugeCard from './controls/GaugeCard';
 import LanguageLink from './controls/LanguageLink';
 import OpenBox from './controls/OpenBox';
+import ScrollInvitation from './controls/ScrollInvitation';
 import StopPile from './controls/StopPile';
-import { BUTTON } from './controls/styles';
 import { useCovered } from './controls/useCovering';
 import { useKeys } from './controls/useKeys';
 import WheelLink from './controls/WheelLink';
@@ -114,7 +114,7 @@ function Pile({ tour, pile, onFailure }: PileProps) {
         {/* As high as what the browser shows: its bars do not cover what is at the bottom. */}
         <div className="pointer-events-none absolute inset-x-0 top-0 h-dvh *:pointer-events-auto">
           <StopPile tour={tour} pile={pile} />
-          <GoDown tour={tour} label={pile.controls.goDown} />
+          <ScrollInvitation tour={tour} text={pile.controls.scroll} />
           <OpenBox tour={tour} pile={pile} buttonRef={openRef} />
           <GaugeCard tour={tour} pile={pile} onCover={cover.gauge} />
           <EmptyBoxCard tour={tour} pile={pile} onCover={cover.emptyBox} />
@@ -122,21 +122,5 @@ function Pile({ tour, pile, onFailure }: PileProps) {
         <BoxSheet tour={tour} pile={pile} sheetRef={sheetRef} onCover={cover.story} onClosed={giveTheFocusBack} />
       </div>
     </div>
-  );
-}
-
-/** Says what to do at the top, and does it. */
-function GoDown({ tour, label }: { tour: Tour; label: string }) {
-  const isAtTheTop = useObservable(tour.stop) === 'top';
-
-  return (
-    <button
-      type="button"
-      onClick={tour.goDown}
-      inert={!isAtTheTop}
-      className={`${BUTTON} bg-ink text-paper lying:right-[8vw] lying:left-auto lying:translate-x-0 absolute bottom-[max(1.125rem,env(safe-area-inset-bottom))] left-1/2 -translate-x-1/2 motion-safe:transition-opacity motion-safe:duration-300 ${isAtTheTop ? '' : 'opacity-0'}`}
-    >
-      {label}
-    </button>
   );
 }

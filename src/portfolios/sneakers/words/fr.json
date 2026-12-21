@@ -90,7 +90,7 @@
   "controls": {
     "open": "Ouvrir la boîte {name}",
     "close": "Ranger la boîte",
-    "goDown": "Descendre la pile",
+    "scroll": "Défile pour descendre la pile",
     "stops": "Aller à",
     "top": "Le haut de la pile",
     "career": "Mon parcours",

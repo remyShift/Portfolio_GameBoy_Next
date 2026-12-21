@@ -97,7 +97,8 @@ interface Words {
     copy: string;
     copied: string;
     copyRefused: string;
-    goDown: string;
+    /** Until the visitor scrolls, at the top. */
+    scroll: string;
     /** The name of the little pile that leads to each stop, and of its stops that are not a box. */
     stops: string;
     top: string;

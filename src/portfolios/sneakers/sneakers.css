@@ -18,6 +18,19 @@
   --color-peach: #ffd0bd;
   /* Of what is printed small on a label: the colourway of a box. */
   --color-kraft: #7a5a2e;
+  /* The arrow of the invitation to scroll, which points down the pile now and then. */
+  --animate-nudge: nudge 1.8s ease-in-out infinite;
+
+  @keyframes nudge {
+    0%,
+    60%,
+    100% {
+      translate: 0 0;
+    }
+    30% {
+      translate: 0 0.25rem;
+    }
+  }
 }
 
 /*
