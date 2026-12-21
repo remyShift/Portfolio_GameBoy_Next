@@ -9,21 +9,40 @@ name: Claude review
 # otherwise. `main` requires that status, so only a reviewed head can merge:
 # after a push, add the label again. A skipped run leaves the status alone.
 #
-# A run started by Dependabot has no access to the secrets: its pull requests are
-# reviewed when someone adds the label.
+# A run started by Dependabot has no access to the secrets, and its pull requests
+# only change the version of a package or an action, which the CI checks. So the status is
+# set to success, without a review, on every head that Dependabot pushes. A head
+# pushed by someone else is reviewed when they add the label.
 on:
   pull_request:
-    types: [opened, reopened, ready_for_review, labeled]
+    types: [opened, reopened, synchronize, ready_for_review, labeled]
 
 concurrency:
   group: claude-review-${{ github.event.pull_request.number }}
   cancel-in-progress: true
 
 jobs:
+  # Dependabot labels its pull request as it opens it, and the run of that label
+  # cancels the run of the opening: every one of its runs sets the status.
+  dependency-update:
+    if: >-
+      github.actor == 'dependabot[bot]' &&
+      github.event.pull_request.user.login == 'dependabot[bot]'
+    runs-on: ubuntu-latest
+    permissions:
+      statuses: write
+    steps:
+      - name: Let the update through
+        env:
+          GH_TOKEN: ${{ github.token }}
+          STATUS_URL: repos/${{ github.repository }}/statuses/${{ github.event.pull_request.head.sha }}
+        run: gh api "$STATUS_URL" -f state=success -f context=claude-review -f description="Dependency update, checked by the CI"
+
   review:
     if: >-
       github.event.pull_request.draft == false &&
       github.actor != 'dependabot[bot]' &&
+      github.event.action != 'synchronize' &&
       (github.event.action != 'labeled' || github.event.label.name == 'claude-review')
     runs-on: ubuntu-latest
     permissions:
