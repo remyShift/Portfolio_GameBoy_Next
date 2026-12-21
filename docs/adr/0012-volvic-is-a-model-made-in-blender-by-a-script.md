@@ -16,5 +16,5 @@ Rémy asked for it on 21 December 2026. The first Volvic, made of balls, cones a
 
 - The pages of the pile download one more file, after their scene: their weight in JavaScript does not change. Without it, the empty box is just empty, and the pile says all it has to say.
 - `models/volvic/build.py` is the source, not a `.blend`: run it after every change, and commit the `.glb` with it. `models/volvic/README.md` says how.
-- `models/lighter.py` holds what writes a model on fewer bits. The wheel still has its own copy in `models/wheel/export.py`, which can import it instead.
+- `models/lighter.py` holds what writes a model on fewer bits, for the wheel and for Volvic: `models/wheel/export.py` imports it too.
 - The text version names him in one line, in both languages.

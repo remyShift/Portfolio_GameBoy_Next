@@ -29,7 +29,7 @@ const BED_HEIGHT = BOX_HEIGHT - 0.42;
 // Where the object is, shut in the box under its tissue paper, and how high it rises out of it.
 const OBJECT_INSIDE = BOX_HEIGHT - 1.25;
 const OBJECT_RISE = 1.55;
-// Of what lies on the bed of the empty box: Volvic, made 1.2 wide in Blender, as wide as two thirds of the box.
+// The scale of what lies on the bed of the empty box: Volvic, about 1.05 wide in his model, a little over half the box.
 const SLEEPER_SIZE = 1.2;
 // Why it grows only once out: as wide as the box, it would go through its walls and its tissue paper.
 const OBJECT_SHUT_IN = 0.55;
