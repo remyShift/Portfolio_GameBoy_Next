@@ -65,10 +65,16 @@ export function createGaugeCursor(): GaugeCursor {
       slid = 0;
     },
     slide: (pixels) => {
+      // Why: a finger that turns back goes back a step as far as it went forward one, whatever was left of the way.
+      if (Math.sign(pixels) === -Math.sign(slid)) slid = 0;
       slid += pixels;
-      if (Math.abs(slid) <= SLIDE_TO_THE_NEXT_STEP) return;
-      goBy(Math.sign(slid));
-      slid = 0;
+      const steps = Math.trunc(slid / SLIDE_TO_THE_NEXT_STEP);
+      if (steps === 0) return;
+      const from = MEASURED_STEPS.indexOf(step.get());
+      goBy(steps);
+      const gone = MEASURED_STEPS.indexOf(step.get()) - from;
+      // Why: what slides past the first or the last step is lost, rather than kept for the way back.
+      slid = gone === steps ? slid - steps * SLIDE_TO_THE_NEXT_STEP : 0;
     },
   };
 }

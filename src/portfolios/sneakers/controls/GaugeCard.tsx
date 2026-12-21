@@ -12,7 +12,7 @@ interface GaugeCardProps {
   onCover: (share: number) => void;
 }
 
-const ARROW = `${BUTTON} bg-ink text-paper w-14 cursor-pointer px-0 text-2xl disabled:cursor-default disabled:opacity-28`;
+const ARROW = `${BUTTON} bg-ink text-paper w-14 cursor-pointer px-0 text-2xl aria-disabled:cursor-default aria-disabled:opacity-28`;
 
 /** At the gauge, the step where its cursor stands, and the way to the others. */
 export default function GaugeCard({ tour, pile, onCover }: GaugeCardProps) {
@@ -50,15 +50,9 @@ function Ways({ tour, step, controls }: WaysProps) {
   const { id, link } = step;
   return (
     <p className="mt-1.5 flex items-center justify-between gap-2.5">
-      <button
-        type="button"
-        aria-label={controls.previousStep}
-        disabled={!hasStepBefore(id)}
-        onClick={tour.gauge.goBack}
-        className={ARROW}
-      >
+      <Arrow label={controls.previousStep} leadsSomewhere={hasStepBefore(id)} onPress={tour.gauge.goBack}>
         ‹
-      </button>
+      </Arrow>
       {link ? (
         <a href={link.url} target="_blank" rel="noopener" className={`${BUTTON} bg-ink text-paper whitespace-nowrap`}>
           {link.label}
@@ -66,16 +60,26 @@ function Ways({ tour, step, controls }: WaysProps) {
       ) : (
         <span>{controls.measure}</span>
       )}
-      <button
-        type="button"
-        aria-label={controls.nextStep}
-        disabled={!hasStepAfter(id)}
-        onClick={tour.gauge.goForward}
-        className={ARROW}
-      >
+      <Arrow label={controls.nextStep} leadsSomewhere={hasStepAfter(id)} onPress={tour.gauge.goForward}>
         ›
-      </button>
+      </Arrow>
     </p>
+  );
+}
+
+interface ArrowProps {
+  label: string;
+  leadsSomewhere: boolean;
+  onPress: () => void;
+  children: string;
+}
+
+/** Why not `disabled`: the arrow pressed until the last step keeps the focus, and says that it leads nowhere. */
+function Arrow({ label, leadsSomewhere, onPress, children }: ArrowProps) {
+  return (
+    <button type="button" aria-label={label} aria-disabled={!leadsSomewhere} onClick={onPress} className={ARROW}>
+      {children}
+    </button>
   );
 }
 

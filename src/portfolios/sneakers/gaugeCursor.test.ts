@@ -109,7 +109,7 @@ describe('a finger that slides across the gauge', () => {
     expect(cursor.step.get()).toBe('maximo');
   });
 
-  it('takes it to the next step to the right, and to the one before to the left', () => {
+  it('takes it to the next step to the right, and to the one before as soon as it turns back to the left', () => {
     const cursor = createGaugeCursor();
 
     cursor.hold();
@@ -126,7 +126,17 @@ describe('a finger that slides across the gauge', () => {
     cursor.hold();
     for (let moves = 0; moves < 10; moves += 1) cursor.slide((SLIDE_TO_THE_NEXT_STEP * 3) / 10 + 0.1);
 
-    expect(cursor.step.get()).toBe('second-piscine');
+    expect(cursor.step.get()).toBe('ada');
+  });
+
+  it('goes as many steps as a fast slide covers at once, and keeps what is left for the next step', () => {
+    const cursor = createGaugeCursor();
+
+    cursor.hold();
+    cursor.slide(SLIDE_TO_THE_NEXT_STEP * 2 + 1);
+    cursor.slide(SLIDE_TO_THE_NEXT_STEP - 1);
+
+    expect(cursor.step.get()).toBe('ada');
   });
 
   it('counts again from where it goes down', () => {

@@ -60,8 +60,8 @@ describe('the card of the gauge', () => {
   it('has no step before the first one', () => {
     renderAt('gauge');
 
-    expect(screen.getByRole('button', { name: controls.previousStep })).toBeDisabled();
-    expect(screen.getByRole('button', { name: controls.nextStep })).toBeEnabled();
+    expect(screen.getByRole('button', { name: controls.previousStep })).toHaveAttribute('aria-disabled', 'true');
+    expect(screen.getByRole('button', { name: controls.nextStep })).not.toHaveAttribute('aria-disabled', 'true');
   });
 
   it('has no step after the last one, the talk, which leads to its video instead of saying how to measure', () => {
@@ -69,9 +69,21 @@ describe('the card of the gauge', () => {
 
     act(() => tour.gauge.touch(100));
 
-    expect(screen.getByRole('button', { name: controls.nextStep })).toBeDisabled();
+    expect(screen.getByRole('button', { name: controls.nextStep })).toHaveAttribute('aria-disabled', 'true');
     expect(screen.getByRole('link', { name: controls.watchTalk })).toHaveAttribute('href', TALK_VIDEO_URL);
     expect(screen.queryByText(controls.measure)).not.toBeInTheDocument();
+  });
+
+  it('keeps the focus on an arrow that leads nowhere any more, which does nothing', async () => {
+    const user = userEvent.setup();
+    const tour = renderAt('gauge');
+    const next = screen.getByRole('button', { name: controls.nextStep });
+    next.focus();
+
+    for (let presses = 0; presses < 10; presses += 1) await user.keyboard('{Enter}');
+
+    expect(tour.gauge.step.get()).toBe('talk');
+    expect(next).toHaveFocus();
   });
 
   it('says how to measure at every other step', () => {
