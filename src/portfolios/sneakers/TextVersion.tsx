@@ -105,7 +105,7 @@ interface EmptyBoxLabelProps extends Pick<LabelProps, 'label'> {
 }
 
 function EmptyBoxLabel({ box, label, write, focus }: EmptyBoxLabelProps) {
-  const { name, line, text, size } = box;
+  const { name, line, text, size, volvic } = box;
   return (
     <article
       className="border-ink grid gap-3 rounded-md border-2 border-dashed p-5"
@@ -116,6 +116,7 @@ function EmptyBoxLabel({ box, label, write, focus }: EmptyBoxLabelProps) {
       <a href={`mailto:${EMAIL_ADDRESS}`} className={LINK} {...focus}>
         {write}
       </a>
+      <p className="text-sm">{volvic}</p>
     </article>
   );
 }

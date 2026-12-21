@@ -85,7 +85,8 @@
     "line": "The next box is empty. It's missing its pair.",
     "colourway": "Ours to choose",
     "title": "Over to you",
-    "text": "{availability}, front end or full stack, in Lyon or remote. This box is waiting for its pair: write to me at {address}."
+    "text": "{availability}, front end or full stack, in Lyon or remote. This box is waiting for its pair: write to me at {address}.",
+    "volvic": "Volvic, my cat, naps in the empty box."
   },
   "controls": {
     "open": "Open the {name} box",
