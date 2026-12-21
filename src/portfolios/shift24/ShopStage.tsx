@@ -15,6 +15,7 @@ import ProductSheet from './controls/ProductSheet';
 import ScrollInvitation from './controls/ScrollInvitation';
 import { LABEL } from './controls/styles';
 import { useKeys } from './controls/useKeys';
+import TicketInvitation from './controls/TicketInvitation';
 import WheelLink from './controls/WheelLink';
 import type { ShopWords } from './shopWords';
 import { WALK_LENGTH } from './stops';
@@ -124,7 +125,7 @@ function Shop({ tour, shop, onFailure }: ShopProps) {
       <div ref={stageRef} className="sticky top-0 h-lvh overflow-clip noscript:hidden">
         <div aria-hidden="true" className="h-full touch-pan-y select-none">
           <SceneBoundary onFailure={onFailure}>
-            <ShopScene tour={tour} greeting={shop.controls.greeting} sheetRef={sheetRef} onFailure={onFailure} />
+            <ShopScene tour={tour} words={shop} sheetRef={sheetRef} onFailure={onFailure} />
           </SceneBoundary>
         </div>
         <Controls tour={tour} shop={shop} openRef={openRef} />
@@ -158,6 +159,7 @@ function Controls({ tour, shop, openRef }: ControlsProps) {
       className={`pointer-events-none absolute inset-x-0 top-0 flex h-dvh flex-wrap content-end justify-center gap-2.5 px-4 pb-[max(1.375rem,env(safe-area-inset-bottom))] ${FADING} ${isTicketOut ? GONE : ''} ${isADoorOpen ? 'opacity-0' : ''}`}
     >
       <ScrollInvitation tour={tour} text={controls.scroll} />
+      <TicketInvitation tour={tour} text={controls.ticket} />
       <FridgeControls tour={tour} shop={shop} buttonRef={openRef} />
       <button type="button" onClick={tour.goToTicket} className={`${LABEL} pointer-events-auto cursor-pointer`}>
         {controls.career}

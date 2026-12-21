@@ -5,6 +5,13 @@ import { shopWordsIn } from './shopWords';
 
 const UNBREAKABLE = '\u00a0';
 
+describe('the screen of the till', () => {
+  it('counts the steps of the ticket, from the first year to the last', () => {
+    expect(shopWordsIn('fr').till.steps).toBe('8 étapes, 2020 à 2026');
+    expect(shopWordsIn('en').till.steps).toBe('8 steps, 2020 to 2026');
+  });
+});
+
 describe('the products of the shop', () => {
   const { products } = shopWordsIn('fr');
 

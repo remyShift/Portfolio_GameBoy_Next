@@ -82,6 +82,10 @@
     "thanks": "merci !",
     "volvic": "Servi par Volvic, mon chat, qui dort sur le comptoir."
   },
+  "till": {
+    "steps": "{count} étapes, {from} à {until}",
+    "printing": "Le ticket sort."
+  },
   "controls": {
     "scroll": "Défile pour entrer",
     "career": "Mon parcours",
@@ -89,6 +93,7 @@
     "greeting": "essuie-moi",
     "open": "Ouvrir la porte",
     "close": "Remettre en rayon",
+    "ticket": "Défile encore, le ticket sort",
     "watchTalk": "Voir le talk en vidéo",
     "write": "M'écrire",
     "copy": "Copier l'adresse",

@@ -82,6 +82,10 @@
     "thanks": "thank you!",
     "volvic": "Served by Volvic, my cat, asleep on the counter."
   },
+  "till": {
+    "steps": "{count} steps, {from} to {until}",
+    "printing": "Your ticket is printing."
+  },
   "controls": {
     "scroll": "Scroll to go in",
     "career": "My career",
@@ -89,6 +93,7 @@
     "greeting": "wipe me",
     "open": "Open the door",
     "close": "Put it back",
+    "ticket": "Keep scrolling, your ticket is printing",
     "watchTalk": "Watch the talk, in French",
     "write": "Write to me",
     "copy": "Copy the address",
