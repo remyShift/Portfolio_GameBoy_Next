@@ -636,12 +636,20 @@ body:has(.overlay:not([data-stage='over'])) {
     animation: deal 0.4s cubic-bezier(0.2, 0.8, 0.3, 1.15) both;
   }
 
-  .cards .card:first-child {
-    --gathered: calc(100% + 0.25rem);
+  .cards .card:nth-child(1) {
+    --gathered: calc(1.5 * (100% + 0.25rem));
   }
 
-  .cards .card:last-child {
-    --gathered: calc(-100% - 0.25rem);
+  .cards .card:nth-child(2) {
+    --gathered: calc(0.5 * (100% + 0.25rem));
+  }
+
+  .cards .card:nth-child(3) {
+    --gathered: calc(-0.5 * (100% + 0.25rem));
+  }
+
+  .cards .card:nth-child(4) {
+    --gathered: calc(-1.5 * (100% + 0.25rem));
   }
 
   .joker {
