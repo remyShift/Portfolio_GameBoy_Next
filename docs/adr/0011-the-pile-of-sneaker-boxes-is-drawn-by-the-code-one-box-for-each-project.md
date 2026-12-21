@@ -38,4 +38,4 @@ The pile joined the wheel on 21 December 2026, in one pull request: its name wen
 - An open box keeps drawing while it is out, because its object moves. On the pile, nothing moves by itself: the slow sway of the camera and the trembling lid of the empty box, in the mock-up, are dropped. A phone draws nothing while the visitor reads.
 - The six fonts are downloaded only by the pages of the pile, which have their own root layout (ADR 0001).
 - A new portfolio is first a name in `PORTFOLIOS`, then in `ON_THE_WHEEL` when it joins the wheel. ADR 0002 and `CLAUDE.md` say so.
-- A visitor who leaves the pile by its link to the wheel gets a draw among the two others.
+- A visitor who leaves the pile by its link to the wheel gets a draw among the others.
