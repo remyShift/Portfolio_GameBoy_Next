@@ -1,6 +1,6 @@
 import { MathUtils } from 'three';
 import { PILE } from '../pile';
-import { COVERED_AT_FIRST } from '../controls/useCovering';
+import { COVERED_AT_FIRST, type Covered } from '../controls/useCovering';
 import { easeInOut } from './easing';
 
 /** How a box of the pile turns and comes forward, on top of how it falls. */
@@ -36,13 +36,16 @@ export const WIDEST_TURN = 700;
 // How far a finger across the whole screen turns the pile, or the object of an open box, in radians.
 const TURN_BY_SCREEN = 3.4;
 
+/** The parts of a phone's screen that the cards of the gauge and of the empty box cover, which the camera leaves them. */
+type Framed = Pick<Covered, 'gauge' | 'emptyBox'>;
+
 /** Where the visit is, as the domain says: the place down the pile, and the month where the cursor of the gauge stands. */
 interface Visit {
   place: number;
   /** Since January 2020. */
   month: number;
-  /** The part of a phone's screen that the card of the gauge covers, as it is measured. */
-  coveredByTheGauge: number;
+  /** As the cards are measured. */
+  framed: Framed;
   prefersLessMotion: boolean;
 }
 
@@ -50,7 +53,7 @@ interface Visit {
  * Everything that moves on the pile without being the domain's: the camera catching up, the twist, the lean, the cursor
  * of the gauge sliding.
  */
-export function createMotion(start: Omit<Visit, 'coveredByTheGauge'>) {
+export function createMotion(start: Omit<Visit, 'framed'>) {
   let state = stateAtTheStart(start);
   let isMoving = true;
 
@@ -93,13 +96,13 @@ export function createMotion(start: Omit<Visit, 'coveredByTheGauge'>) {
 }
 
 /** The visit as the page opens: the boxes are still falling, turned, unless the visitor prefers less motion. */
-function stateAtTheStart({ place, month, prefersLessMotion }: Omit<Visit, 'coveredByTheGauge'>) {
+function stateAtTheStart({ place, month, prefersLessMotion }: Omit<Visit, 'framed'>) {
   return {
     place,
     /** Where the cursor of the gauge is drawn, in months since January 2020. */
     measured: month,
-    /** The room that the camera leaves to the card of the gauge, which grows with a title on two lines. */
-    coveredByTheGauge: COVERED_AT_FIRST.gauge,
+    /** The room that the camera leaves to the cards, which grow with a title or a button on two lines. */
+    framed: { gauge: COVERED_AT_FIRST.gauge, emptyBox: COVERED_AT_FIRST.emptyBox },
     /** How fast the visit goes down the pile: the boxes lean against it. */
     lean: 0,
     arrival: prefersLessMotion ? ARRIVAL : 0,
@@ -123,15 +126,18 @@ function stateAtTheStart({ place, month, prefersLessMotion }: Omit<Visit, 'cover
 /** Where everything is at an image. */
 export type Motion = ReturnType<ReturnType<typeof createMotion>['get']>;
 
-function visited(state: Motion, { place, month, coveredByTheGauge, prefersLessMotion }: Visit, elapsed: number) {
+function visited(state: Motion, { place, month, framed, prefersLessMotion }: Visit, elapsed: number) {
   const next = prefersLessMotion ? place : approach(state.place, [place, 6.5], elapsed);
   const speed = MathUtils.clamp((next - state.place) / Math.max(elapsed, 0.001), -5, 5);
   return {
     place: next,
     measured: prefersLessMotion ? month : approach(state.measured, [month, 7], elapsed),
-    coveredByTheGauge: prefersLessMotion
-      ? coveredByTheGauge
-      : approach(state.coveredByTheGauge, [coveredByTheGauge, 7], elapsed),
+    framed: prefersLessMotion
+      ? framed
+      : {
+          gauge: approach(state.framed.gauge, [framed.gauge, 7], elapsed),
+          emptyBox: approach(state.framed.emptyBox, [framed.emptyBox, 7], elapsed),
+        },
     lean: prefersLessMotion ? 0 : approach(state.lean, [speed, 6], elapsed),
     arrival: state.arrival + elapsed,
   };
@@ -178,7 +184,8 @@ function hasMoved(before: Motion, after: Motion): boolean {
   const values = (state: Motion) => [
     state.place,
     state.measured,
-    state.coveredByTheGauge,
+    state.framed.gauge,
+    state.framed.emptyBox,
     state.lean,
     state.spin,
     state.spinSpeed,

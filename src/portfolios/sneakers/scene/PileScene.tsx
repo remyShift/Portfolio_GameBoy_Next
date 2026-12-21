@@ -156,7 +156,7 @@ function usePileMotion({ tour, objects, emptyBox, covered: cards }: Moving) {
     motion.advance(step, { ...visitOf(tour, cards.get()), azimuth: azimuthRef.current });
     gl.getDrawingBufferSize(objects.studio.screen);
     const screen: Screen = size.width / size.height < UPRIGHT ? 'upright' : 'lying';
-    const covered = { ...cards.get(), gauge: motion.get().coveredByTheGauge };
+    const covered = { ...cards.get(), ...motion.get().framed };
     const out = outOf(tour.opening(), covered.story);
     // Why: for who prefers less motion, the object of an open box stands still, as it would at that moment.
     const time = prefersLessMotion ? STILL_MOMENT : timeRef.current;
@@ -176,7 +176,7 @@ function visitOf(tour: Tour, covered: Covered) {
   return {
     place: tour.place(),
     month: monthOf(tour.gauge.step.get()),
-    coveredByTheGauge: covered.gauge,
+    framed: { gauge: covered.gauge, emptyBox: covered.emptyBox },
     prefersLessMotion: tour.prefersLessMotion(),
   };
 }
