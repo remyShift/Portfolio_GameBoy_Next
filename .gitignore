@@ -55,3 +55,5 @@ next-env.d.ts
 
 # Python, from the scripts of models/ that Blender runs
 __pycache__/
+# Poses to choose from, made by models/volvic/build.py --proposals
+models/volvic/proposals/
