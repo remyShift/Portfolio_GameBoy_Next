@@ -2,8 +2,8 @@
 
 import { type RefObject, useEffect } from 'react';
 import { useThree } from '@react-three/fiber';
-import { type Camera, type Mesh, type Object3D, Raycaster, Vector2, type Vector3 } from 'three';
-import { followDrag, FURTHEST_MOVE_OF_A_TAP } from '@/scene/followDrag';
+import { followDrag } from '@/scene/followDrag';
+import { followTaps, hitUnder, isPointedAt, pointOn } from '@/scene/pointing';
 import { PILE } from '../pile';
 import type { Tour } from '../tour';
 import { type createMotion, WIDEST_TURN } from './motion';
@@ -35,7 +35,7 @@ function usePointingAtThePile({ tour, motion, objects }: Pointing) {
     const listening = new AbortController();
     const { signal } = listening;
     const seen = { canvas, camera };
-    const boxAt = (event: MouseEvent) => boxUnder(event, { ...seen, hits: objects.boxes.map(({ hit }) => hit) });
+    const boxAt = (event: MouseEvent) => hitUnder(event, { ...seen, hits: objects.boxes.map(({ hit }) => hit) });
     const scaleAt = (event: MouseEvent) =>
       tour.isMeasuring() ? pointOn(objects.gauge.plate, { event, ...seen }) : null;
     const tap = followTaps(canvas, signal);
@@ -105,56 +105,4 @@ function useHandOnTheOpenBox({ tour, motion, objects, sheetRef }: Pointing) {
       stopTurning();
     };
   }, [sheetRef, canvas, camera, width, objects, tour, motion, invalidate]);
-}
-
-/** Tells a tap from the end of a drag, which the browser also calls a click. */
-function followTaps(element: HTMLElement, signal: AbortSignal) {
-  let start = { x: 0, y: 0 };
-  element.addEventListener(
-    'pointerdown',
-    ({ clientX, clientY }) => {
-      start = { x: clientX, y: clientY };
-    },
-    { signal },
-  );
-  return {
-    isTap: ({ clientX, clientY }: MouseEvent) =>
-      Math.hypot(clientX - start.x, clientY - start.y) <= FURTHEST_MOVE_OF_A_TAP,
-  };
-}
-
-const pointer = new Vector2();
-const raycaster = new Raycaster();
-
-interface Seen {
-  canvas: HTMLCanvasElement;
-  camera: Camera;
-}
-
-/** Casts a ray from the camera through the pointer. */
-function aimAt({ clientX, clientY }: MouseEvent, { canvas, camera }: Seen) {
-  const { left, top, width, height } = canvas.getBoundingClientRect();
-  pointer.set(((clientX - left) / width) * 2 - 1, 1 - ((clientY - top) / height) * 2);
-  raycaster.setFromCamera(pointer, camera);
-}
-
-/** The box under the pointer, by its place in the pile, or null. */
-function boxUnder(event: MouseEvent, { hits, ...seen }: Seen & { hits: Mesh[] }): number | null {
-  aimAt(event, seen);
-  const [first] = raycaster.intersectObjects(hits, false);
-  if (!first) return null;
-  const found = hits.findIndex((hit) => hit === first.object);
-  return found < 0 ? null : found;
-}
-
-/** Where the pointer is on what is drawn there, or null. */
-function pointOn(drawn: Object3D, { event, ...seen }: Seen & { event: MouseEvent }): Vector3 | null {
-  aimAt(event, seen);
-  return raycaster.intersectObject(drawn, false)[0]?.point ?? null;
-}
-
-/** Whether the pointer is on any part of what is drawn there. */
-function isPointedAt(drawn: Object3D, { event, ...seen }: Seen & { event: MouseEvent }): boolean {
-  aimAt(event, seen);
-  return raycaster.intersectObject(drawn, true).length > 0;
 }

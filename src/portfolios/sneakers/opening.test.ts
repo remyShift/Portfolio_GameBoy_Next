@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { isReadable, openingAfter, SHUT, type Stages, stagesOf, startClosing, startOpening } from './opening';
+import { SHUT, startClosing } from '@/scene/opening';
+import { isReadable, openingAfter, type Stages, stagesOf, startOpening } from './opening';
 
 const SLOWLY = { prefersLessMotion: false };
 
