@@ -4,6 +4,7 @@ import { pageMetadata } from './pageMetadata';
 const GAMEBOY = { title: 'The GameBoy', description: 'A console', sharingImage: 'An open console' };
 const BUILDING = { title: 'The building', description: 'Some floors', sharingImage: 'An open door' };
 const PILE = { title: 'The pile', description: 'Some boxes', sharingImage: 'A pile of boxes' };
+const SHOP = { title: 'The shop', description: 'Some fridges', sharingImage: 'A shop at night' };
 const WHEEL = { title: 'The wheel', description: 'A draw', sharingImage: 'A wheel' };
 const SITE = 'https://www.remy-shift.dev';
 
@@ -34,6 +35,7 @@ describe('the page of a portfolio', () => {
     { of: 'gameboy', words: GAMEBOY, image: '/assets/img/sharing.jpg' },
     { of: 'door-to-door', words: BUILDING, image: '/assets/img/sharing-door-to-door.jpg' },
     { of: 'sneakers', words: PILE, image: '/assets/img/sharing-sneakers.jpg' },
+    { of: 'shift24', words: SHOP, image: '/assets/img/sharing-shift24.jpg' },
   ] as const)('shows $of where its link is shared, at its own address', ({ of, words, image }) => {
     const metadata = pageMetadata({ words, card: { ...words, of } }, 'en');
 
@@ -52,7 +54,7 @@ describe('the page of a portfolio', () => {
 });
 
 describe('every page', () => {
-  it.each(['gameboy', 'door-to-door', 'sneakers', 'wheel'] as const)(
+  it.each(['gameboy', 'door-to-door', 'sneakers', 'shift24', 'wheel'] as const)(
     'has the icon of what it shows, and the home page as canonical address: %s',
     (of) => {
       const metadata = pageMetadata({ words: GAMEBOY, card: { ...WHEEL, of }, icon: of }, 'fr');

@@ -1,0 +1,97 @@
+{
+  "availability": {
+    "later": {
+      "when": "{date}",
+      "text": "I'm looking for a full-time job or contract from {date}"
+    },
+    "now": {
+      "when": "Available now",
+      "text": "I'm available now for a full-time job or contract"
+    }
+  },
+  "products": {
+    "kasten": {
+      "name": "Kasten",
+      "kind": "Lunch tray",
+      "story": "A place for everything. Kasten files my Obsidian notes like an old library card catalogue: index cards, drawers, a corkboard for the links. The archivist searches the notes and answers with its sources. Released as open source on npm."
+    },
+    "e-commerce": {
+      "name": "Oli's Lab",
+      "kind": "Sheet mask",
+      "story": "A full treatment, without closing the store. As a team, we were replacing older React and Express code, bit by bit, with Next.js, TypeScript and a new CMS. I led the way on that CMS, from the first prototype to building it with the team, and worked on search, the cart and checkout."
+    },
+    "kicksfolio": {
+      "name": "KicksFolio",
+      "kind": "Instant noodles",
+      "story": "Noodles, or shoelaces. I wanted a simple app to keep track of my sneakers, so I built it. Scan the barcode on the box and the pair is added. I took it to the App Store on my own, and it passed a hundred downloads on its first weekend."
+    },
+    "drumn-learn": {
+      "name": "Drum'n Learn",
+      "kind": "Canned drink",
+      "story": "Shake to the beat. An online drum machine to learn rhythms by style of music and share your own. It was our final project at Le Wagon, built by four of us in two weeks. With a teammate, I coded the drum machine itself."
+    },
+    "enigma": {
+      "name": "Enigma",
+      "kind": "Rice triangle",
+      "story": "Careful, a goblin got in. An adventure game on Pico-8 that three of us wrote in Lua at Ada Tech School. Red goblins have kidnapped a grandpa, and it's up to you to get him back. You can play it right in your browser."
+    }
+  },
+  "links": {
+    "kasten": "See the code of Kasten",
+    "e-commerce": "Visit Oli's Lab",
+    "drumn-learn": "See the code of Drum'n Learn",
+    "enigma": "Play Enigma"
+  },
+  "steps": {
+    "talk": {
+      "title": "Speaker at Lyon Craft",
+      "text": "My first talk, in French: how I became a developer by sheer stubbornness. 45 minutes on slammed doors, and what you make of them."
+    },
+    "e-commerce": {
+      "title": "Developer at Oli's Lab",
+      "text": "An online store to rebuild as a team, without ever closing up shop. I led the way on the new CMS and worked on search, the cart and checkout."
+    },
+    "spash": {
+      "title": "Developer at Spash",
+      "text": "They film padel matches, and an AI analyzes them. I built the tool that shows what it sees, and what it misses."
+    },
+    "le-wagon": {
+      "title": "Le Wagon",
+      "text": "An intensive bootcamp, after six months of teaching myself TypeScript, React and Next.js. I came out with Ruby on Rails, some structure and Drum'n Learn."
+    },
+    "ada": {
+      "title": "Ada Tech School",
+      "text": "The basics of the web, my first team projects and my first developer meetups. The school wasn't right for me, so I carried on alone."
+    },
+    "second-piscine": {
+      "title": "School 42, second try",
+      "text": "I go back a year later, having taught myself C in between. Faster, more organized, and it's still a no. I keep going anyway."
+    },
+    "first-piscine": {
+      "title": "School 42, first try",
+      "text": "Four intensive weeks of C to get into the school. I discover code, it clicks right away, and it's a no, with no explanation."
+    },
+    "maximo": {
+      "title": "Sales rep at Maximo",
+      "text": "I sold frozen food door to door. It taught me to ring without shaking, and to listen before I sell."
+    }
+  },
+  "ticket": {
+    "customer": "Rémy Cassagne, developer",
+    "place": "Lyon or remote",
+    "career": "My career",
+    "projects": "My projects",
+    "total": "Total",
+    "sum": "1 developer",
+    "availability": "{availability}, front end or full stack.",
+    "thanks": "thank you!",
+    "volvic": "Served by Volvic, my cat, asleep on the counter."
+  },
+  "controls": {
+    "watchTalk": "Watch the talk, in French",
+    "write": "Write to me",
+    "copy": "Copy the address",
+    "copied": "Address copied",
+    "copyRefused": "Your browser refused to copy it"
+  }
+}

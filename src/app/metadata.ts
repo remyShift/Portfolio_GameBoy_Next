@@ -4,7 +4,13 @@ import { pageMetadata, type PageWords } from '@/lib/pageMetadata';
 import { FIRST_PORTFOLIO, type Portfolio } from '@/lib/portfolioChoice';
 import type { Locale } from '@/types/locale';
 
-const NAMESPACES = { gameboy: 'gameboy', 'door-to-door': 'doorToDoor', sneakers: 'sneakers', wheel: 'wheel' } as const;
+const NAMESPACES = {
+  gameboy: 'gameboy',
+  'door-to-door': 'doorToDoor',
+  sneakers: 'sneakers',
+  shift24: 'shift24',
+  wheel: 'wheel',
+} as const;
 
 /** The home page as robots read it: the words of the GameBoy, and the card of the wheel for its link (ADR 0002). */
 export async function homeMetadata(locale: Locale): Promise<Metadata> {

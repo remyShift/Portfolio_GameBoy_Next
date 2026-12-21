@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { PORTFOLIOS } from './portfolioChoice';
+import { ON_THE_WHEEL, PORTFOLIOS } from './portfolioChoice';
 import { answerTo } from './siteAnswer';
 
 const VISIT = { pathname: '/fr', search: '', cameFrom: null, isSomeoneWatching: true, chance: 0 };
@@ -37,10 +37,10 @@ describe('a visitor who leaves a portfolio for the wheel', () => {
     }
   });
 
-  it.each(PORTFOLIOS)('can get both of the others when they leave %s', (left) => {
+  it.each(PORTFOLIOS)('can get any of the others of the wheel when they leave %s', (left) => {
     const drawn = new Set(drawsOf(`${SITE}/fr/${left}`).map((answer) => answer.kind === 'wheel' && answer.innerRoute));
 
-    expect(drawn).toEqual(new Set(PORTFOLIOS.filter((other) => other !== left).map((other) => `/fr/${other}/wheel`)));
+    expect(drawn).toEqual(new Set(ON_THE_WHEEL.filter((other) => other !== left).map((other) => `/fr/${other}/wheel`)));
   });
 
   it.each([`${SITE}/fr`, 'https://www.linkedin.com/', 'android-app://com.slack/', 'damaged', ''])(
@@ -106,6 +106,8 @@ describe('any other address', () => {
     '/fr/gameboy/wheel/nope',
     '/fr/wheel/wheel',
     '/fr/sneakers/nope',
+    '/fr/shift24/nope',
+    '/fr/shift24/wheel',
     '/fr/fr/gameboy/wheel',
     '/de',
     '/de/gameboy',

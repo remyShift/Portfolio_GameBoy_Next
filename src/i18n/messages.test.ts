@@ -45,6 +45,14 @@ describe('the pile of sneakers', () => {
   });
 });
 
+describe('the shop SHIFT24', () => {
+  it('has the title, the description and the sharing card of a page, and a link to the other language', () => {
+    expect(Object.keys(fr.shift24).toSorted()).toEqual(['description', 'otherLanguage', 'sharingImage', 'title']);
+    expect(fr.shift24.title).toBe(fr.doorToDoor.title);
+    expect(en.shift24.title).toBe(en.doorToDoor.title);
+  });
+});
+
 describe('the link to the wheel', () => {
   it.each([
     { locale: 'fr', messages: fr },

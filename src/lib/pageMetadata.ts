@@ -49,6 +49,7 @@ function sharingImageOf(page: SitePage, locale: Locale): string {
     gameboy: 'sharing.jpg',
     'door-to-door': 'sharing-door-to-door.jpg',
     sneakers: 'sharing-sneakers.jpg',
+    shift24: 'sharing-shift24.jpg',
     wheel: `sharing-wheel-${locale}.jpg`,
   };
   return `/assets/img/${images[page]}`;
