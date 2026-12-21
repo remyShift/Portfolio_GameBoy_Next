@@ -66,8 +66,8 @@ const STAGES: Record<keyof Stages, { from: number; to: number }> = {
   forward: { from: 0.2, to: 0.6 },
   aside: { from: 0.26, to: 0.6 },
   lid: { from: 0.48, to: 0.74 },
-  tissue: { from: 0.6, to: 0.86 },
-  rise: { from: 0.72, to: 1 },
+  tissue: { from: 0.56, to: 0.78 },
+  rise: { from: 0.78, to: 1 },
 };
 // The story comes once the box is halfway to the camera.
 const READABLE = 0.5;

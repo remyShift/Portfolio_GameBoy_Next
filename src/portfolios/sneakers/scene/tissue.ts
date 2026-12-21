@@ -1,4 +1,4 @@
-import { DoubleSide, Mesh, MeshStandardMaterial, PlaneGeometry } from 'three';
+import { DoubleSide, MathUtils, Mesh, MeshStandardMaterial, PlaneGeometry } from 'three';
 import { BOX_DEPTH, BOX_WIDTH } from './boxShape';
 
 const COLUMNS = 16;
@@ -40,12 +40,25 @@ function rowOf({ side, lag, z, row }: { side: -1 | 1; lag: number; z: number; ro
   let [x, y] = [0, 0];
   return Array.from({ length: COLUMNS + 1 }, (_, column) => {
     const along = column / COLUMNS;
-    const angle = lag * (1.05 + 1.75 * along);
+    const angle = lag * angleWhenOpen(along);
     if (column > 0) [x, y] = [x + (Math.cos(angle) * LENGTH) / COLUMNS, y + (Math.sin(angle) * LENGTH) / COLUMNS];
     const point = row * (COLUMNS + 1) + column;
     const crumple = creaseOf(point, side) + Math.sin(z * 5 + along * 4) * 0.014 * along + (side > 0 ? 0.012 : 0);
     return [-side * x, y + crumple, z * (1 - 0.05 * along * lag)] as const;
   });
+}
+
+// Radians: up along the wall, then over its edge and down outside the box.
+const UP = Math.PI / 2;
+const DOWN = 4.45;
+const OVER_THE_EDGE = { from: 0.12, to: 0.3 };
+
+/**
+ * Where the sheet goes, at each point along it, once open. Why over the edge: the object that rises is as wide as the
+ * box, and a sheet left standing inside it would cross it.
+ */
+function angleWhenOpen(along: number): number {
+  return UP + (DOWN - UP) * MathUtils.smoothstep(along, OVER_THE_EDGE.from, OVER_THE_EDGE.to);
 }
 
 /** A small crease that is always the same at the same point. */
