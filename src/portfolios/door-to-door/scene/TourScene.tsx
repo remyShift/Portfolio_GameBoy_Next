@@ -4,6 +4,7 @@ import { extend } from '@react-three/fiber';
 import { Group } from 'three';
 import SceneCanvas from '@/scene/SceneCanvas';
 import ClimbingCharacter, { type ClimbingCharacterProps } from './ClimbingCharacter';
+import VolvicOnTheLanding from './VolvicOnTheLanding';
 
 extend({ Group });
 
@@ -13,10 +14,11 @@ interface TourSceneProps extends ClimbingCharacterProps {
   onFailure: (reason: unknown) => void;
 }
 
-export default function TourScene({ onFailure, ...tour }: TourSceneProps) {
+export default function TourScene({ onFailure, ...scene }: TourSceneProps) {
   return (
     <SceneCanvas options={SCENE_OPTIONS} onUnavailable={onFailure}>
-      <ClimbingCharacter {...tour} />
+      <ClimbingCharacter {...scene} />
+      <VolvicOnTheLanding tour={scene.tour} />
     </SceneCanvas>
   );
 }
