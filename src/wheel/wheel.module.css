@@ -377,8 +377,8 @@
   inset: 0;
   overflow: hidden;
   pointer-events: none;
-  /* After the camera is back from a result. */
-  animation: appear 0.3s ease-out 0.9s both;
+  /* Once the wheel has come in, which is longer than the camera takes to come back from a result. */
+  animation: appear 0.3s ease-out var(--arrival) both;
 }
 
 .hint > *,
@@ -535,6 +535,10 @@
     background: linear-gradient(to right, transparent, #084a33 2.5rem);
   }
 
+  .overlay[data-stage='stopped'] .controls {
+    --coming-from: 100% 0;
+  }
+
   .overlay[data-stage='stopped'] .title {
     top: 2.5rem;
     font-size: 2rem;
@@ -599,6 +603,66 @@ html:has(.overlay[data-open='false']) {
 /* The bars of Safari go with the wheel, then with the portfolio. */
 body:has(.overlay:not([data-stage='over'])) {
   background: #0c6545;
+}
+
+/* What comes with a stage. A visitor who asked for less motion has no wheel at all, but nothing moves here either. */
+@media (prefers-reduced-motion: no-preference) {
+  /* The edge of the table comes up under the result, and what is on it after. */
+  .overlay[data-stage='stopped'] .controls {
+    animation: come-up 0.35s cubic-bezier(0.2, 0.8, 0.3, 1) both;
+  }
+
+  .chip {
+    animation: pop 0.3s cubic-bezier(0.3, 1.5, 0.5, 1) 0.2s both;
+  }
+
+  .ace,
+  .onTheLeft {
+    animation: come-up 0.35s cubic-bezier(0.2, 0.8, 0.3, 1.2) 0.25s both;
+  }
+
+  /* The cards leave the hand together, and open as a fan. */
+  .cards .card {
+    animation: deal 0.4s cubic-bezier(0.2, 0.8, 0.3, 1.15) both;
+  }
+
+  .cards .card:first-child {
+    --gathered: calc(100% + 0.25rem);
+  }
+
+  .cards .card:last-child {
+    --gathered: calc(-100% - 0.25rem);
+  }
+
+  .joker {
+    animation: slide-in 0.4s cubic-bezier(0.2, 0.8, 0.3, 1.15) 0.15s both;
+  }
+}
+
+@keyframes come-up {
+  from {
+    translate: var(--coming-from, 0 100%);
+  }
+}
+
+@keyframes pop {
+  from {
+    scale: 0;
+  }
+}
+
+@keyframes deal {
+  from {
+    translate: var(--gathered, 0) 3rem;
+    rotate: 0deg;
+  }
+}
+
+@keyframes slide-in {
+  from {
+    translate: -150% 0;
+    rotate: -40deg;
+  }
 }
 
 @media (prefers-reduced-motion: reduce), (scripting: none) {

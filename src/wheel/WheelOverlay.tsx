@@ -12,6 +12,7 @@ import { shrikhand } from './fonts';
 import WheelScene, { WHEEL_MODEL } from './scene/WheelScene';
 import OtherLanguage from './OtherLanguage';
 import ThrowHint from './ThrowHint';
+import { ARRIVAL } from './turning';
 import { FADE_MILLISECONDS, useFade } from './useFade';
 import WheelControls, { type WheelWords } from './WheelControls';
 import styles from './wheel.module.css';
@@ -32,7 +33,13 @@ export default function WheelOverlay({ draw, words }: WheelOverlayProps) {
       data-stage={stage}
       data-open={isOpen(draw)}
       className={`${shrikhand.variable} ${styles.overlay}`}
-      style={{ '--patience': `${PATIENCE}s`, '--fade': `${FADE_MILLISECONDS}ms` } as CSSProperties}
+      style={
+        {
+          '--patience': `${PATIENCE}s`,
+          '--fade': `${FADE_MILLISECONDS}ms`,
+          '--arrival': `${ARRIVAL.seconds}s`,
+        } as CSSProperties
+      }
     >
       <div aria-hidden="true" className={styles.scene}>
         <WheelPicture draw={draw} />

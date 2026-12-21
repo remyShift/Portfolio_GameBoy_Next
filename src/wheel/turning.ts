@@ -4,6 +4,9 @@ import { type Spin, spinAt } from './spin';
 /** How long the wheel takes to bring a seat to the top when nobody spins it. */
 export const ROLL_SECONDS = 0.6;
 
+/** The wheel comes in turning, as if somebody had just let it go. A whole turn ends on the seat it started on. */
+export const ARRIVAL: Spin = { turns: 1, seconds: 1.4, isThrown: true };
+
 export interface Turning<Name> {
   /** How far the wheel has turned clockwise since the page opened, in turns. */
   turned: () => number;
@@ -15,6 +18,8 @@ export interface Turning<Name> {
   rollTo: (name: Name) => void;
   /** Brings the nearest seat to the top. */
   settle: () => void;
+  /** Comes in turning, and stops where it was. */
+  arrive: () => void;
   advance: (elapsed: number) => void;
 }
 
@@ -45,6 +50,10 @@ export function createTurning<Name>(seats: readonly Name[]): Turning<Name> {
     },
     rollTo: (name) => rollFrom(turned(), nearestStopOn(name, { seats, turned: turned() })),
     settle: () => rollFrom(turned(), nearestSeat({ seats, turned: turned() })),
+    arrive: () => {
+      const from = turned() - ARRIVAL.turns;
+      move((since) => from + spinAt(since, ARRIVAL));
+    },
     advance: (elapsed) => {
       seconds += elapsed;
     },

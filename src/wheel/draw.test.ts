@@ -4,6 +4,7 @@ import { canChangeLanguage, createDraw, type Draw, SEATS } from './draw';
 import { seatAt } from './seats';
 import { LONGEST_SPIN, PRESS, SHORTEST_SPIN } from './spin';
 import { ENTRY_SECONDS, type Stage } from './stages';
+import { ARRIVAL } from './turning';
 
 const THROW = { speed: 2.5, isThrown: true };
 const THROW_BACK = { ...THROW, speed: -2.5 };
@@ -48,6 +49,31 @@ describe('the arrival of the wheel', () => {
     draw.giveUp();
 
     expect(draw.stage.get()).toBe('still');
+  });
+
+  it('comes in turning, and rests with the seat at the top that it started with', () => {
+    const draw = drawAt('waiting');
+
+    draw.show();
+    letPass(ARRIVAL.seconds / 2, draw);
+    const turnedHalfway = draw.turned();
+    letPass(ARRIVAL.seconds / 2, draw);
+
+    expect(turnedHalfway).toBeLessThan(0);
+    expect(draw.turned()).toBeCloseTo(0);
+  });
+
+  it('can be taken by a hand while it comes in', () => {
+    const draw = drawAt('waiting');
+    draw.show();
+    letPass(0.2, draw);
+    const turnedWhenTaken = draw.turned();
+
+    draw.hold();
+    draw.turnBy(0.1);
+    letPass(ARRIVAL.seconds, draw);
+
+    expect(draw.turned()).toBeCloseTo(turnedWhenTaken + 0.1);
   });
 
   it('keeps still for as long as the visitor does nothing', () => {
@@ -450,11 +476,11 @@ function newDraw({ loaded = 'gameboy', chance = () => 0.5 }: Setting = {}): Draw
 const WAY_TO: Record<Exclude<Stage, 'leaving' | 'over'>, ((draw: Draw) => void)[]> = {
   arriving: [],
   waiting: [arrive],
-  still: [arrive, show],
-  spinning: [arrive, show, launch],
-  stopped: [arrive, show, launch, waitForTheStop],
-  choosing: [arrive, show, openChoice],
-  entering: [arrive, show, launch, waitForTheStop, enter],
+  still: [arrive, show, waitForTheArrival],
+  spinning: [arrive, show, waitForTheArrival, launch],
+  stopped: [arrive, show, waitForTheArrival, launch, waitForTheStop],
+  choosing: [arrive, show, waitForTheArrival, openChoice],
+  entering: [arrive, show, waitForTheArrival, launch, waitForTheStop, enter],
 };
 
 function drawAt(stage: keyof typeof WAY_TO, setting?: Setting): Draw {
@@ -469,6 +495,10 @@ function arrive(draw: Draw) {
 
 function show(draw: Draw) {
   draw.show();
+}
+
+function waitForTheArrival(draw: Draw) {
+  letPass(ARRIVAL.seconds, draw);
 }
 
 function launch(draw: Draw) {
