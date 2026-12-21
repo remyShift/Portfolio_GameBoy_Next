@@ -281,15 +281,6 @@
   width: 1.5rem;
 }
 
-@media (aspect-ratio >= 5 / 4) and (height >= 32rem) {
-  .joker {
-    top: 4.5rem;
-    right: calc(50% + 14.5rem);
-    bottom: auto;
-    left: auto;
-  }
-}
-
 .cards {
   position: absolute;
   inset: 4.25rem 0 auto;
@@ -305,6 +296,25 @@
   font-size: min(1.125rem, 3.3vw);
   white-space: normal;
   text-wrap: balance;
+}
+
+/* The joker stands beside the four cards, which leave it room on the narrowest of these screens. */
+@media (aspect-ratio >= 5 / 4) and (height >= 32rem) {
+  .controls {
+    --card-width: min(8.875rem, 25vw - 4rem);
+  }
+
+  .cards .card {
+    width: var(--card-width);
+    font-size: min(1.125rem, var(--card-width) * 0.14);
+  }
+
+  .joker {
+    top: 4.5rem;
+    right: calc(50% + 2 * var(--card-width) + 1.5rem);
+    bottom: auto;
+    left: auto;
+  }
 }
 
 .cards .card:first-child {
