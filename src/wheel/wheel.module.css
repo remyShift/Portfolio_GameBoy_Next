@@ -265,6 +265,15 @@
   gap: 0.25rem;
 }
 
+/* Three cards share the width of the controls, which is less than the screen on a phone lying down. */
+.cards .card {
+  width: min(8.875rem, (100% - 1rem) / 3);
+  padding-inline: 0.25rem;
+  font-size: min(1.125rem, 4.2vw);
+  white-space: normal;
+  text-wrap: balance;
+}
+
 .cards .card:first-child {
   background: #f9b6ca;
   rotate: -6deg;
@@ -522,8 +531,7 @@
   }
 
   .cards .card {
-    width: 7.5rem;
-    font-size: 1rem;
+    font-size: 0.75rem;
   }
 }
 
