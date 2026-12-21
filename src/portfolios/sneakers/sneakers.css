@@ -41,9 +41,9 @@ html:has(dialog[open]) {
 }
 
 /*
- * The words of the pile, under it. Each box opens on the pile, with its link, which the Tab key leaves aside here. Until
- * the gauge and the empty box have their own, nothing on the pile leads to the talk or to the address: a visitor who
- * reaches one of these links with the keyboard sees the words come over the pile. Without JavaScript the pile never
+ * The words of the pile, under it. Each box opens on the pile with its link, and the card of the gauge leads to the talk:
+ * the Tab key leaves those aside here. Until the empty box has its own, nothing on the pile leads to the address: a
+ * visitor who reaches that link with the keyboard sees the words come over the pile. Without JavaScript the pile never
  * comes, and they stay on the page. Why not the other way round, hidden only with JavaScript: a browser that does not know
  * `scripting`, Safari before 17, would show them all above the pile.
  */

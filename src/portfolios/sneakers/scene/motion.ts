@@ -1,5 +1,6 @@
 import { MathUtils } from 'three';
 import { PILE } from '../pile';
+import { COVERED_AT_FIRST } from '../controls/useCovering';
 import { easeInOut } from './easing';
 
 /** How a box of the pile turns and comes forward, on top of how it falls. */
@@ -35,8 +36,21 @@ export const WIDEST_TURN = 700;
 // How far a finger across the whole screen turns the pile, or the object of an open box, in radians.
 const TURN_BY_SCREEN = 3.4;
 
-/** Everything that moves on the pile without being the domain's: the camera catching up, the twist, the lean. */
-export function createMotion(start: { place: number; prefersLessMotion: boolean }) {
+/** Where the visit is, as the domain says: the place down the pile, and the month where the cursor of the gauge stands. */
+interface Visit {
+  place: number;
+  /** Since January 2020. */
+  month: number;
+  /** The part of a phone's screen that the card of the gauge covers, as it is measured. */
+  coveredByTheGauge: number;
+  prefersLessMotion: boolean;
+}
+
+/**
+ * Everything that moves on the pile without being the domain's: the camera catching up, the twist, the lean, the cursor
+ * of the gauge sliding.
+ */
+export function createMotion(start: Omit<Visit, 'coveredByTheGauge'>) {
   let state = stateAtTheStart(start);
   let isMoving = true;
 
@@ -66,7 +80,7 @@ export function createMotion(start: { place: number; prefersLessMotion: boolean 
     letGo: () => {
       state = { ...state, isHeld: false };
     },
-    advance: (elapsed: number, visit: { place: number; prefersLessMotion: boolean; azimuth: number }) => {
+    advance: (elapsed: number, visit: Visit & { azimuth: number }) => {
       const before = state;
       state = { ...state, ...visited(state, visit, elapsed) };
       // For who prefers less motion, the box in view is at once where the camera jumps, and the pile turns in one piece.
@@ -79,9 +93,13 @@ export function createMotion(start: { place: number; prefersLessMotion: boolean 
 }
 
 /** The visit as the page opens: the boxes are still falling, turned, unless the visitor prefers less motion. */
-function stateAtTheStart({ place, prefersLessMotion }: { place: number; prefersLessMotion: boolean }) {
+function stateAtTheStart({ place, month, prefersLessMotion }: Omit<Visit, 'coveredByTheGauge'>) {
   return {
     place,
+    /** Where the cursor of the gauge is drawn, in months since January 2020. */
+    measured: month,
+    /** The room that the camera leaves to the card of the gauge, which grows with a title on two lines. */
+    coveredByTheGauge: COVERED_AT_FIRST.gauge,
     /** How fast the visit goes down the pile: the boxes lean against it. */
     lean: 0,
     arrival: prefersLessMotion ? ARRIVAL : 0,
@@ -105,15 +123,15 @@ function stateAtTheStart({ place, prefersLessMotion }: { place: number; prefersL
 /** Where everything is at an image. */
 export type Motion = ReturnType<ReturnType<typeof createMotion>['get']>;
 
-function visited(
-  state: Motion,
-  { place, prefersLessMotion }: { place: number; prefersLessMotion: boolean },
-  elapsed: number,
-) {
+function visited(state: Motion, { place, month, coveredByTheGauge, prefersLessMotion }: Visit, elapsed: number) {
   const next = prefersLessMotion ? place : approach(state.place, [place, 6.5], elapsed);
   const speed = MathUtils.clamp((next - state.place) / Math.max(elapsed, 0.001), -5, 5);
   return {
     place: next,
+    measured: prefersLessMotion ? month : approach(state.measured, [month, 7], elapsed),
+    coveredByTheGauge: prefersLessMotion
+      ? coveredByTheGauge
+      : approach(state.coveredByTheGauge, [coveredByTheGauge, 7], elapsed),
     lean: prefersLessMotion ? 0 : approach(state.lean, [speed, 6], elapsed),
     arrival: state.arrival + elapsed,
   };
@@ -159,6 +177,8 @@ function posed(state: Motion, { azimuth, elapsed }: { azimuth: number; elapsed: 
 function hasMoved(before: Motion, after: Motion): boolean {
   const values = (state: Motion) => [
     state.place,
+    state.measured,
+    state.coveredByTheGauge,
     state.lean,
     state.spin,
     state.spinSpeed,

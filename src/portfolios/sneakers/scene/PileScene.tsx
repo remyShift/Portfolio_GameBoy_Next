@@ -10,6 +10,7 @@ import SceneCanvas from '@/scene/SceneCanvas';
 import { useSceneArrival } from '@/scene/sceneArrival';
 import { useReflections } from '@/scene/useReflections';
 import { isPileAtRest } from '../fall';
+import { monthOf } from '../gaugeCursor';
 import { labelOf, labelOfEmptyBox } from '../label';
 import { type Opening, stagesOf } from '../opening';
 import { PILE } from '../pile';
@@ -18,6 +19,7 @@ import type { Tour } from '../tour';
 import type { DrawnBox } from './box';
 import { createMotion, WIDEST_TURN } from './motion';
 import { createEmptyBox, createPileObjects, type PileObjects } from './pileObjects';
+import { COVERED_AT_FIRST, type Covered } from '../controls/useCovering';
 import type { Screen } from './shots';
 import { type Out, showEmptyBox, showPile } from './showPile';
 import { printSticker } from './sticker';
@@ -42,8 +44,8 @@ interface PileSceneProps {
   pile: PileWords;
   /** The story of the box that is out, over the scene. */
   sheetRef: RefObject<HTMLDialogElement | null>;
-  /** The part of the screen that the story covers, at the bottom of a phone. */
-  coveredRef: RefObject<number>;
+  /** The parts of the screen that the cards cover, at the bottom of a phone. */
+  coveredRef: RefObject<Covered>;
   onFailure: (reason: unknown) => void;
 }
 
@@ -128,12 +130,12 @@ interface Moving {
   tour: Tour;
   objects: PileObjects;
   emptyBox: DrawnBox;
-  coveredRef: RefObject<number>;
+  coveredRef: RefObject<Covered>;
 }
 
 /** Moves everything at each image while something moves, and stops drawing once all of it rests. */
 function usePileMotion({ tour, objects, emptyBox, coveredRef }: Moving) {
-  const [motion] = useState(() => createMotion({ place: tour.place(), prefersLessMotion: tour.prefersLessMotion() }));
+  const [motion] = useState(() => createMotion(visitOf(tour, COVERED_AT_FIRST)));
   const azimuthRef = useRef(0);
   const timeRef = useRef(0);
   const invalidate = useThree((state) => state.invalidate);
@@ -149,13 +151,14 @@ function usePileMotion({ tour, objects, emptyBox, coveredRef }: Moving) {
     timeRef.current += step;
     const prefersLessMotion = tour.prefersLessMotion();
     tour.advance(step);
-    motion.advance(step, { place: tour.place(), prefersLessMotion, azimuth: azimuthRef.current });
+    motion.advance(step, { ...visitOf(tour, coveredRef.current), azimuth: azimuthRef.current });
     gl.getDrawingBufferSize(objects.studio.screen);
     const screen: Screen = size.width / size.height < UPRIGHT ? 'upright' : 'lying';
-    const out = outOf(tour.opening(), coveredRef.current);
+    const covered = { ...coveredRef.current, gauge: motion.get().coveredByTheGauge };
+    const out = outOf(tour.opening(), covered.story);
     // Why: for who prefers less motion, the object of an open box stands still, as it would at that moment.
     const time = prefersLessMotion ? STILL_MOMENT : timeRef.current;
-    const moment = { motion: motion.get(), pile: tour.pile(), out, screen, size, elapsed: step, time };
+    const moment = { motion: motion.get(), pile: tour.pile(), out, screen, covered, size, elapsed: step, time };
     const shown = showPile(objects, camera, moment);
     azimuthRef.current = shown.azimuth;
     showEmptyBox(emptyBox, { place: motion.get().place, prefersLessMotion });
@@ -165,6 +168,15 @@ function usePileMotion({ tour, objects, emptyBox, coveredRef }: Moving) {
   });
 
   return motion;
+}
+
+function visitOf(tour: Tour, covered: Covered) {
+  return {
+    place: tour.place(),
+    month: monthOf(tour.gauge.step.get()),
+    coveredByTheGauge: covered.gauge,
+    prefersLessMotion: tour.prefersLessMotion(),
+  };
 }
 
 function outOf(opening: Opening, covered: number): Out | null {
@@ -189,7 +201,10 @@ function useBoxOut(tour: Tour, motion: Motion) {
 
 type Motion = ReturnType<typeof createMotion>;
 
-/** A finger or the mouse across the screen turns the pile, which twists before it follows. */
+/**
+ * A finger or the mouse across the screen turns the pile, which twists before it follows. At the gauge, it goes from step
+ * to step.
+ */
 function useTurningHand(tour: Tour, motion: Motion) {
   const canvas = useThree((state) => state.gl.domElement);
   const width = useThree((state) => state.size.width);
@@ -201,11 +216,13 @@ function useTurningHand(tour: Tour, motion: Motion) {
         // Why: while a box is out, its sheet covers the scene, and the finger turns its object there.
         canDrag: () => tour.opening().phase === 'shut',
         onHold: () => {
-          motion.hold();
+          if (tour.isMeasuring()) tour.gauge.hold();
+          else motion.hold();
           invalidate();
         },
         onDrag: ({ x }) => {
-          motion.turn(x / Math.min(width, WIDEST_TURN));
+          if (tour.isMeasuring()) tour.gauge.slide(x);
+          else motion.turn(x / Math.min(width, WIDEST_TURN));
           invalidate();
         },
         onLetGo: () => {

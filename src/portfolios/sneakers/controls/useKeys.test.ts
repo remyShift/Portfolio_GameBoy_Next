@@ -1,6 +1,7 @@
 import { renderHook } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
+import { scrollTo } from '../stops';
 import { createTour } from '../tour';
 import { KEEPS_ARROWS, useKeys } from './useKeys';
 
@@ -45,5 +46,27 @@ describe('the keys of the pile', () => {
 
     expect(tour.stop.get()).toBe('top');
     words.remove();
+  });
+
+  it('go from step to step at the gauge, to the right for what comes next', async () => {
+    const user = userEvent.setup();
+    const tour = createScrolledTour();
+    tour.followScroll(scrollTo('gauge'));
+    renderHook(() => useKeys(tour));
+
+    await user.keyboard('{ArrowRight}{ArrowRight}{ArrowLeft}');
+
+    expect(tour.gauge.step.get()).toBe('first-piscine');
+  });
+
+  it('leave the cursor of the gauge where it is from anywhere else', async () => {
+    const user = userEvent.setup();
+    const tour = createScrolledTour();
+    tour.followScroll(scrollTo('empty-box'));
+    renderHook(() => useKeys(tour));
+
+    await user.keyboard('{ArrowRight}');
+
+    expect(tour.gauge.step.get()).toBe('maximo');
   });
 });

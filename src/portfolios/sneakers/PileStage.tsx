@@ -10,10 +10,12 @@ import { useMotionPreference } from '@/scene/useMotionPreference';
 import { useObservable } from '@/scene/useObservable';
 import { useScrolledTour } from '@/scene/useScrolledTour';
 import BoxSheet from './controls/BoxSheet';
+import GaugeCard from './controls/GaugeCard';
 import LanguageLink from './controls/LanguageLink';
 import OpenBox from './controls/OpenBox';
 import StopPile from './controls/StopPile';
 import { BUTTON } from './controls/styles';
+import { useCovered } from './controls/useCovering';
 import { useKeys } from './controls/useKeys';
 import WheelLink from './controls/WheelLink';
 import type { PileWords } from './pileWords';
@@ -91,14 +93,11 @@ function Pile({ tour, pile, onFailure }: PileProps) {
   const pageRef = useRef<HTMLDivElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
   const sheetRef = useRef<HTMLDialogElement>(null);
-  const coveredRef = useRef(0);
   const openRef = useRef<HTMLButtonElement>(null);
   useScrolledTour(tour, { pageRef, stageRef, pageLength: PAGE_LENGTH });
   useKeys(tour);
   useMotionPreference(tour);
-  const cover = useCallback((share: number) => {
-    coveredRef.current = share;
-  }, []);
+  const { coveredRef, cover } = useCovered();
   // Why: a box opened by a finger had no button to give the focus back to.
   const giveTheFocusBack = useCallback(() => openRef.current?.focus({ preventScroll: true }), []);
 
@@ -116,8 +115,9 @@ function Pile({ tour, pile, onFailure }: PileProps) {
           <StopPile tour={tour} pile={pile} />
           <GoDown tour={tour} label={pile.controls.goDown} />
           <OpenBox tour={tour} pile={pile} buttonRef={openRef} />
+          <GaugeCard tour={tour} pile={pile} onCover={cover.gauge} />
         </div>
-        <BoxSheet tour={tour} pile={pile} sheetRef={sheetRef} onCover={cover} onClosed={giveTheFocusBack} />
+        <BoxSheet tour={tour} pile={pile} sheetRef={sheetRef} onCover={cover.story} onClosed={giveTheFocusBack} />
       </div>
     </div>
   );

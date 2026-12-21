@@ -54,6 +54,12 @@ describe('the page of the pile', () => {
       if (link) expect(screen.getByRole('link', { name: link.label })).toHaveAttribute('tabindex', '-1');
   });
 
+  it('leaves the link of the talk to the card of the gauge, out of the way of the Tab key', () => {
+    render(page);
+
+    expect(screen.getByRole('link', { name: WORDS.fr.pile.controls.watchTalk })).toHaveAttribute('tabindex', '-1');
+  });
+
   it('leads the Tab key to the links of the words that nothing on the pile leads to yet', async () => {
     const user = userEvent.setup();
     render(page);

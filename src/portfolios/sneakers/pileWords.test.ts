@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { EMAIL_ADDRESS, PROJECTS, TALK_VIDEO_URL } from '@/content/facts';
 import { routing } from '@/i18n/routing';
+import { MEASURED_STEPS } from './gaugeCursor';
 import { pileWordsIn } from './pileWords';
 
 const UNBREAKABLE = '\u00a0';
@@ -72,6 +73,10 @@ describe('the steps of the gauge', () => {
       ["Mission chez Oli's Lab", 'septembre 2025 - décembre 2026'],
       ['Speaker à Lyon Craft', 'mai 2026'],
     ]);
+  });
+
+  it('name each step as the cursor of the gauge does', () => {
+    expect(pileWordsIn('en').steps.map(({ id }) => id)).toEqual(MEASURED_STEPS);
   });
 
   it.each(routing.locales)('lead to the video of the talk, and nowhere else, in %s', (locale) => {
