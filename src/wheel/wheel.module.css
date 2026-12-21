@@ -281,15 +281,6 @@
   width: 1.5rem;
 }
 
-@media (aspect-ratio >= 5 / 4) and (height >= 32rem) {
-  .joker {
-    top: 4.5rem;
-    right: calc(50% + 14.5rem);
-    bottom: auto;
-    left: auto;
-  }
-}
-
 .cards {
   position: absolute;
   inset: 4.25rem 0 auto;
@@ -298,13 +289,32 @@
   gap: 0.25rem;
 }
 
-/* Three cards share the width of the controls, which is less than the screen on a phone lying down. */
+/* Four cards share the width of the controls, which is less than the screen on a phone lying down. */
 .cards .card {
-  width: min(8.875rem, (100% - 1rem) / 3);
+  width: min(8.875rem, (100% - 1.25rem) / 4);
   padding-inline: 0.25rem;
-  font-size: min(1.125rem, 4.2vw);
+  font-size: min(1.125rem, 3.3vw);
   white-space: normal;
   text-wrap: balance;
+}
+
+/* The joker stands beside the four cards, which leave it room on the narrowest of these screens. */
+@media (aspect-ratio >= 5 / 4) and (height >= 32rem) {
+  .controls {
+    --card-width: min(8.875rem, 25vw - 4rem);
+  }
+
+  .cards .card {
+    width: var(--card-width);
+    font-size: min(1.125rem, var(--card-width) * 0.14);
+  }
+
+  .joker {
+    top: 4.5rem;
+    right: calc(50% + 2 * var(--card-width) + 1.5rem);
+    bottom: auto;
+    left: auto;
+  }
 }
 
 .cards .card:first-child {
@@ -626,12 +636,20 @@ body:has(.overlay:not([data-stage='over'])) {
     animation: deal 0.4s cubic-bezier(0.2, 0.8, 0.3, 1.15) both;
   }
 
-  .cards .card:first-child {
-    --gathered: calc(100% + 0.25rem);
+  .cards .card:nth-child(1) {
+    --gathered: calc(1.5 * (100% + 0.25rem));
   }
 
-  .cards .card:last-child {
-    --gathered: calc(-100% - 0.25rem);
+  .cards .card:nth-child(2) {
+    --gathered: calc(0.5 * (100% + 0.25rem));
+  }
+
+  .cards .card:nth-child(3) {
+    --gathered: calc(-0.5 * (100% + 0.25rem));
+  }
+
+  .cards .card:nth-child(4) {
+    --gathered: calc(-1.5 * (100% + 0.25rem));
   }
 
   .joker {

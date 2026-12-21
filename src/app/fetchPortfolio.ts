@@ -8,6 +8,7 @@ const FETCHES: Record<PortfolioOnTheWheel, () => void> = {
   },
   'door-to-door': () => void import('@/portfolios/door-to-door/scene/TourScene'),
   sneakers: () => void import('@/portfolios/sneakers/scene/PileScene'),
+  shift24: () => void import('@/portfolios/shift24/scene/ShopScene'),
 };
 
 /** Fetches what the scene of a portfolio needs, without starting it: the one of this page or of another. */

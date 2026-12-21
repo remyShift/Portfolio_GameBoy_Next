@@ -76,7 +76,7 @@
   "wheel": {
     "title": "Rémy Cassagne, developer: spin the wheel",
     "description": "A wheel of fortune draws one of the portfolios of Rémy Cassagne, a developer. Throw it, or cheat and pick your card.",
-    "sharingImage": "Rémy Cassagne. Grab the wheel, and fling it! A black, pink, ivory and sky-blue wheel of fortune on green felt, with a GameBoy, a building and a pile of sneaker boxes on its seats, and an ace to cheat.",
+    "sharingImage": "Rémy Cassagne. Grab the wheel, and fling it! A black, pink, ivory, sky-blue and mint wheel of fortune on green felt, with a GameBoy, a building, a pile of sneaker boxes and a convenience store on its seats, and an ace to cheat.",
     "link": "Spin the wheel",
     "explanation": "A wheel of fortune draws one of my portfolios.",
     "hint": "Grab the wheel,\nand fling it!",
@@ -92,7 +92,8 @@
     "names": {
       "gameboy": "The GameBoy",
       "door-to-door": "The building",
-      "sneakers": "The sneaker boxes"
+      "sneakers": "The sneaker boxes",
+      "shift24": "The store"
     }
   }
 }

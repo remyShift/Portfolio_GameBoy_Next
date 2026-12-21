@@ -21,6 +21,7 @@ export async function wheelWordsIn(locale: Locale): Promise<WheelWords> {
       gameboy: t('names.gameboy'),
       'door-to-door': t('names.door-to-door'),
       sneakers: t('names.sneakers'),
+      shift24: t('names.shift24'),
     },
   };
 }

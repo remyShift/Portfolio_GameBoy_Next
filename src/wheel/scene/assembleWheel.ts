@@ -23,6 +23,8 @@ const LOOKS: Record<PortfolioOnTheWheel, Look> = {
   // Why sky blue: a peach seat could not be told from the pink of the GameBoy, and an orange one was too loud beside the
   // pink and the ivory (Rémy, 21 December 2026). The page is the peach, lit in the middle.
   sneakers: { miniature: 'Miniature_Sneakers', entrance: 'Sneakers_Box', color: '#a9cdea', pageColor: '#ffdacc' },
+  // The page opens on a street at night.
+  shift24: { miniature: 'Miniature_Shift24', entrance: 'Shift24_Door', color: '#b5dcc3', pageColor: '#07080b' },
 };
 
 export interface Entrance {
@@ -66,6 +68,7 @@ export function assembleWheel(model: Object3D, seats: readonly PortfolioOnTheWhe
       gameboy: entranceOf(model, 'gameboy', seats.length),
       'door-to-door': entranceOf(model, 'door-to-door', seats.length),
       sneakers: entranceOf(model, 'sneakers', seats.length),
+      shift24: entranceOf(model, 'shift24', seats.length),
     },
     turnIntoPage: (portfolio, part) => colourSeats(colouredSeats, seats, { portfolio, part }),
     dispose: () => copies.forEach((copy) => copy.removeFromParent().dispose()),
