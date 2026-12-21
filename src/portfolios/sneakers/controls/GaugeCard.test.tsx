@@ -86,6 +86,16 @@ describe('the card of the gauge', () => {
     expect(next).toHaveFocus();
   });
 
+  it('gives the focus to the arrow back when the link to the talk goes, as the cursor steps back from it', () => {
+    const tour = renderAt('gauge');
+    act(() => tour.gauge.touch(100));
+    screen.getByRole('link', { name: controls.watchTalk }).focus();
+
+    act(() => tour.gauge.goBack());
+
+    expect(screen.getByRole('button', { name: controls.previousStep })).toHaveFocus();
+  });
+
   it('says how to measure at every other step', () => {
     renderAt('gauge');
 

@@ -1,3 +1,4 @@
+import { type Ref, useCallback, useRef } from 'react';
 import { useObservable } from '@/scene/useObservable';
 import { hasStepAfter, hasStepBefore } from '../gaugeCursor';
 import type { PileWords, Step } from '../pileWords';
@@ -48,13 +49,27 @@ interface WaysProps {
 /** To the step before and after, and to where the step can be seen, or how to measure when it cannot. */
 function Ways({ tour, step, controls }: WaysProps) {
   const { id, link } = step;
+  const backRef = useRef<HTMLButtonElement>(null);
+  // Why: the link goes as the cursor leaves the last step. With the focus, it would leave it to the page.
+  const giveTheFocusBack = useCallback(
+    (shown: HTMLAnchorElement | null) => () => {
+      if (shown === document.activeElement) backRef.current?.focus();
+    },
+    [],
+  );
   return (
     <p className="mt-1.5 flex items-center justify-between gap-2.5">
-      <Arrow label={controls.previousStep} leadsSomewhere={hasStepBefore(id)} onPress={tour.gauge.goBack}>
+      <Arrow ref={backRef} label={controls.previousStep} leadsSomewhere={hasStepBefore(id)} onPress={tour.gauge.goBack}>
         ‹
       </Arrow>
       {link ? (
-        <a href={link.url} target="_blank" rel="noopener" className={`${BUTTON} bg-ink text-paper whitespace-nowrap`}>
+        <a
+          ref={giveTheFocusBack}
+          href={link.url}
+          target="_blank"
+          rel="noopener"
+          className={`${BUTTON} bg-ink text-paper whitespace-nowrap`}
+        >
           {link.label}
         </a>
       ) : (
@@ -68,6 +83,7 @@ function Ways({ tour, step, controls }: WaysProps) {
 }
 
 interface ArrowProps {
+  ref?: Ref<HTMLButtonElement>;
   label: string;
   leadsSomewhere: boolean;
   onPress: () => void;
@@ -75,9 +91,16 @@ interface ArrowProps {
 }
 
 /** Why not `disabled`: the arrow pressed until the last step keeps the focus, and says that it leads nowhere. */
-function Arrow({ label, leadsSomewhere, onPress, children }: ArrowProps) {
+function Arrow({ ref, label, leadsSomewhere, onPress, children }: ArrowProps) {
   return (
-    <button type="button" aria-label={label} aria-disabled={!leadsSomewhere} onClick={onPress} className={ARROW}>
+    <button
+      ref={ref}
+      type="button"
+      aria-label={label}
+      aria-disabled={!leadsSomewhere}
+      onClick={onPress}
+      className={ARROW}
+    >
       {children}
     </button>
   );
