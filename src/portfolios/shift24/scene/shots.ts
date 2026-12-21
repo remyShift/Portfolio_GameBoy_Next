@@ -1,4 +1,5 @@
 import { MathUtils, type PerspectiveCamera, Vector3 } from 'three';
+import { PROJECTS_FROM_THE_LATEST } from '@/content/projectPeriods';
 import { FRIDGE_WIDTH, SHOP_DEPTH, TILL_X } from './shop/plan';
 
 /** Where the camera is, and what it looks at. */
@@ -7,7 +8,8 @@ interface Shot {
   target: [number, number, number];
 }
 
-const LAST_FRIDGE = 5;
+/** In stops from the street. */
+const LAST_FRIDGE = PROJECTS_FROM_THE_LATEST.length;
 const target = new Vector3();
 
 /** Puts the camera at a place of the visit, in stops from the street: along the fridges, then in front of the till. */

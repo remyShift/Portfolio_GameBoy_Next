@@ -1,3 +1,5 @@
+import type { ProjectId } from '@/content/facts';
+
 /** Everything that the scene writes in Korean, for a speaker to read it in one place (ADR 0013). */
 export const SIGNS = {
   convenienceStore: '편의점',
@@ -13,4 +15,15 @@ export const SIGNS = {
   iceCream: '아이스크림',
   parking: '주차',
   forbidden: '금지',
+  /** What a finger wrote in the fog of a fridge. */
+  hello: '안녕!',
 } as const;
+
+/** What each project has become in the shop, on its packaging and in its story. */
+export const KOREAN_KINDS: Record<ProjectId, string> = {
+  kasten: SIGNS.lunchTray,
+  'e-commerce': '마스크팩',
+  kicksfolio: '컵라면',
+  'drumn-learn': '캔 음료',
+  enigma: '삼각김밥',
+};

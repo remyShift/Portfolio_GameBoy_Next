@@ -70,6 +70,81 @@ describe('the ticket', () => {
   });
 });
 
+describe('the fridges', () => {
+  const SECOND = 1;
+
+  it('open one at a time, and the page comes in front of the one that opens', () => {
+    const { tour, scrollRequest } = tourScrolledTo(scrollTo('kasten'));
+
+    tour.openDoor('enigma');
+    tour.openDoor('kasten');
+
+    expect(tour.opening()).toMatchObject({ phase: 'opening', project: 'enigma' });
+    expect(scrollRequest.mock.calls).toEqual([[scrollTo('enigma')]]);
+  });
+
+  it('keep the visitor there until their door is shut', () => {
+    const { tour, scrollRequest } = tourScrolledTo(scrollTo('kasten'));
+    tour.openDoor('kasten');
+
+    tour.goForward();
+    tour.goBack();
+    tour.goToTicket();
+
+    expect(scrollRequest).not.toHaveBeenCalled();
+  });
+
+  it('tell what is out only when it changes, not at each image', () => {
+    const { tour } = tourScrolledTo(scrollTo('kasten'));
+    const told = vi.fn();
+    tour.productOut.subscribe(() => told(tour.productOut.get()));
+
+    tour.openDoor('kasten');
+    for (let image = 0; image < 120; image++) tour.advance(SECOND / 60);
+    tour.closeDoor();
+    for (let image = 0; image < 120; image++) tour.advance(SECOND / 60);
+
+    expect(told.mock.calls).toEqual([
+      [{ project: 'kasten', isReadable: false, isPutBack: false }],
+      [{ project: 'kasten', isReadable: true, isPutBack: false }],
+      [{ project: 'kasten', isReadable: false, isPutBack: true }],
+      [null],
+    ]);
+  });
+});
+
+describe('the fog on the glass', () => {
+  it('goes from the fridge in view, and only from that one', () => {
+    const { tour } = tourScrolledTo(scrollTo('kasten'));
+
+    tour.wipe('kasten', 2);
+    expect(tour.isGlassClear.get()).toBe(true);
+
+    tour.followScroll(scrollTo('e-commerce'));
+    expect(tour.isGlassClear.get()).toBe(false);
+  });
+
+  it('comes back on the glasses that nobody touches', () => {
+    const { tour } = tourScrolledTo(scrollTo('kasten'));
+    tour.wipe('kasten', 2);
+
+    expect(tour.letFogReturn(4)).toEqual([]);
+    expect(tour.letFogReturn(4)).toEqual(['kasten']);
+    tour.letFogReturn(20);
+
+    expect(tour.isGlassClear.get()).toBe(false);
+  });
+
+  it('does not come back while the door is open', () => {
+    const { tour } = tourScrolledTo(scrollTo('kasten'));
+    tour.wipe('kasten', 2);
+    tour.openDoor('kasten');
+
+    expect(tour.letFogReturn(30)).toEqual([]);
+    expect(tour.isGlassClear.get()).toBe(true);
+  });
+});
+
 function tourScrolledTo(scrolled: number) {
   const tour = createTour();
   const scrollRequest = vi.fn();

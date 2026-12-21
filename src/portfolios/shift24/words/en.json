@@ -85,6 +85,10 @@
   "controls": {
     "scroll": "Scroll to go in",
     "career": "My career",
+    "wipe": "Rub the glass to see inside",
+    "greeting": "wipe me",
+    "open": "Open the door",
+    "close": "Put it back",
     "watchTalk": "Watch the talk, in French",
     "write": "Write to me",
     "copy": "Copy the address",

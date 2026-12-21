@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { fontReady } from '@/scene/fontReady';
-import { SIGNS } from '../signs';
+import { KOREAN_KINDS, SIGNS } from '../signs';
 import type { Lettering } from './lettering';
 import { FINGER, HANGUL } from './signFonts';
 
@@ -17,7 +17,7 @@ export function useLettering(): Lettering | null {
     let isDiscarded = false;
     const style = getComputedStyle(document.documentElement);
     const familiesOf = (variable: string) => style.getPropertyValue(variable);
-    const text = Object.values(SIGNS).join('');
+    const text = [...Object.values(SIGNS), ...Object.values(KOREAN_KINDS)].join('');
     void Promise.all([
       fontReady({ families: HANGUL, weight: 400, text }),
       fontReady({ families: familiesOf(LOGO), weight: 800 }),

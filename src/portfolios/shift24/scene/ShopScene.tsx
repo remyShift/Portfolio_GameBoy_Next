@@ -1,10 +1,11 @@
 'use client';
 
-import { useEffect, useMemo, useRef } from 'react';
+import { type RefObject, useEffect, useMemo, useRef, useState } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import { Color, PerspectiveCamera } from 'three';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { approach } from '@/scene/approach';
+import { followBeat } from '@/scene/followBeat';
 import { freeObject } from '@/scene/freeObject';
 import SceneCanvas from '@/scene/SceneCanvas';
 import { useSceneArrival } from '@/scene/sceneArrival';
@@ -12,10 +13,13 @@ import { useReflections } from '@/scene/useReflections';
 import type { Tour } from '../tour';
 import type { Lettering } from './lettering';
 import { SHOP_DEPTH } from './shop/plan';
+import type { ShopFridge } from './shop/fridge';
 import { createShop } from './shop/shop';
+import { createTurning, type Turning } from './shop/turning';
 import { placeCamera } from './shots';
 import { createStreet } from './street/street';
 import { useLettering } from './useLettering';
+import { usePointing } from './usePointing';
 
 const NIGHT = '#07080b';
 const INSIDE = '#e6e8e5';
@@ -28,14 +32,18 @@ const LONGEST_FRAME = 1 / 20;
 
 interface ShopSceneProps {
   tour: Tour;
+  /** What a finger wrote in the fog of the first fridge. */
+  greeting: string;
+  /** Over the scene while a door is open. */
+  sheetRef: RefObject<HTMLDialogElement | null>;
   onFailure: (reason: unknown) => void;
 }
 
-export default function ShopScene({ tour, onFailure }: ShopSceneProps) {
+export default function ShopScene({ onFailure, ...visit }: ShopSceneProps) {
   return (
     <SceneCanvas options={SCENE_OPTIONS} onUnavailable={onFailure}>
       <Reflections />
-      <LetteredShop tour={tour} />
+      <LetteredShop {...visit} />
     </SceneCanvas>
   );
 }
@@ -50,16 +58,26 @@ function Reflections() {
   return reflections && <primitive object={reflections} attach="environment" />;
 }
 
+type Visit = Omit<ShopSceneProps, 'onFailure'>;
+
 /** Waits for the fonts: a sign is painted once, with them. */
-function LetteredShop({ tour }: { tour: Tour }) {
+function LetteredShop(visit: Visit) {
   const lettering = useLettering();
-  return lettering && <BuiltShop tour={tour} lettering={lettering} />;
+  return lettering && <BuiltShop {...visit} lettering={lettering} />;
 }
 
-function BuiltShop({ tour, lettering }: { tour: Tour; lettering: Lettering }) {
+function BuiltShop({ tour, greeting, sheetRef, lettering }: Visit & { lettering: Lettering }) {
   const objects = useMemo(() => createObjects(lettering), [lettering]);
+  const [turning] = useState(createTurning);
+  const invalidate = useThree((state) => state.invalidate);
   useEffect(() => () => objects.dispose(), [objects]);
-  useWalk(tour, objects);
+  useEffect(() => {
+    objects.shop.greet(greeting);
+    invalidate();
+  }, [objects, greeting, invalidate]);
+  useWalk(tour, objects, turning);
+  useFogReturn(tour, objects.shop.fridges);
+  usePointing({ tour, fridges: objects.shop.fridges, turning, sheetRef });
   useSceneArrival();
 
   return (
@@ -80,14 +98,17 @@ function createObjects(lettering: Lettering) {
     street,
     /** What shows behind everything. */
     background: new Color(NIGHT),
-    dispose: () => [shop.shop, street.street].forEach(freeObject),
+    dispose: () => {
+      [shop.shop, street.street].forEach(freeObject);
+      shop.dispose();
+    },
   };
 }
 
 type ShopObjects = ReturnType<typeof createObjects>;
 
 /** The camera follows the scroll of the page. Draws while something moves, and stops once all of it rests. */
-function useWalk(tour: Tour, { shop, street, background }: ShopObjects) {
+function useWalk(tour: Tour, { shop, street, background }: ShopObjects, turning: Turning) {
   const placeRef = useRef<number | null>(null);
   const invalidate = useThree((state) => state.invalidate);
   useEffect(() => tour.onChange(invalidate), [tour, invalidate]);
@@ -101,8 +122,32 @@ function useWalk(tour: Tour, { shop, street, background }: ShopObjects) {
     placeRef.current = place;
     placeCamera(camera, place);
     background.set(place < 1 ? NIGHT : INSIDE);
-    shop.show(camera);
+
+    tour.advance(step);
+    const opening = tour.opening();
+    if (opening.phase === 'shut') turning.restart();
+    const isTurned = turning.advance(step);
+    shop.show(camera, { opening, turn: turning.angle({ prefersLessMotion }) });
+    const isProductMoving = opening.phase !== 'shut' && (!prefersLessMotion || opening.phase !== 'open' || isTurned);
     const isRaining = street.show({ place, elapsed: step, prefersLessMotion });
-    if (place !== target || isRaining) invalidate();
+    if (place !== target || isProductMoving || isRaining) invalidate();
   });
+}
+
+const FOG_BEAT = 400;
+const MILLISECONDS = 1000;
+
+/** The fog comes back little by little on the glasses that nobody touches any more. */
+function useFogReturn(tour: Tour, fridges: ShopFridge[]) {
+  const invalidate = useThree((state) => state.invalidate);
+  useEffect(
+    () =>
+      followBeat(() => {
+        const fogging = tour.letFogReturn(FOG_BEAT / MILLISECONDS);
+        if (fogging.length === 0) return;
+        for (const { fogged } of fridges.filter(({ project }) => fogging.includes(project))) fogged.thicken();
+        invalidate();
+      }, FOG_BEAT),
+    [tour, fridges, invalidate],
+  );
 }

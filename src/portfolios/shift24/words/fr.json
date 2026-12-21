@@ -85,6 +85,10 @@
   "controls": {
     "scroll": "Défile pour entrer",
     "career": "Mon parcours",
+    "wipe": "Frotte la vitre pour voir dedans",
+    "greeting": "essuie-moi",
+    "open": "Ouvrir la porte",
+    "close": "Remettre en rayon",
     "watchTalk": "Voir le talk en vidéo",
     "write": "M'écrire",
     "copy": "Copier l'adresse",

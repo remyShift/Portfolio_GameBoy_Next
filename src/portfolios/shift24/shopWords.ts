@@ -5,6 +5,7 @@ import { keepMarksWithTheirWord } from '@/content/punctuation';
 import { nameStacks } from '@/content/stackNames';
 import type { Locale } from '@/types/locale';
 import { PROJECT_NAMES } from './projectNames';
+import { KOREAN_KINDS } from './signs';
 import en from './words/en.json';
 import fr from './words/fr.json';
 
@@ -87,6 +88,12 @@ interface Words {
     scroll: string;
     /** Leads to the ticket. */
     career: string;
+    /** What to do in front of a fridge. */
+    wipe: string;
+    /** Written in the fog of the first fridge, as a finger would. */
+    greeting: string;
+    open: string;
+    close: string;
     watchTalk: string;
     write: string;
     copy: string;
@@ -96,14 +103,6 @@ interface Words {
 }
 
 const WORDS: Record<Locale, Words> = { en, fr };
-
-const KOREAN_KINDS: Record<ProjectId, string> = {
-  kasten: '도시락',
-  'e-commerce': '마스크팩',
-  kicksfolio: '컵라면',
-  'drumn-learn': '캔 음료',
-  enigma: '삼각김밥',
-};
 
 /** Where a step leads, when it can be seen somewhere. */
 const STEP_LINKS: Partial<Record<CareerStep, string>> = { talk: TALK_VIDEO_URL };

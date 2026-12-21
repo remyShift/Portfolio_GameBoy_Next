@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useRef, useState } from 'react';
+import { type RefObject, useCallback, useRef, useState } from 'react';
 import dynamic from 'next/dynamic';
 import type { Translated } from '@/language/inEveryLanguage';
 import { useWords } from '@/language/useLanguage';
@@ -9,7 +9,9 @@ import SceneBoundary from '@/scene/SceneBoundary';
 import { useMotionPreference } from '@/scene/useMotionPreference';
 import { useObservable } from '@/scene/useObservable';
 import { useScrolledTour } from '@/scene/useScrolledTour';
+import FridgeControls from './controls/FridgeControls';
 import LanguageLink from './controls/LanguageLink';
+import ProductSheet from './controls/ProductSheet';
 import ScrollInvitation from './controls/ScrollInvitation';
 import { LABEL } from './controls/styles';
 import { useKeys } from './controls/useKeys';
@@ -55,7 +57,7 @@ export default function ShopStage({ words }: { words: Translated<StageWords> }) 
       </p>
       <TextVersion products={shop.products} isShown={isUnavailable} />
       <div className="relative">
-        {!isUnavailable && <Shop tour={tour} controls={shop.controls} onFailure={giveUp} />}
+        {!isUnavailable && <Shop tour={tour} shop={shop} onFailure={giveUp} />}
         <div className="relative grid justify-items-center px-4 pb-20">
           <Ticket shop={shop} />
         </div>
@@ -75,7 +77,7 @@ interface NavigationProps {
 
 // Without JavaScript the shop never comes: the words go back to the page.
 const NAVIGATION_ON_THE_PAGE = 'mx-auto flex max-w-xl items-center justify-between gap-2 p-4';
-const NAVIGATION_OVER_THE_SHOP = `pointer-events-none fixed inset-x-0 top-0 z-20 flex items-center justify-between gap-2 p-3 *:pointer-events-auto noscript:static noscript:mx-auto noscript:max-w-xl noscript:p-4 ${FADING}`;
+const NAVIGATION_OVER_THE_SHOP = `pointer-events-none fixed inset-x-0 top-0 z-20 flex items-center justify-between gap-2 p-3 *:pointer-events-auto noscript:static noscript:mx-auto noscript:max-w-xl noscript:p-4 [html:has(dialog[open])_&]:opacity-0 ${FADING}`;
 
 /** Leaves the screen to the ticket once it is out. */
 function Navigation({ tour, links, isOverTheShop }: NavigationProps) {
@@ -101,17 +103,20 @@ function Title({ tour, title, isOverTheShop }: { tour: Tour; title: string; isOv
 
 interface ShopProps {
   tour: Tour;
-  controls: ShopWords['controls'];
+  shop: ShopWords;
   onFailure: (reason: unknown) => void;
 }
 
-function Shop({ tour, controls, onFailure }: ShopProps) {
+function Shop({ tour, shop, onFailure }: ShopProps) {
   const pageRef = useRef<HTMLDivElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
+  const sheetRef = useRef<HTMLDialogElement>(null);
+  const openRef = useRef<HTMLButtonElement>(null);
   useScrolledTour(tour, { pageRef, stageRef, pageLength: WALK_LENGTH });
   useKeys(tour);
   useMotionPreference(tour);
-  const isTicketOut = useObservable(tour.isTicketOut);
+  // Why: a door opened by a finger had no button to give the focus back to.
+  const giveTheFocusBack = useCallback(() => openRef.current?.focus({ preventScroll: true }), []);
 
   return (
     <>
@@ -119,18 +124,11 @@ function Shop({ tour, controls, onFailure }: ShopProps) {
       <div ref={stageRef} className="sticky top-0 h-lvh overflow-clip noscript:hidden">
         <div aria-hidden="true" className="h-full touch-pan-y select-none">
           <SceneBoundary onFailure={onFailure}>
-            <ShopScene tour={tour} onFailure={onFailure} />
+            <ShopScene tour={tour} greeting={shop.controls.greeting} sheetRef={sheetRef} onFailure={onFailure} />
           </SceneBoundary>
         </div>
-        {/* As high as what the browser shows: its bars do not cover what is at the bottom. */}
-        <div
-          className={`pointer-events-none absolute inset-x-0 top-0 grid h-dvh content-end justify-items-center gap-2.5 px-4 pb-[max(1.375rem,env(safe-area-inset-bottom))] ${FADING} ${isTicketOut ? GONE : ''}`}
-        >
-          <ScrollInvitation tour={tour} text={controls.scroll} />
-          <button type="button" onClick={tour.goToTicket} className={`${LABEL} pointer-events-auto cursor-pointer`}>
-            {controls.career}
-          </button>
-        </div>
+        <Controls tour={tour} shop={shop} openRef={openRef} />
+        <ProductSheet tour={tour} shop={shop} sheetRef={sheetRef} onClosed={giveTheFocusBack} />
       </div>
       {/* What the page scrolls: the shop stays in view while it goes by, then the ticket comes over it. */}
       <div
@@ -140,5 +138,30 @@ function Shop({ tour, controls, onFailure }: ShopProps) {
         style={{ height: `calc(${WALK_LENGTH} * 100svh + 100lvh)` }}
       />
     </>
+  );
+}
+
+interface ControlsProps {
+  tour: Tour;
+  shop: ShopWords;
+  /** Gets the focus back when a door is shut. */
+  openRef: RefObject<HTMLButtonElement | null>;
+}
+
+/** At the bottom of the shop. As high as what the browser shows: its bars do not cover them. */
+function Controls({ tour, shop, openRef }: ControlsProps) {
+  const isTicketOut = useObservable(tour.isTicketOut);
+  const isADoorOpen = useObservable(tour.productOut) !== null;
+  const { controls } = shop;
+  return (
+    <div
+      className={`pointer-events-none absolute inset-x-0 top-0 flex h-dvh flex-wrap content-end justify-center gap-2.5 px-4 pb-[max(1.375rem,env(safe-area-inset-bottom))] ${FADING} ${isTicketOut ? GONE : ''} ${isADoorOpen ? 'opacity-0' : ''}`}
+    >
+      <ScrollInvitation tour={tour} text={controls.scroll} />
+      <FridgeControls tour={tour} shop={shop} buttonRef={openRef} />
+      <button type="button" onClick={tour.goToTicket} className={`${LABEL} pointer-events-auto cursor-pointer`}>
+        {controls.career}
+      </button>
+    </div>
   );
 }

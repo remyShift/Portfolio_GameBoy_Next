@@ -1,8 +1,11 @@
-import { Color, CylinderGeometry, Group, type Material, type Texture } from 'three';
+import { Color, CylinderGeometry, Group, type Material, MathUtils, type Texture, Vector3 } from 'three';
+import type { ProjectId } from '@/content/facts';
+import type { Stages } from '../../door';
 import { GREEN, INK, LIT_WHITE, WHITE } from '../palette';
 import type { Lettering } from '../lettering';
 import { print } from '../painter';
 import { addBox, addMesh, addPlane, flat, matte, steel } from '../parts';
+import { createFoggedGlass } from './foggedGlass';
 import { FRIDGE_WIDTH } from './plan';
 
 const BASE = 0.32;
@@ -11,7 +14,10 @@ const OPENING = 1.86;
 /** On each side of the door. */
 const POST = (FRIDGE_WIDTH - OPENING) / 2;
 /** The three shelves of a fridge. The one in the middle holds the product of its project. */
-export const SHELVES = { low: BASE + 0.06, middle: BASE + 0.98, high: BASE + 2.24 };
+const SHELVES = { low: BASE + 0.06, middle: BASE + 0.98, high: BASE + 2.24 };
+const SHELF_THICKNESS = 0.02;
+// Radians. The door swings on its left, wide enough to let the product out.
+const WIDE_OPEN = 1.9;
 
 /** What every fridge is made of, made once. */
 export function createFridgeParts(lettering: Lettering) {
@@ -40,13 +46,15 @@ interface FridgeMaking {
   name: string;
   /** Of its product. */
   colour: string;
-  /** What is on its glass. */
-  fog: Texture;
+  /** One of them goes out. The others stay on the shelves. */
+  product: Group;
+  /** How it leans back on its shelf, in radians. */
+  leaning: number;
   lettering: Lettering;
 }
 
 /** A fridge with its glass door, hinged on its left. */
-export function createFridge({ name, colour, fog, lettering }: FridgeMaking, parts: FridgeParts) {
+export function createFridge({ name, colour, product, leaning, lettering }: FridgeMaking, parts: FridgeParts) {
   const root = new Group();
   addBody(root, parts);
   addPlane(root, [FRIDGE_WIDTH - 0.06, 0.7], {
@@ -59,9 +67,54 @@ export function createFridge({ name, colour, fog, lettering }: FridgeMaking, par
     addBox(root, [OPENING, 0.035, 1.1], { material: parts.shelf, at: [0, y, -0.72] });
     addPlane(root, [OPENING, 0.11], { material: parts.labels, at: [0, y - 0.03, -0.165] });
   }
-  const { door, glass } = createDoor(flat(WHITE, { map: fog, transparent: true, depthWrite: false }), parts);
+  addStock(root, product, leaning);
+  const home = new Vector3(0, SHELVES.middle + SHELF_THICKNESS + 0.62, -0.5);
+  const sold = product.clone();
+  root.add(sold);
+  const fogged = createFoggedGlass(colour);
+  const { door, glass } = createDoor(flat(WHITE, { map: fogged.texture, transparent: true, depthWrite: false }), parts);
   root.add(door);
-  return { root, door, glass };
+
+  return {
+    root,
+    glass,
+    fogged,
+    /** The one that goes out. */
+    product: sold,
+    /** Its product goes from its shelf to where it is held, in the units of the scene. */
+    open: ({ door: opened, product: out }: Stages, { at, turn }: Held) => {
+      door.rotation.y = -MathUtils.smoothstep(opened, 0, 1) * WIDE_OPEN;
+      const way = MathUtils.smoothstep(out, 0, 1);
+      sold.position.lerpVectors(home, held.copy(at).sub(root.position), way);
+      sold.rotation.set(leaning * (1 - way), turn * way, 0);
+    },
+  };
+}
+
+const held = new Vector3();
+
+/** Where the product is in front of the visitor, and how far it has turned, in radians. */
+interface Held {
+  at: Vector3;
+  turn: number;
+}
+
+/** A fridge of the shop, with the project that it sells. */
+export type ShopFridge = ReturnType<typeof createFridge> & { project: ProjectId };
+
+/** Three smaller ones on the shelf below, and three on the shelf above. */
+function addStock(root: Group, product: Group, leaning: number) {
+  for (const { shelf, size } of [
+    { shelf: SHELVES.low, size: 0.56 },
+    { shelf: SHELVES.high, size: 0.5 },
+  ])
+    for (const place of [-1, 0, 1]) {
+      const copy = product.clone();
+      copy.scale.setScalar(size);
+      copy.position.set(place * 0.6, shelf + SHELF_THICKNESS + size * 0.64, -0.55);
+      copy.rotation.set(leaning, place * -0.12, 0);
+      root.add(copy);
+    }
 }
 
 function addBody(root: Group, { frame, vent, tube }: FridgeParts) {

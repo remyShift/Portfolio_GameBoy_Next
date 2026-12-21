@@ -34,12 +34,19 @@ function aimAt({ clientX, clientY }: MouseEvent, { canvas, camera }: Seen) {
 }
 
 /** Which of these the pointer is on, by its place among them, or null. */
-export function hitUnder(event: MouseEvent, { hits, ...seen }: Seen & { hits: Object3D[] }): number | null {
+export function hitUnder(event: MouseEvent, seen: Seen & { hits: Object3D[] }): number | null {
+  return touchUnder(event, seen)?.index ?? null;
+}
+
+/** The same, with where the pointer is on it: from its left and from its bottom, from 0 to 1. */
+export function touchUnder(
+  event: MouseEvent,
+  { hits, ...seen }: Seen & { hits: Object3D[] },
+): { index: number; at: Vector2 } | null {
   aimAt(event, seen);
   const [first] = raycaster.intersectObjects(hits, false);
-  if (!first) return null;
-  const found = hits.findIndex((hit) => hit === first.object);
-  return found < 0 ? null : found;
+  const index = hits.findIndex((hit) => hit === first?.object);
+  return first?.uv && index >= 0 ? { index, at: first.uv } : null;
 }
 
 /** Where the pointer is on what is drawn there, or null. */
