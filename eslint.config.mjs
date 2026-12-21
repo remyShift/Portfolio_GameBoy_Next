@@ -17,6 +17,7 @@ const SCENE_FILES = ['**/scene/**'];
 const PORTFOLIOS = [
   { name: 'gameboy', routes: '(gameboy-3d)' },
   { name: 'door-to-door', routes: '(door-to-door)' },
+  { name: 'sneakers', routes: '(sneakers)' },
 ];
 const IMPORT_LEAVING_THE_FOLDER = {
   regex: '^(\\./)?\\.\\./\\.\\.(/|$)',
