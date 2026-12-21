@@ -1,0 +1,43 @@
+# The convenience store is drawn by the code, one fridge for each project
+
+The fourth portfolio is a convenience store in Seoul, at night, in the rain. Rémy spent three months there in 2026. It is called SHIFT24: shift for the night shift and for remyShift, 24 for the hours that such a shop is open. It answers at `/fr/shift24` and `/en/shift24`, and its name in the code is `shift24`. Rémy approved the third mock-up and the address on 21 December 2026.
+
+Scrolling the page takes the camera across the street, through the sliding doors, along five fridges, then to the till. Each fridge holds one project of `PROJECTS` in `src/content/facts.ts`, the latest first, and nothing else. The project has become a product: a lunch tray for Kasten, a sheet mask for Oli's Lab, cup noodles whose noodles are laces for KicksFolio, a can that is a drum for Drum'n Learn, a rice triangle with a goblin on it for Enigma. The glass of each fridge is fogged. A finger across it wipes the fog, which comes back after a few seconds, and words are already written in it. A tap or a button opens the door: the product comes to the camera and turns, and its story is told under it, with its stack and its link. Wiping is never needed to open.
+
+At the till, the ticket prints. It is the career: the 8 steps of `CAREER` that the other portfolios tell, the latest first, each with its dates and its text, then the projects with their years, from when Rémy is available, and the address, to write to or to copy. A button leads to it from anywhere in the shop, for a visitor in a hurry. Volvic sleeps on the counter (ADR 0012).
+
+The ticket is the page itself, not a picture of it: plain HTML that slides over the scene as the page goes on scrolling. It is there without JavaScript and without 3D, a screen reader reads it, and its text can be selected. The words of the products are in the HTML too, in `TextVersion.tsx`, as everywhere (ADR 0002).
+
+Four colours and no more: black, white, steel and one green, `#0b5a43`, with small touches of red. The light comes from the shop. The front is painted almost black on its canvases, and only the sign, the windows and a neon shine.
+
+Everything is drawn by the code, like the building (ADR 0008) and the pile (ADR 0011), with React Three Fiber (ADR 0006). The one model is Volvic. What looks expensive is painted:
+
+- The fog of a door is a canvas laid on the glass. Wiping erases it where the finger goes.
+- The wet street reflects a copy of what shines, turned upside down under paving stones that let some of it through.
+- There is no shadow at all.
+
+The scene draws when something changes, and calls `invalidate()` until it rests. Two things move by themselves: the rain, only while the street is in view, and the product of an open door. A visitor who asked for less motion gets no rain, a product that stands still, doors that open at once and a camera that goes from stop to stop.
+
+The page scrolls with a finger that goes up or down, and the fog takes one that goes sideways. This is what `src/scene/followDrag.ts` already does. A finger that scrolls leaves no mark on the glass.
+
+It is built in production, at its own address, before the wheel can give it, as the pile was: in `PORTFOLIOS` first, in `ON_THE_WHEEL` when it is done and Rémy has approved its miniature.
+
+## Considered Options
+
+- **A basket to fill with the projects, printed on the ticket:** rejected by Rémy on 21 December 2026, on the first mock-up. The visitor gained nothing by adding a project to it.
+- **Blue and yellow, as in the first mock-up:** rejected. With the products of every colour it went in all directions, and it looked like a furniture shop.
+- **The brand of a real chain:** rejected. The signs, the products and the logo belong to nobody but this site.
+- **A ticket that only names the steps:** rejected. The other portfolios tell what each step was, and a recruiter reads it there.
+- **The ticket drawn on a canvas in the scene:** rejected. It is the longest text of the portfolio: it would be small on a phone, and written a second time for screen readers.
+- **Real glass, with the transmission of three.js:** rejected. It draws the scene twice at each image, on a phone, for a blur that a painted veil gives.
+- **The `Reflector` of three.js for the wet street:** rejected, for the same reason. Only what shines can be seen in it anyway.
+- **A Blender model for each product:** rejected, as for the pile. Each is a few shapes, and what tells the project is printed on it.
+- **Other products around those of the projects:** rejected. In the first mock-up, they hid the five that matter.
+
+## Consequences
+
+- The domain says where the visitor is, which door is open and how fogged each one is. It is plain TypeScript, built with tests (ADR 0004). The street, the shop and the gestures on the glass are checked by eye, on a phone first.
+- A finger that wipes is the one gesture that a visitor has to discover. Words in the fog and a line under the door say it, and nothing depends on it.
+- What is written in Korean is read by a speaker before the shop joins the wheel. It is only decoration: everything that tells something is in French or in English.
+- A new project is one more fridge, the first after the doors, and one more stop.
+- The pages of the shop keep the limit of weight of the others (`pnpm weight`).
