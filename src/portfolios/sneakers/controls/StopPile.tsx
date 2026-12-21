@@ -10,7 +10,8 @@ interface StopPileProps {
 }
 
 // Why: a colour alone says nothing before the first press. On a phone held upright, the name of the stop in view is
-// written beside it; a wide screen has its cards there, and shows a name under the pointer or the focus.
+// written beside it; a wide screen has its cards there, and shows a name over them under the pointer or the focus. Not
+// over them on a phone: there the card of the gauge can reach the little pile, and is read first.
 const NAME =
   'bg-paper text-ink border-ink pointer-events-none absolute top-1/2 right-full -translate-y-1/2 rounded-xs border px-1.5 py-0.5 text-[0.8125rem] leading-tight font-bold whitespace-nowrap opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 upright:group-aria-[current]:opacity-100 motion-safe:transition-opacity motion-safe:duration-300';
 
@@ -25,7 +26,7 @@ export default function StopPile({ tour, pile }: StopPileProps) {
   return (
     <nav
       aria-label={pile.controls.stops}
-      className={`lying:top-1/2 lying:-translate-y-1/2 absolute top-18 right-1 z-10 motion-safe:transition-[opacity,visibility] motion-safe:duration-300 ${atTheTop} ${whileABoxIsOut}`}
+      className={`lying:top-1/2 lying:-translate-y-1/2 lying:z-10 absolute top-18 right-1 motion-safe:transition-[opacity,visibility] motion-safe:duration-300 ${atTheTop} ${whileABoxIsOut}`}
     >
       <ul>
         {STOPS.map((stop) => (
