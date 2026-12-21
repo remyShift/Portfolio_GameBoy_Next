@@ -92,8 +92,17 @@
 .title {
   position: absolute;
   inset: 1.75rem var(--side) auto;
+  container-type: inline-size;
   font-size: 2.625rem;
   line-height: 1;
+}
+
+/* On one line, smaller when it is long: on two, it would go under the chip. */
+.drawnName {
+  font-size: min(1em, 100cqi / (var(--letters) * var(--letter-width)));
+  white-space: nowrap;
+  /* A letter of the widest long name, in Shrikhand, spaces included. */
+  --letter-width: 0.62;
 }
 
 .invitation {
@@ -234,7 +243,7 @@
 }
 
 .overlay[data-stage='choosing'] .controls {
-  height: 15.5rem;
+  height: 14rem;
   background: linear-gradient(transparent, #0c6545 3rem);
 }
 
@@ -243,23 +252,47 @@
   font-size: 1.9375rem;
 }
 
-.back {
+/* Apart from the others, beside the stand on a phone, beside the cards when there is room. */
+.joker {
   position: absolute;
-  top: 2.625rem;
-  left: 50%;
-  min-height: 2.75rem;
-  padding: 0 1rem;
-  font-size: 1rem;
-  text-decoration: underline;
-  text-decoration-thickness: 1px;
-  text-underline-offset: 0.25em;
-  white-space: nowrap;
-  translate: -50% 0;
+  bottom: calc(100% + 0.25rem);
+  left: var(--side);
+  width: 5.75rem;
+  height: 8.625rem;
+  padding: 3rem 0.375rem 0;
+  background: #17130f;
+  box-shadow: -0.3125rem 0.1875rem 0 #02291c99;
+  color: #fbefd3;
+  font-size: 0.875rem;
+  line-height: 1.05;
+  white-space: normal;
+  rotate: -10deg;
+}
+
+.joker .corner {
+  flex-direction: column;
+  align-items: flex-start;
+  color: #f9b6ca;
+  font-size: 0.6875rem;
+  letter-spacing: 0.04em;
+}
+
+.joker .corner svg {
+  width: 1.5rem;
+}
+
+@media (aspect-ratio >= 5 / 4) and (height >= 32rem) {
+  .joker {
+    top: 4.5rem;
+    right: calc(50% + 14.5rem);
+    bottom: auto;
+    left: auto;
+  }
 }
 
 .cards {
   position: absolute;
-  inset: 5.75rem 0 auto;
+  inset: 4.25rem 0 auto;
   display: flex;
   justify-content: center;
   gap: 0.25rem;
@@ -522,15 +555,19 @@
     font-size: 1.5rem;
   }
 
-  .back {
-    top: 4rem;
-  }
-
   .cards {
-    top: 8rem;
+    top: 4.5rem;
   }
 
+  /* Where the way back to the still wheel is after a spin. */
+  .joker {
+    bottom: -1rem;
+  }
+
+  /* The joker under them keeps the rest of the height, which is short on such a phone. */
   .cards .card {
+    height: min(11.875rem, 100dvh - 13.5rem);
+    padding-bottom: 0;
     font-size: 0.75rem;
   }
 }
