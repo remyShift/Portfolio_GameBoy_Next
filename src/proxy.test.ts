@@ -2,6 +2,7 @@
 import { getRedirectUrl, getRewrittenUrl } from 'next/experimental/testing/server';
 import { NextRequest } from 'next/server';
 import { describe, expect, it } from 'vitest';
+import { ON_THE_WHEEL } from '@/lib/portfolioChoice';
 import proxy from './proxy';
 
 const SITE = 'https://www.remy-shift.dev';
@@ -35,7 +36,9 @@ describe('the home page in a language', () => {
   it.each(['fr', 'en'])('shows the wheel under its own address in %s, even to who has come before', (locale) => {
     const response = visit(`/${locale}`, { ...PERSON, cookie: `portfolio=gameboy; NEXT_LOCALE=${locale}` });
 
-    expect(getRewrittenUrl(response)).toMatch(new RegExp(`^${SITE}/${locale}/(gameboy|door-to-door|sneakers)/wheel$`));
+    expect(ON_THE_WHEEL.map((portfolio) => `${SITE}/${locale}/${portfolio}/wheel`)).toContain(
+      getRewrittenUrl(response),
+    );
     expect(response.headers.has('x-middleware-next')).toBe(false);
   });
 

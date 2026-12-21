@@ -20,7 +20,7 @@ The scene draws when something changes, and calls `invalidate()` until it rests.
 
 The page scrolls with a finger that goes up or down, and the fog takes one that goes sideways. This is what `src/scene/followDrag.ts` already does. A finger that scrolls leaves no mark on the glass.
 
-It is built in production, at its own address, before the wheel can give it, as the pile was: in `PORTFOLIOS` first, in `ON_THE_WHEEL` when it is done and Rémy has approved its miniature.
+It was built in production, at its own address, before the wheel could give it, as the pile was: in `PORTFOLIOS` first, then in `ON_THE_WHEEL` on 21 December 2026, once it was done and Rémy had approved its miniature. With four portfolios the wheel has eight seats, two for each. The miniature in `wheel.blend` is a small building of Seoul, the shop on the ground floor and a floor of bricks over it, because a seat is high and narrow: about 31 KB gzipped, with an empty at the doors where the camera goes in. Its seat is mint, its card in "Cheat" is the ten of spades, and its last image in `shots.ts` has the sign, the awning and the pavement where the page draws them on a phone.
 
 ## Considered Options
 
@@ -38,6 +38,6 @@ It is built in production, at its own address, before the wheel can give it, as 
 
 - The domain says where the visitor is, which door is open and how fogged each one is. It is plain TypeScript, built with tests (ADR 0004). The street, the shop and the gestures on the glass are checked by eye, on a phone first.
 - A finger that wipes is the one gesture that a visitor has to discover. Words in the fog and a line under the door say it, and nothing depends on it.
-- What is written in Korean is read by a speaker before the shop joins the wheel. It is only decoration: everything that tells something is in French or in English.
+- What is written in Korean still has to be read by a speaker. That was meant to come before the shop joined the wheel, and Rémy chose not to wait for it. It is only decoration: everything that tells something is in French or in English.
 - A new project is one more fridge, the first after the doors, and one more stop.
 - The pages of the shop keep the limit of weight of the others (`pnpm weight`).
