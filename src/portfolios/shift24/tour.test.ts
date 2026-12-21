@@ -73,6 +73,20 @@ describe('the ticket', () => {
 describe('the fridges', () => {
   const SECOND = 1;
 
+  it('stay shut until the scene draws them: nothing would move, and the page would be stuck', () => {
+    const { tour, scrollRequest } = tourNotDrawnYet(scrollTo('kasten'));
+
+    tour.openDoor('enigma');
+    expect(tour.isDrawn.get()).toBe(false);
+    expect(tour.opening()).toEqual({ phase: 'shut' });
+    expect(scrollRequest).not.toHaveBeenCalled();
+
+    tour.advance(0);
+    tour.openDoor('enigma');
+    expect(tour.isDrawn.get()).toBe(true);
+    expect(tour.opening()).toMatchObject({ phase: 'opening', project: 'enigma' });
+  });
+
   it('open one at a time, and the page comes in front of the one that opens', () => {
     const { tour, scrollRequest } = tourScrolledTo(scrollTo('kasten'));
 
@@ -146,6 +160,12 @@ describe('the fog on the glass', () => {
 });
 
 function tourScrolledTo(scrolled: number) {
+  const visit = tourNotDrawnYet(scrolled);
+  visit.tour.advance(0);
+  return visit;
+}
+
+function tourNotDrawnYet(scrolled: number) {
   const tour = createTour();
   const scrollRequest = vi.fn();
   tour.onScrollRequest(scrollRequest);

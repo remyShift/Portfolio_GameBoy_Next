@@ -15,9 +15,10 @@ interface FridgeControlsProps {
 /** In front of a fridge: what to do with its fog, then what it sells, and the keyboard's way to open it. */
 export default function FridgeControls({ tour, shop, buttonRef }: FridgeControlsProps) {
   const stop = useObservable(tour.stop);
+  const isDrawn = useObservable(tour.isDrawn);
   const isGlassClear = useObservable(tour.isGlassClear);
   const product = shop.products.find(({ project }) => project === stop);
-  if (!product) return null;
+  if (!product || !isDrawn) return null;
   const { project, name, kind, koreanKind } = product;
 
   return (

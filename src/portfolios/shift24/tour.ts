@@ -57,6 +57,7 @@ export function createTour(): Tour {
     ...doors,
     ...glasses,
     openDoor: (project) => {
+      if (!doors.isDrawn.get()) return;
       goTo(project);
       doors.openDoor(project);
     },
@@ -75,14 +76,16 @@ export function createTour(): Tour {
 }
 
 interface Doors {
+  /** Whether the scene has drawn its first image. Before it, a door would open for ever: only the images move it. */
+  isDrawn: Observed<boolean>;
   opening: () => DoorOpening;
   /** What can be read of the product that is out. Told only when it changes, not at each image. */
   productOut: Observed<ProductOut | null>;
-  /** Opens a fridge and takes its product out, if no other one is open. */
+  /** Opens a fridge and takes its product out, if the scene is there and no other one is open. */
   openDoor: (project: ProjectId) => void;
   /** Puts the product back and shuts the door. */
   closeDoor: () => void;
-  /** Lets some seconds go by. */
+  /** Lets some seconds go by, at each image of the scene. */
   advance: (elapsed: number) => void;
 }
 
@@ -94,6 +97,7 @@ interface DoorsMaking {
 
 function createDoors({ prefersLessMotion, onRequest }: DoorsMaking): Doors {
   let opening: DoorOpening = SHUT;
+  const isDrawn = createObservable(false);
   const productOut = createObservable<ProductOut | null>(null);
   const change = (next: DoorOpening) => {
     opening = next;
@@ -102,6 +106,7 @@ function createDoors({ prefersLessMotion, onRequest }: DoorsMaking): Doors {
   };
 
   return {
+    isDrawn,
     opening: () => opening,
     productOut,
     openDoor: (project) => {
@@ -112,7 +117,10 @@ function createDoors({ prefersLessMotion, onRequest }: DoorsMaking): Doors {
       change(startClosing(opening));
       onRequest();
     },
-    advance: (elapsed) => change(doorAfter(opening, elapsed, { prefersLessMotion: prefersLessMotion() })),
+    advance: (elapsed) => {
+      isDrawn.set(true);
+      change(doorAfter(opening, elapsed, { prefersLessMotion: prefersLessMotion() }));
+    },
   };
 }
 

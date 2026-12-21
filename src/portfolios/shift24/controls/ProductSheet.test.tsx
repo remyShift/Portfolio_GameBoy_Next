@@ -27,6 +27,12 @@ beforeAll(() => {
 
 /** The buttons and the sheet of the shop, the visit at a stop. */
 function renderAt(stop: Stop) {
+  const visit = renderBeforeTheSceneAt(stop);
+  act(() => visit.tour.advance(0));
+  return visit;
+}
+
+function renderBeforeTheSceneAt(stop: Stop) {
   const tour = createTour();
   const onClosed = vi.fn();
   render(
@@ -59,6 +65,13 @@ describe('in front of a fridge', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Ouvrir la porte (Kasten)' }));
 
     expect(tour.opening()).toMatchObject({ project: 'kasten', phase: 'opening' });
+  });
+
+  it('has nothing to rub or to open until the scene is there', () => {
+    renderBeforeTheSceneAt('kasten');
+
+    expect(openButton()).toBeNull();
+    expect(screen.queryByText(SHOP.controls.wipe)).toBeNull();
   });
 
   it.each(['street', 'till'] as const)('has nothing to open at %s', (stop) => {
