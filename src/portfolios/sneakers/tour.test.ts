@@ -28,6 +28,29 @@ describe('the tour of the pile', () => {
   });
 });
 
+describe('the invitation to scroll', () => {
+  it('is there at first', () => {
+    expect(createTour().hasScrolled.get()).toBe(false);
+  });
+
+  it('goes once the page is scrolled, even a little, and does not come back at the top', () => {
+    const tour = createTour();
+
+    tour.followScroll(0.05);
+    tour.followScroll(0);
+
+    expect(tour.hasScrolled.get()).toBe(true);
+  });
+
+  it('is not there when the page opens already scrolled down', () => {
+    const tour = createTour();
+
+    tour.startAt(scrollTo('enigma'));
+
+    expect(tour.hasScrolled.get()).toBe(true);
+  });
+});
+
 describe('a stop asked for without scrolling', () => {
   it('asks the page to scroll there', () => {
     const tour = createTour();

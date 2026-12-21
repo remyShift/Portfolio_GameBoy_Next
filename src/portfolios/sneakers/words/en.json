@@ -90,7 +90,7 @@
   "controls": {
     "open": "Open the {name} box",
     "close": "Put the box back",
-    "goDown": "Go down the stack",
+    "scroll": "Scroll down the stack",
     "stops": "Go to",
     "top": "The top of the stack",
     "career": "My career",

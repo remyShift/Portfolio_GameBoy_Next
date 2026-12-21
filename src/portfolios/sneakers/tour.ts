@@ -20,6 +20,8 @@ export interface Tour {
   place: () => number;
   /** The one in view, or the closest. */
   stop: Observed<Stop>;
+  /** Whether the visitor has scrolled the page at least once: until then, the page invites them to. */
+  hasScrolled: Observed<boolean>;
   /** The page opens scrolled this far, in screens: the camera is already there. */
   startAt: (scrolled: number) => void;
   /** The page is scrolled this far, in screens. */
@@ -85,6 +87,7 @@ export function createTour(): Tour {
 /** Where the visitor goes on the pile, as they scroll the page or ask for a stop. */
 function createItinerary(onChange: () => void) {
   const stop = createObservable<Stop>('top');
+  const hasScrolled = createObservable(false);
   const scrollRequests = createListeners<number>();
   let scrolledPlace = 0;
   let prefersLessMotion = false;
@@ -92,6 +95,7 @@ function createItinerary(onChange: () => void) {
   const followScroll = (scrolled: number) => {
     scrolledPlace = placeAt(scrolled);
     stop.set(closestStopTo(scrolledPlace));
+    if (scrolledPlace > 0) hasScrolled.set(true);
     onChange();
   };
 
@@ -99,6 +103,7 @@ function createItinerary(onChange: () => void) {
     place: () => (prefersLessMotion ? STOPS.indexOf(stop.get()) : scrolledPlace),
     scrolledPlace: () => scrolledPlace,
     stop,
+    hasScrolled,
     startAt: followScroll,
     followScroll,
     goTo: (destination: Stop) => {
