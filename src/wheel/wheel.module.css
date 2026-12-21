@@ -564,7 +564,10 @@
     bottom: -1rem;
   }
 
+  /* The joker under them keeps the rest of the height, which is short on such a phone. */
   .cards .card {
+    height: min(11.875rem, 100dvh - 13.5rem);
+    padding-bottom: 0;
     font-size: 0.75rem;
   }
 }
