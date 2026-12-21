@@ -33,7 +33,7 @@ describe('the keys of the pile', () => {
     expect(tour.stop.get()).toBe('top');
   });
 
-  it('leave the arrows to what keeps them, such as the words over the pile, which they scroll', async () => {
+  it('leave the arrows to what keeps them, such as the story of an open box, which they scroll', async () => {
     const user = userEvent.setup();
     const tour = createScrolledTour();
     renderHook(() => useKeys(tour));

@@ -100,6 +100,14 @@ describe.each(routing.locales)('the empty box in %s', (locale) => {
     expect(text).not.toMatch(/\{\w+\}/);
   });
 
+  it('keeps the address apart in what it says, to be selected whole', () => {
+    const { text, textAroundTheAddress } = pileWordsIn(locale, '2099-03-01').emptyBox;
+    const [before, after] = textAroundTheAddress;
+
+    expect(`${before}${EMAIL_ADDRESS}${after}`).toBe(text);
+    expect(before).toMatch(/2099/);
+  });
+
   it('says that Rémy is available now, once the day has come', () => {
     const { text } = pileWordsIn(locale, '2020-01-01').emptyBox;
 

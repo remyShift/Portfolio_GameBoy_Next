@@ -10,6 +10,7 @@ import { useMotionPreference } from '@/scene/useMotionPreference';
 import { useObservable } from '@/scene/useObservable';
 import { useScrolledTour } from '@/scene/useScrolledTour';
 import BoxSheet from './controls/BoxSheet';
+import EmptyBoxCard from './controls/EmptyBoxCard';
 import GaugeCard from './controls/GaugeCard';
 import LanguageLink from './controls/LanguageLink';
 import OpenBox from './controls/OpenBox';
@@ -116,6 +117,7 @@ function Pile({ tour, pile, onFailure }: PileProps) {
           <GoDown tour={tour} label={pile.controls.goDown} />
           <OpenBox tour={tour} pile={pile} buttonRef={openRef} />
           <GaugeCard tour={tour} pile={pile} onCover={cover.gauge} />
+          <EmptyBoxCard tour={tour} pile={pile} onCover={cover.emptyBox} />
         </div>
         <BoxSheet tour={tour} pile={pile} sheetRef={sheetRef} onCover={cover.story} onClosed={giveTheFocusBack} />
       </div>

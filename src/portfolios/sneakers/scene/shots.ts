@@ -22,9 +22,6 @@ const AZIMUTHS = [-0.46, 0.42, -0.38, 0.46, -0.42];
 /** A phone held upright, or a screen that lies down. */
 export type Screen = 'upright' | 'lying';
 
-// Of the screen, under what will be written at the empty box.
-const COVERED_AT_THE_EMPTY_BOX = 0.3;
-
 function topShot(screen: Screen): Shot {
   const isUpright = screen === 'upright';
   const [height, aside] = isUpright ? [12.2, 0] : [8.6, -0.17];
@@ -61,10 +58,9 @@ function gaugeShot(screen: Screen, gauge: number): Shot {
   };
 }
 
-function emptyBoxShot(screen: Screen): Shot {
+function emptyBoxShot(screen: Screen, covered: number): Shot {
   if (screen === 'lying')
     return { target: [4.4, 1.75, 1.6], azimuth: -0.2, elevation: 0.42, width: 5, height: 7.6, aside: [-0.17, 0] };
-  const covered = COVERED_AT_THE_EMPTY_BOX;
   const height = 7.4 / (1 - covered);
   return { target: [4.5, 1.75, 1.5], azimuth: -0.12, elevation: 0.46, width: 4.5, height, aside: [0, covered / 2] };
 }
@@ -73,7 +69,7 @@ function shotAt(stopNumber: number, { screen, covered }: Pick<Moment, 'screen' |
   const stop = STOPS[stopNumber];
   if (stop === 'top' || stop === undefined) return topShot(screen);
   if (stop === 'gauge') return gaugeShot(screen, covered.gauge);
-  if (stop === 'empty-box') return emptyBoxShot(screen);
+  if (stop === 'empty-box') return emptyBoxShot(screen, covered.emptyBox);
   return boxShot(PILE.indexOf(stop), screen);
 }
 

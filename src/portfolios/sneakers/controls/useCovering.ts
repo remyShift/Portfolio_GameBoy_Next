@@ -6,10 +6,11 @@ export interface Covered {
   /** The story of the box that is out. */
   story: number;
   gauge: number;
+  emptyBox: number;
 }
 
 /** Until the cards are measured, as in the mock-up approved by Rémy. */
-export const COVERED_AT_FIRST: Covered = { story: 0.42, gauge: 0.35 };
+export const COVERED_AT_FIRST: Covered = { story: 0.42, gauge: 0.35, emptyBox: 0.3 };
 // In pixels, under a card on a phone, as in the same mock-up.
 const MARGIN = 12;
 
@@ -23,7 +24,7 @@ export function useCovered() {
     const coverWith = (card: keyof Covered) => (share: number) => {
       if (covered.get()[card] !== share) covered.set({ ...covered.get(), [card]: share });
     };
-    return { story: coverWith('story'), gauge: coverWith('gauge') };
+    return { story: coverWith('story'), gauge: coverWith('gauge'), emptyBox: coverWith('emptyBox') };
   });
   return { covered, cover };
 }
