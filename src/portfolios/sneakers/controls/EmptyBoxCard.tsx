@@ -1,5 +1,5 @@
-import { useState } from 'react';
 import { EMAIL_ADDRESS } from '@/content/facts';
+import { type AddressCopy, useAddressCopy } from '@/content/useAddressCopy';
 import { useObservable } from '@/scene/useObservable';
 import type { PileWords } from '../pileWords';
 import type { Tour } from '../tour';
@@ -40,32 +40,18 @@ export default function EmptyBoxCard({ tour, pile, onCover }: EmptyBoxCardProps)
   );
 }
 
-type Copy = 'not-yet' | 'copied' | 'refused';
-
-/** Copies the address, and says whether the browser let it: it never pretends. */
+/** Copies the address, and says whether the browser let it. */
 function CopyAddress({ controls }: { controls: PileWords['controls'] }) {
-  const [copy, setCopy] = useState<Copy>('not-yet');
-  const labels: Record<Copy, string> = {
+  const { copy, copyAddress } = useAddressCopy();
+  const labels: Record<AddressCopy, string> = {
     'not-yet': controls.copy,
     copied: controls.copied,
     refused: controls.copyRefused,
   };
-  const copyAddress = () =>
-    writeToTheClipboard(EMAIL_ADDRESS).then(
-      () => setCopy('copied'),
-      // The browser refused: the address is still there, to be selected.
-      () => setCopy('refused'),
-    );
 
   return (
     <button type="button" aria-live="polite" onClick={() => void copyAddress()} className={ACTION}>
       {labels[copy]}
     </button>
   );
-}
-
-function writeToTheClipboard(text: string): Promise<void> {
-  // Why: a page served without HTTPS has no clipboard, whatever the types of the browser say.
-  const clipboard: Clipboard | undefined = navigator.clipboard;
-  return clipboard ? clipboard.writeText(text) : Promise.reject(new Error('This browser has no clipboard'));
 }

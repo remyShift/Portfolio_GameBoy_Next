@@ -1,7 +1,7 @@
 import type { CanvasTexture } from 'three';
+import { contextOf, paint, printTexture } from '@/scene/canvases';
 import type { BoxLook } from '../looks';
 import { type Brand, drawMark, drawPattern, type Mark } from './brands';
-import { contextOf, paint, printTexture, shade } from './canvases';
 
 /** What is printed on the cardboard of a box. */
 export interface Printed {
@@ -93,4 +93,17 @@ export function printWall(mark: Mark): CanvasTexture {
   return printTexture({ width: 1536, height: 480 }, (canvas) => {
     drawMark(canvas, mark, { x: 16, y: 16, width: canvas.width - 32, height: canvas.height - 32, colour: '#fff' });
   });
+}
+
+/** Darker at the top, under the lid, and at the bottom, near the floor. */
+function shade(canvas: HTMLCanvasElement) {
+  const gradient = contextOf(canvas).createLinearGradient(0, 0, 0, canvas.height);
+  const darkness: [number, number][] = [
+    [0, 0.34],
+    [0.28, 0],
+    [0.9, 0],
+    [1, 0.16],
+  ];
+  for (const [height, opacity] of darkness) gradient.addColorStop(height, `rgba(0,0,0,${opacity})`);
+  paint(canvas, gradient);
 }

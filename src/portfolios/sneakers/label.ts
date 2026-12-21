@@ -1,5 +1,6 @@
 import type { ProjectId } from '@/content/facts';
-import { periodOf, PILE } from './pile';
+import { periodOf } from '@/content/projectPeriods';
+import { PILE } from './pile';
 import type { Box, PileWords } from './pileWords';
 
 /** What the label on the front of a box says, as a shop would print it for a pair of sneakers. */

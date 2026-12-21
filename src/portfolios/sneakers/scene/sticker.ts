@@ -1,6 +1,6 @@
 import type { CanvasTexture } from 'three';
+import { contextOf, paint, printTexture } from '@/scene/canvases';
 import type { Label } from '../label';
-import { contextOf, paint, printTexture } from './canvases';
 
 /** The fonts of a label, as a style sheet lists them, once they can be drawn. */
 export interface LabelFonts {

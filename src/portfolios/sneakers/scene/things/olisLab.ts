@@ -1,5 +1,5 @@
 import { CylinderGeometry, DoubleSide, Group, MeshPhysicalMaterial, SphereGeometry } from 'three';
-import { contextOf, paint, printTexture } from '../canvases';
+import { contextOf, paint, printTexture } from '@/scene/canvases';
 import { addMesh, cylinder, lathe, standard, type Thing } from './parts';
 
 const BERRY = '#a3123f';

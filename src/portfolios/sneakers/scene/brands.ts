@@ -1,5 +1,5 @@
 import type { ProjectId } from '@/content/facts';
-import { contextOf } from './canvases';
+import { contextOf } from '@/scene/canvases';
 
 /** What a box wears: a project, or the empty box of the visitor. */
 export type Brand = ProjectId | 'empty-box';
