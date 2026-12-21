@@ -20,7 +20,7 @@ Every portfolio has a way back to the wheel, within reach as soon as it opens, w
 
 As long as the wheel is there, a link changes its language in place (ADR 0010): the result stays, and the portfolio under the wheel opens in that language.
 
-The wheel has a look of its own, a gaming table, which belongs to no portfolio: green felt, black lacquer, pink and ivory, an orange seat for the pile, and a typeface that only its pages download. Its seats turn into the colour of the page behind them while the camera goes in.
+The wheel has a look of its own, a gaming table, which belongs to no portfolio: green felt, black lacquer, pink and ivory, a sky-blue seat for the pile, and a typeface that only its pages download. Its seats turn into the colour of the page behind them while the camera goes in.
 
 The server makes the first draw, not the wheel. `src/proxy.ts` picks the portfolio and shows its page with the wheel over it, from an inner route, `/<portfolio>/wheel`. The first spin shows a result that is already there. While the visitor looks at the wheel, what this portfolio needs is downloaded, and it starts when they go in, behind the last image of its miniature. Its words are in the HTML from the beginning. The next draws are made in the browser.
 
