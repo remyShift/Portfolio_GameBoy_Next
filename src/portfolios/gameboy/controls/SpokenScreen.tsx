@@ -7,10 +7,11 @@ import { spokenTextOf } from '../mountain/spokenText';
 export default function SpokenScreen({ gameBoy }: { gameBoy: GameBoy }) {
   const shown = useObservable(gameBoy.mountain.screen);
   const project = useObservable(gameBoy.cartridges.screen);
+  const copy = useObservable(gameBoy.copy);
   const { isLit } = useObservable(gameBoy.screen);
   return (
     <p role="status" className="sr-only">
-      {isLit && (project ? spokenProjectOf(project, gameBoy.copy) : spokenTextOf(shown, gameBoy.copy))}
+      {isLit && (project ? spokenProjectOf(project, copy) : spokenTextOf(shown, copy))}
     </p>
   );
 }

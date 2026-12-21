@@ -103,3 +103,67 @@ describe('the cartridges of the console', () => {
     expect(gameBoy.screen.get().isLit).toBe(true);
   });
 });
+
+describe('the words of the console in another language', () => {
+  const SHORTER = mountainCopyIn('en');
+  const LONGER = mountainCopyIn('fr');
+  let gameBoy: GameBoy;
+
+  beforeEach(() => {
+    gameBoy = createGameBoy(LONGER);
+  });
+
+  it('change where the visitor is: the same place, and the same page', () => {
+    press(gameBoy, 'down', 'a', 'a');
+    const left = gameBoy.mountain.screen.get();
+
+    gameBoy.translate(SHORTER);
+
+    expect(gameBoy.copy.get()).toBe(SHORTER);
+    expect(gameBoy.mountain.screen.get()).toBe(left);
+  });
+
+  it('leave the cartridge in the slot, on its last page when it takes fewer of them', () => {
+    gameBoy.cartridges.pressCartridge('kasten');
+    gameBoy.cartridges.advance(LONG_ENOUGH_TO_LAND);
+    press(gameBoy, 'a', 'right', 'right', 'right');
+    expect(gameBoy.cartridges.screen.get()?.view).toEqual({
+      kind: 'reading',
+      page: LONGER.cartridges.kasten.length - 1,
+    });
+
+    gameBoy.translate(SHORTER);
+
+    expect(gameBoy.cartridges.screen.get()).toEqual({
+      project: 'kasten',
+      view: { kind: 'reading', page: SHORTER.cartridges.kasten.length - 1 },
+    });
+  });
+
+  it.each([
+    { pages: 'as many', pressed: ['a'] },
+    { pages: 'fewer', pressed: ['a', 'right', 'right', 'right'] },
+  ] as const)('leave the light off when the text in view takes $pages pages', ({ pressed }) => {
+    gameBoy.cartridges.pressCartridge('kasten');
+    gameBoy.cartridges.advance(LONG_ENOUGH_TO_LAND);
+    press(gameBoy, ...pressed, 'light');
+    expect(gameBoy.screen.get().isLit).toBe(false);
+
+    gameBoy.translate(SHORTER);
+
+    expect(gameBoy.screen.get().isLit).toBe(false);
+  });
+
+  it('count their own pages from then on', () => {
+    gameBoy.translate(SHORTER);
+    gameBoy.cartridges.pressCartridge('kasten');
+    gameBoy.cartridges.advance(LONG_ENOUGH_TO_LAND);
+
+    press(gameBoy, 'a', 'right', 'right', 'right', 'right');
+
+    expect(gameBoy.cartridges.screen.get()?.view).toEqual({
+      kind: 'reading',
+      page: SHORTER.cartridges.kasten.length - 1,
+    });
+  });
+});

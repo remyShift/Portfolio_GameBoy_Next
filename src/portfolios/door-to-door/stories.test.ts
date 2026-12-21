@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { PROJECTS, TALK_VIDEO_URL } from '@/content/facts';
 import { routing } from '@/i18n/routing';
 import { FLOORS } from './looks';
@@ -29,7 +29,7 @@ describe.each(routing.locales)('the stories behind the doors in %s', (locale) =>
     for (const words of [dates, hook, ...paragraphs]) expect(words).toBeTruthy();
     if (floor === 'your-place') expect(paragraphs).toEqual([]);
     else expect(paragraphs.join(' ').length).toBeGreaterThan(hook.length);
-    expect(JSON.stringify(stories[floor])).not.toContain('{date}');
+    expect(JSON.stringify(stories[floor])).not.toMatch(/\{\w+\}/);
   });
 
   it('lead to the projects and the talk that can be seen somewhere, each in its own words', () => {
@@ -66,6 +66,9 @@ describe.each(routing.locales)('the stories behind the doors in %s', (locale) =>
 });
 
 describe('the dates of the stories', () => {
+  beforeEach(() => void vi.useFakeTimers({ now: new Date('2031-02-12') }));
+  afterEach(() => void vi.useRealTimers());
+
   it('come in the words of each language', () => {
     expect(STORIES.fr['olis-lab'].dates).toBe('septembre 2025 - décembre 2026');
     expect(STORIES.en['olis-lab'].dates).toBe('September 2025 - December 2026');
@@ -88,6 +91,15 @@ describe('the dates of the stories', () => {
     expect(dates).toBe('1er mars 2031');
     expect(hook).toContain('à partir du 1er mars 2031');
     expect(storiesIn('en', '2031-03-01')['your-place'].hook).toContain('from March 1, 2031');
+  });
+
+  it('say at the last door that he is available now once the day has come', () => {
+    vi.setSystemTime('2031-03-01');
+    const { dates, hook } = storiesIn('fr', '2031-03-01')['your-place'];
+
+    expect(dates).toBe('Disponible maintenant');
+    expect(hook).toContain('Je suis disponible maintenant');
+    expect(storiesIn('en', '2031-03-01')['your-place'].dates).toBe('Available now');
   });
 });
 

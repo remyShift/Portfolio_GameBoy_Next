@@ -10,7 +10,7 @@ A door that has answered speaks in two steps. A hook of two or three lines comes
 
 The floors and the other language are in a menu. Its button, at the top right, tells the floor, and a sheet of paper folded like an accordion opens from it. It is drawn with the transforms of the browser, over the scene, for the text to stay text. A large screen that lies down has room for the panel of a lift instead, with the language under the floors. Until 16 December 2026 that panel was on every screen: on a phone held upright it covered a good part of the building, and nothing led to the other language.
 
-The page that opens on a floor, after a change of language or a reload, finds the character already there.
+The page that opens on a floor, after a reload, finds the character already there.
 
 ## Considered Options
 

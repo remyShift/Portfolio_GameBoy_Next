@@ -4,7 +4,7 @@
 // a clean file lets the edit through silently.
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
-import { extname, isAbsolute, join, relative } from 'node:path';
+import { extname, isAbsolute, join, relative, sep } from 'node:path';
 
 const FEEDBACK_EXIT_CODE = 2;
 const ESLINT_FOUND_ERRORS = 1;
@@ -14,29 +14,35 @@ const BASELINE_NOTE =
   'Once a file goes past its baseline count for a rule, ESLint lists every violation of that rule in it: ' +
   'fix the ones this edit introduced, the others are frozen in eslint-suppressions.json.';
 
-const projectDir = process.env.CLAUDE_PROJECT_DIR ?? process.cwd();
-const editedFile = readEditedFile();
+const WORKTREES = join('.claude', 'worktrees');
 
-if (editedFile && isLintedProjectFile(editedFile)) {
-  const feedback = lint(relative(projectDir, editedFile));
+const event = JSON.parse(readFileSync(0, 'utf8'));
+const projectDir = process.env.CLAUDE_PROJECT_DIR ?? process.cwd();
+const checkoutDir = findCheckout(event.cwd ?? projectDir);
+const editedFile = event.tool_input?.file_path;
+
+if (editedFile && isLintedFile(editedFile)) {
+  const feedback = lint(relative(checkoutDir, editedFile));
   if (feedback) giveFeedback(feedback);
 }
 
-function readEditedFile() {
-  const event = JSON.parse(readFileSync(0, 'utf8'));
-  return event.tool_input?.file_path;
+// Claude Code gives the main folder as the project, even to a session that works in one of its
+// worktrees. Each has its own baseline, so a file is only linted by the checkout of the session.
+function findCheckout(sessionDir) {
+  const [worktree] = relative(join(projectDir, WORKTREES), sessionDir).split(sep);
+  return worktree && worktree !== '..' ? join(projectDir, WORKTREES, worktree) : projectDir;
 }
 
-function isLintedProjectFile(file) {
-  const pathInProject = relative(projectDir, file);
-  const insideProject = !pathInProject.startsWith('..') && !isAbsolute(pathInProject);
-  return insideProject && LINTED_EXTENSIONS.has(extname(file));
+function isLintedFile(file) {
+  const path = relative(checkoutDir, file);
+  const isInCheckout = !path.startsWith('..') && !isAbsolute(path) && !path.startsWith(join(WORKTREES, sep));
+  return isInCheckout && LINTED_EXTENSIONS.has(extname(file));
 }
 
-function lint(pathInProject) {
-  const eslint = join(projectDir, 'node_modules', '.bin', 'eslint');
+function lint(path) {
+  const eslint = join(checkoutDir, 'node_modules', '.bin', 'eslint');
   try {
-    execFileSync(eslint, ['--no-warn-ignored', pathInProject], { cwd: projectDir, encoding: 'utf8', stdio: 'pipe' });
+    execFileSync(eslint, ['--no-warn-ignored', path], { cwd: checkoutDir, encoding: 'utf8', stdio: 'pipe' });
     return '';
   } catch (failure) {
     return describeFailure(failure);

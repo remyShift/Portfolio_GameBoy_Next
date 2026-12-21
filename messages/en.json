@@ -1,8 +1,8 @@
 {
   "gameboy": {
     "title": "Rémy Cassagne, developer by sheer stubbornness",
-    "description": "I'm Rémy Cassagne, a React, Next.js and TypeScript developer, and this is my portfolio in a 3D GameBoy. Climb the mountain of my career and explore my projects.",
-    "sharingImage": "Rémy Cassagne, React, Next.js, TypeScript. An open 3D GameBoy, with a mountain on its screen.",
+    "description": "I'm Rémy Cassagne, a developer, and this is my portfolio in a 3D GameBoy. Climb the mountain of my career and explore my projects.",
+    "sharingImage": "Rémy Cassagne. An open 3D GameBoy, with a mountain on its screen.",
     "unavailable": "The 3D GameBoy cannot be shown in this browser.",
     "controls": {
       "console": "GameBoy buttons",
@@ -20,8 +20,8 @@
   },
   "doorToDoor": {
     "title": "Rémy Cassagne, developer by sheer stubbornness",
-    "description": "I'm Rémy Cassagne, a React, Next.js and TypeScript developer, and this is my portfolio in a building drawn in ink. Climb the floors of my career and ring at the doors.",
-    "sharingImage": "Rémy Cassagne, React, Next.js, TypeScript. A building drawn in ink, seen in section, where a character in a cap stands at an open door.",
+    "description": "I'm Rémy Cassagne, a developer, and this is my portfolio in a building drawn in ink. Climb the floors of my career and ring at the doors.",
+    "sharingImage": "Rémy Cassagne. A building drawn in ink, seen in section, where a character in a cap stands at an open door.",
     "unavailable": "The building cannot be shown in this browser.",
     "hint": "Scroll to climb, press a door to ring",
     "floor": "Floor {number}, {name}",
@@ -40,7 +40,11 @@
       "slammed": "{name}: the door is slammed. {refusal} It is slammed again. {refusal} {hook}"
     },
     "refusal": "No.",
-    "invitation": { "write": "Write to me", "copy": "Copy", "copied": "Copied" },
+    "invitation": {
+      "write": "Write to me",
+      "copy": "Copy",
+      "copied": "Copied"
+    },
     "floors": {
       "maximo": "Maximo",
       "school-42": "School 42",
@@ -55,19 +59,33 @@
     },
     "otherLanguage": "Version française"
   },
+  "sneakers": {
+    "title": "Rémy Cassagne, developer by sheer stubbornness",
+    "description": "I'm Rémy Cassagne, a developer, and this is my portfolio in a 3D stack of sneaker boxes. Open the boxes of my projects and measure my career.",
+    "sharingImage": "Rémy Cassagne. A 3D stack of sneaker boxes in every colour, each with its own label.",
+    "unavailable": "The stack of boxes cannot be shown in this browser.",
+    "otherLanguage": "Version française"
+  },
   "wheel": {
+    "title": "Rémy Cassagne, developer: spin the wheel",
+    "description": "A wheel of fortune draws one of the portfolios of Rémy Cassagne, a developer. Throw it, or cheat and pick your card.",
+    "sharingImage": "Rémy Cassagne. Grab the wheel, and fling it! A black, pink and ivory wheel of fortune on green felt, with a GameBoy and a building on its seats, and an ace to cheat.",
     "link": "Spin the wheel",
     "explanation": "A wheel of fortune draws one of my portfolios.",
+    "hint": "Grab the wheel,\nand fling it!",
     "spin": "Spin the wheel",
     "spinAgain": "Spin again",
+    "startOver": "Start over",
     "drawn": "Portfolio drawn:",
     "enter": "Enter",
     "cheat": "Cheat",
-    "choose": "Pick your portfolio",
+    "choose": "Pick your card",
     "backToTheDraw": "Back to the draw",
+    "otherLanguage": "Français",
     "names": {
       "gameboy": "The GameBoy",
-      "door-to-door": "The building"
+      "door-to-door": "The building",
+      "sneakers": "The pile"
     }
   }
 }

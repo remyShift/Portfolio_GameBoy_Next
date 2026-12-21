@@ -1,9 +1,10 @@
 import { AVAILABLE_FROM, CAREER, type Period, type ProjectId, PROJECTS, TALK_VIDEO_URL } from '@/content/facts';
+import { type AvailabilityWords, sayAvailability } from '@/content/availability';
+import { writePeriods } from '@/content/periods';
+import { keepMarksWithTheirWord } from '@/content/punctuation';
 import { nameStacks } from '@/content/stackNames';
-import { writeLongDate } from '@/lib/longDate';
 import type { Locale } from '@/types/locale';
 import { type Floor, recordOfFloors } from './looks';
-import { writePeriods } from './periods';
 import en from './words/en.json';
 import fr from './words/fr.json';
 
@@ -47,6 +48,7 @@ const FACTS: Record<Floor, FloorFacts> = {
 };
 
 interface Words {
+  availability: AvailabilityWords;
   floors: Record<Floor, { hook: string; story: string[] }>;
   links: Partial<Record<Floor, string>>;
   pictures: Partial<Record<Floor, string>>;
@@ -57,16 +59,16 @@ const NO_PROJECT: Partial<(typeof PROJECTS)[ProjectId]> = {};
 const WORDS: Record<Locale, Words> = { en, fr };
 
 export function storiesIn(locale: Locale, availableFrom = AVAILABLE_FROM): Stories {
-  const { floors, links, pictures, videos } = WORDS[locale];
-  const availability = writeLongDate(locale, availableFrom);
-  const say = (text: string) => keepMarksWithTheirWord(text.replace('{date}', availability));
+  const { availability, floors, links, pictures, videos } = WORDS[locale];
+  const { when, text: start } = sayAvailability(availability, { locale, availableFrom });
+  const say = (text: string) => keepMarksWithTheirWord(text.replace('{availability}', start));
 
   return recordOfFloors((floor) => {
     const { periods, project, url } = FACTS[floor];
     const { stacks, link = url, image, video } = project ? PROJECTS[project] : NO_PROJECT;
     const [label, pictured, filmed] = [links[floor], pictures[floor], videos[floor]];
     return {
-      dates: floor === 'your-place' ? availability : writePeriods(locale, periods),
+      dates: floor === 'your-place' ? when : writePeriods(locale, periods),
       hook: say(floors[floor].hook),
       paragraphs: floors[floor].story.map(say),
       stack: stacks ? nameStacks(stacks) : null,
@@ -75,11 +77,4 @@ export function storiesIn(locale: Locale, availableFrom = AVAILABLE_FROM): Stori
       video: video && filmed ? { address: video.file, poster: video.poster, description: say(filmed) } : null,
     };
   });
-}
-
-const UNBREAKABLE_SPACE = ' ';
-
-/** French sets a space before some marks and after an opening quote: no line ends there. */
-function keepMarksWithTheirWord(text: string): string {
-  return text.replaceAll(/ (?=[:;?!»])/g, UNBREAKABLE_SPACE).replaceAll('« ', `«${UNBREAKABLE_SPACE}`);
 }

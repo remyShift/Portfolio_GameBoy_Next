@@ -2,24 +2,16 @@
 
 import { useEffect, useLayoutEffect, useRef } from 'react';
 import { extend, type RootState, useFrame, useThree } from '@react-three/fiber';
-import {
-  Color,
-  DirectionalLight,
-  Euler,
-  Mesh,
-  type Object3D,
-  PlaneGeometry,
-  ShadowMaterial,
-  type Texture,
-} from 'three';
+import { DirectionalLight, Euler, MathUtils, Mesh, type Object3D, PlaneGeometry, ShadowMaterial } from 'three';
 import SceneCanvas from '@/scene/SceneCanvas';
 import { useModel } from '@/scene/useModel';
 import { useReflections } from '@/scene/useReflections';
 import { type Draw, SEATS } from '../draw';
 import { pegCountFor } from '../seats';
+import { ENTRY_SECONDS } from '../stages';
 import { assembleWheel, type Wheel as AssembledWheel } from './assembleWheel';
 import { type Moment, momentAfter, STARTING_MOMENT } from './moment';
-import { createGoldStudio, createLightRoom } from './rooms';
+import { createLightRoom } from './rooms';
 import { FIELD_OF_VIEW, placeCamera, shotAt, shotsFor, viewOf } from './shots';
 import { useHand } from './useHand';
 
@@ -29,8 +21,8 @@ export const WHEEL_MODEL = '/models/wheel.glb';
 
 const SCENE_OPTIONS = {
   camera: { fov: FIELD_OF_VIEW, near: 0.2, far: 90 },
-  // The background is the one of the page, for the last image of the wheel to be whole.
-  scene: { background: new Color('#d9d6d1'), environmentIntensity: 0.55, environmentRotation: new Euler(0, 0.85, 0) },
+  // No background: the felt is in the style sheet, and is there before the wheel.
+  scene: { environmentIntensity: 0.45, environmentRotation: new Euler(0, 0.85, 0) },
   // Why: the softer ones compare depths in a way that Safari gets wrong, seen in the
   // simulator of an iPhone: all the ground turns dark.
   shadows: 'basic' as const,
@@ -54,7 +46,7 @@ export default function WheelScene({ onFailure, ...drawn }: WheelSceneProps) {
       {model && <Wheel model={model} {...drawn} />}
       <mesh rotation-x={-Math.PI / 2} position-y={GROUND} receiveShadow>
         <planeGeometry args={[80, 80]} />
-        <shadowMaterial opacity={0.18} />
+        <shadowMaterial color="#02291c" opacity={0.62} toneMapped={false} />
       </mesh>
     </SceneCanvas>
   );
@@ -67,8 +59,9 @@ function Light() {
     <>
       {reflections && <primitive object={reflections} attach="environment" />}
       <directionalLight
-        position={[-5, 9, 9]}
-        intensity={1.4}
+        position={[-9, 6.2, 6]}
+        color="#fff1d6"
+        intensity={2.6}
         castShadow
         shadow-mapSize={[2048, 2048]}
         shadow-camera-left={-6}
@@ -76,9 +69,10 @@ function Light() {
         shadow-camera-top={6}
         shadow-camera-bottom={-6}
         shadow-camera-near={1}
-        shadow-camera-far={30}
+        shadow-camera-far={40}
         shadow-normalBias={0.02}
       />
+      <directionalLight position={[-2, 5, 10]} intensity={0.5} />
     </>
   );
 }
@@ -87,12 +81,7 @@ interface WheelProps extends Omit<WheelSceneProps, 'onFailure'> {
   model: Object3D;
 }
 
-function Wheel({ model, ...drawn }: WheelProps) {
-  const gold = useReflections(createGoldStudio);
-  return gold && <TurningWheel model={model} gold={gold} {...drawn} />;
-}
-
-function TurningWheel({ model, gold, draw, onLeave }: WheelProps & { gold: Texture }) {
+function Wheel({ model, draw, onLeave }: WheelProps) {
   const wheelRef = useRef<AssembledWheel>(null);
   const momentRef = useRef<Moment>(STARTING_MOMENT);
   const isDrawnRef = useRef(false);
@@ -100,10 +89,10 @@ function TurningWheel({ model, gold, draw, onLeave }: WheelProps & { gold: Textu
   useHand(draw);
 
   useLayoutEffect(() => {
-    const wheel = assembleWheel(model, SEATS, gold);
+    const wheel = assembleWheel(model, SEATS);
     wheelRef.current = wheel;
     return wheel.dispose;
-  }, [model, gold]);
+  }, [model]);
 
   useEffect(() => draw.stage.subscribe(invalidate), [draw, invalidate]);
 
@@ -114,14 +103,17 @@ function TurningWheel({ model, gold, draw, onLeave }: WheelProps & { gold: Textu
     // Why: the first drawing takes the longest. The visitor can turn the wheel from the next one on.
     if (isDrawnRef.current) draw.show();
     isDrawnRef.current = true;
-    const moment = momentAfter(momentRef.current, draw, { elapsed, pegCount: PEG_COUNT });
+    const before = momentRef.current;
+    const moment = momentAfter(before, draw, { elapsed, pegCount: PEG_COUNT });
     momentRef.current = moment;
     wheel.body.rotation.z = -moment.turns * 2 * Math.PI;
     wheel.pointer.rotation.z = moment.pointer;
+    wheel.turnIntoPage(draw.portfolio.get(), MathUtils.smoothstep(moment.entering, 0, ENTRY_SECONDS));
     aimCamera(scene, { wheel, draw, moment });
 
-    if (moment.stage === 'leaving') onLeave(pictureOf(scene));
-    else if (moment.stage === 'waiting' || !moment.isAtRest) scene.invalidate();
+    // Why once: the wheel can be drawn again while the browser leaves, and each departure is a page to go back through.
+    if (moment.stage === 'leaving' && before.stage !== 'leaving') onLeave(pictureOf(scene));
+    if (moment.stage === 'waiting' || !moment.isAtRest) scene.invalidate();
   });
 
   return <primitive object={model} />;

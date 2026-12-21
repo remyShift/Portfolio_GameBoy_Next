@@ -1,8 +1,8 @@
 {
   "gameboy": {
     "title": "Rémy Cassagne, développeur par obstination",
-    "description": "Le portfolio de Rémy Cassagne, développeur React, Next.js et TypeScript, dans une GameBoy en 3D. Grimpe la montagne de son parcours et découvre ses projets.",
-    "sharingImage": "Rémy Cassagne, React, Next.js, TypeScript. Une GameBoy en 3D, ouverte, avec une montagne sur son écran.",
+    "description": "Le portfolio de Rémy Cassagne, développeur, dans une GameBoy en 3D. Grimpe la montagne de son parcours et découvre ses projets.",
+    "sharingImage": "Rémy Cassagne. Une GameBoy en 3D, ouverte, avec une montagne sur son écran.",
     "unavailable": "La GameBoy 3D ne peut pas s'afficher dans ce navigateur.",
     "controls": {
       "console": "Boutons de la GameBoy",
@@ -20,8 +20,8 @@
   },
   "doorToDoor": {
     "title": "Rémy Cassagne, développeur par obstination",
-    "description": "Le portfolio de Rémy Cassagne, développeur React, Next.js et TypeScript, dans un immeuble dessiné à l'encre. Monte les étages de son parcours et sonne aux portes.",
-    "sharingImage": "Rémy Cassagne, React, Next.js, TypeScript. Un immeuble dessiné à l'encre, vu en coupe, où un personnage à casquette se tient devant une porte ouverte.",
+    "description": "Le portfolio de Rémy Cassagne, développeur, dans un immeuble dessiné à l'encre. Monte les étages de son parcours et sonne aux portes.",
+    "sharingImage": "Rémy Cassagne. Un immeuble dessiné à l'encre, vu en coupe, où un personnage à casquette se tient devant une porte ouverte.",
     "unavailable": "L'immeuble ne peut pas s'afficher dans ce navigateur.",
     "hint": "Défile pour monter, touche une porte pour sonner",
     "floor": "Étage {number}, {name}",
@@ -40,7 +40,11 @@
       "slammed": "{name} : la porte claque. {refusal} Elle claque encore. {refusal} {hook}"
     },
     "refusal": "Non.",
-    "invitation": { "write": "M'écrire", "copy": "Copier", "copied": "Copiée" },
+    "invitation": {
+      "write": "M'écrire",
+      "copy": "Copier",
+      "copied": "Copiée"
+    },
     "floors": {
       "maximo": "Maximo",
       "school-42": "École 42",
@@ -55,19 +59,33 @@
     },
     "otherLanguage": "English version"
   },
+  "sneakers": {
+    "title": "Rémy Cassagne, développeur par obstination",
+    "description": "Le portfolio de Rémy Cassagne, développeur, dans une pile de boîtes à sneakers en 3D. Ouvre les boîtes de ses projets et mesure son parcours.",
+    "sharingImage": "Rémy Cassagne. Une pile de boîtes à sneakers en 3D, de toutes les couleurs, chacune avec son étiquette.",
+    "unavailable": "La pile de boîtes ne peut pas s'afficher dans ce navigateur.",
+    "otherLanguage": "English version"
+  },
   "wheel": {
+    "title": "Rémy Cassagne, développeur : lance la roue",
+    "description": "Une roue de la fortune tire au sort un des portfolios de Rémy Cassagne, développeur. Lance-la, ou triche et choisis ta carte.",
+    "sharingImage": "Rémy Cassagne. Attrape la roue, et lance ! Une roue de la fortune noire, rose et ivoire sur un tapis vert, avec une GameBoy et un immeuble sur ses cases, et un as pour tricher.",
     "link": "Relancer la roue",
     "explanation": "Une roue de la fortune tire au sort un de mes portfolios.",
+    "hint": "Attrape la roue,\net lance !",
     "spin": "Fais tourner la roue",
     "spinAgain": "Relancer",
+    "startOver": "Recommencer",
     "drawn": "Portfolio tiré au sort :",
     "enter": "Entrer",
     "cheat": "Tricher",
-    "choose": "Choisis ton portfolio",
+    "choose": "Choisis ta carte",
     "backToTheDraw": "Revenir au tirage",
+    "otherLanguage": "English",
     "names": {
       "gameboy": "La GameBoy",
-      "door-to-door": "L'immeuble"
+      "door-to-door": "L'immeuble",
+      "sneakers": "La pile"
     }
   }
 }

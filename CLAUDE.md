@@ -2,14 +2,14 @@
 
 # Portfolio
 
-Rémy's personal portfolio, live on `remy-shift.dev` (Vercel). Today it is one 3D GameBoy, which replaced a 2D one drawn in CSS. It is becoming several portfolios with the same projects and a different world each. On a first visit the visitor spins a wheel that draws one of them. `README.md` covers setup; the decisions and their reasons are in `docs/adr/`: read the ones that govern an area before touching it.
+Rémy's personal portfolio, live on `remy-shift.dev` (Vercel). Today it is one 3D GameBoy, which replaced a 2D one drawn in CSS. It is becoming several portfolios with the same projects and a different world each. Each one has its own address, and the home page is a wheel that draws one of them. `README.md` covers setup; the decisions and their reasons are in `docs/adr/`: read the ones that govern an area before touching it.
 
 ## Stack
 
 - Next.js 16 (App Router, Turbopack), React 19, TypeScript 6 in strict mode
 - React Three Fiber on top of three.js for the scenes (ADR 0006)
 - Tailwind 4, configured in the style sheet of each portfolio (`src/portfolios/gameboy/gameboy.css`)
-- next-intl 4: `en` by default without a prefix, `fr` under `/fr`. Next 16 calls the middleware a proxy: `src/proxy.ts`
+- next-intl 4: every address starts with its language, `/en` or `/fr`, and `/` leads to one of them. Next 16 calls the middleware a proxy: `src/proxy.ts`
 - Vitest with Testing Library, ESLint 10 (flat config), Prettier
 - Node 22, fixed by `engines` in `package.json`, which Vercel follows. pnpm only, never npm or yarn
 
@@ -18,15 +18,18 @@ Versions here are majors: `package.json` is the reference. This Next.js may diff
 ## Architecture
 
 - `src/app/(gameboy-3d)/`: routes, thin. One group per portfolio, each with its own root layout, CSS and fonts (ADR 0001). There is no API route.
+- `src/app/(<group>)/[locale]/<name>/`: the address of a portfolio, `/fr/gameboy` for instance. `/[locale]/page.tsx` is the home page as robots read it, with the words of the GameBoy: a person gets the wheel there.
 - The addresses of the former 2D GameBoy redirect to the home page, from `next.config.mjs`.
 - `src/app/global-not-found.tsx` and `src/app/global-error.tsx`: what answers when no root layout does.
-- `src/portfolios/gameboy/`: the 3D GameBoy, the home page in both languages. `TextVersion.tsx` puts its words in the HTML, for search engines, screen readers and browsers without 3D (ADR 0002).
+- `src/portfolios/gameboy/`: the 3D GameBoy. `TextVersion.tsx` puts its words in the HTML, for search engines, screen readers and browsers without 3D (ADR 0002).
 - `src/portfolios/gameboy/music/`: its background music, written as notes and played with Web Audio, without any sound file.
-- `src/portfolios/door-to-door/`: the second portfolio, a building drawn with ink where each floor is a step of the career. It answers on the home page for who got it from the wheel, or by the link `/?portfolio=door-to-door`. The page climbs it as it scrolls (ADR 0008). The domain says where the character is and what the doors do: `plan.ts` and `route.ts` for the building, `tour.ts` for what the visitor asks. `scene/` draws it, the character in sheets of paper (ADR 0007), the building in `scene/building/` and what is behind its doors in `scene/rooms/`. `reading.ts` says what can be read at a door, `stories.ts` joins the words of `words/` with the shared facts, and `TextVersion.tsx` puts them in the HTML.
-- `src/scene/`: what every 3D scene shares, with React Three Fiber (ADR 0006): the canvas, the loading of a model, the framing of the camera, the drag of the pointer, the keys of the keyboard.
-- `src/content/facts.ts`: the facts that every portfolio shares (ADR 0003): projects, career, availability, email. `messages/*.json`: titles, descriptions and labels, one namespace per portfolio. The copy of a portfolio lives with it (ADR 0003): `src/portfolios/gameboy/mountain/words/`, `src/portfolios/door-to-door/words/`.
-- `src/proxy.ts`: which portfolio answers on the home page, from a cookie, a `?portfolio=` link or a draw (ADR 0002). The rules are in `src/lib/portfolioChoice.ts`, where a new portfolio is one name, and `src/lib/audience.ts` says who gets no draw.
-- `src/wheel/`: the wheel in front of the portfolio on a first visit, until the visitor goes in (ADR 0002). It belongs to no portfolio and imports none: `src/app/fetchPortfolio.ts` knows what each one has to load. `draw.ts` says what the visitor can do, with `stages.ts` for where they are and `turning.ts` for the wheel itself, `hand.ts` what a finger does to it, `arrival.ts` whether it comes at all, `seats.ts` and `spin.ts` where it stops, and `scene/` draws it. The server makes the first draw, loaded under the wheel in `src/app/(<group>)/[locale]/<name>/wheel/`. Another portfolio is another page: `handover.ts` gives it the last image of the wheel, and `WheelView.tsx` shows it there until its scene is drawn. Every portfolio has a link back to the wheel, `WheelLink.tsx` in its `controls/`, with the same name and the same icon drawn in its own way.
+- `src/portfolios/door-to-door/`: the second portfolio, a building drawn with ink where each floor is a step of the career. The page climbs it as it scrolls (ADR 0008). The domain says where the character is and what the doors do: `plan.ts` and `route.ts` for the building, `tour.ts` for what the visitor asks. `scene/` draws it, the character in sheets of paper (ADR 0007), the building in `scene/building/` and what is behind its doors in `scene/rooms/`. `reading.ts` says what can be read at a door, `stories.ts` joins the words of `words/` with the shared facts, and `TextVersion.tsx` puts them in the HTML.
+- `src/portfolios/sneakers/`: the third portfolio: a pile of shoe boxes drawn by the code, one for each project, with the career on a foot gauge at its foot and an empty box for the contact. The page goes down the pile as it scrolls, and a box opens on its project (ADR 0011). It joined the wheel on 21 December 2026, while its gauge and its empty box were still being built. `pileWords.ts` joins the words of `words/` with the shared facts, and `TextVersion.tsx` puts them in the HTML, which the page shows until its scene comes.
+- `src/language/`: the language that the visitor reads. Each page holds the words of both, `inEveryLanguage` on the server and `useWords` in the browser, and changes in place (ADR 0010). It keeps the address, the cookie and the title of the tab in step.
+- `src/scene/`: what every 3D scene shares, with React Three Fiber (ADR 0006): the canvas, the loading of a model and of a font, the framing of the camera, the drag of the pointer, the keys of the keyboard.
+- `src/content/facts.ts`: the facts that every portfolio shares (ADR 0003): projects, career, availability, email. `availability.ts` says when Rémy is available: from a date, then now, without any deployment, because the pages are made again every hour (ADR 0009). `messages/*.json`: titles, descriptions and labels, one namespace per portfolio. The copy of a portfolio lives with it (ADR 0003): `src/portfolios/gameboy/mountain/words/`, `src/portfolios/door-to-door/words/`.
+- `src/proxy.ts`: what the site answers at an address: the language of `/`, the draw of the home page, the links from before the portfolios had an address (ADR 0002). The rules are in `src/lib/siteAnswer.ts` and the addresses in `src/lib/addresses.ts`. A new portfolio is one name in `PORTFOLIOS`, in `src/lib/portfolioChoice.ts`, which gives it an address, then in `ON_THE_WHEEL` when the wheel can give it (ADR 0011). `src/lib/audience.ts` says who gets no draw.
+- `src/wheel/`: the wheel of the home page, over a portfolio until the visitor goes in (ADR 0002). It belongs to no portfolio and imports none: `src/app/fetchPortfolio.ts` knows what each one has to load. `draw.ts` says what the visitor can do, with `stages.ts` for where they are and `turning.ts` for the wheel itself, `hand.ts` what a finger does to it, `arrival.ts` whether it comes at all, `seats.ts` and `spin.ts` where it stops, and `scene/` draws it. The server makes the first draw, loaded under the wheel in `src/app/(<group>)/[locale]/<name>/wheel/`. `entrance.ts` is the way in: the page takes the address of the portfolio under the wheel, and another portfolio is another page, which `WheelView.tsx` covers with the last image of the wheel until its scene is drawn. In the layout of every portfolio, `PageHistory.tsx` opens the page again when the back button changes its address. Every portfolio has a link back to the wheel, `WheelLink.tsx` in its `controls/`, with the same name and the same icon drawn in its own way.
 - `src/lib/`: the addresses of the site, the choice of a portfolio and the sound, without React. Storage goes through `browserStorage.ts`: a browser can refuse it, and the site must still work. `src/types/`: the languages of the site.
 
 A new architectural decision gets its own ADR, next number, same shape as the others: the decision as title, a paragraph, `## Considered Options`, then `## Consequences` when there are some.
@@ -38,7 +41,7 @@ A new architectural decision gets its own ADR, next number, same shape as the ot
 - The domain is what the site decides: the choice of a portfolio, the content in both languages, the state behind a scene. It is plain TypeScript, without React or three.js. Rendering, 3D and animation are checked by eye: no end-to-end suite, no test on how things look.
 - A bug in the domain starts with a test that reproduces it.
 - Tests run real code. A mock only stands at a boundary the test cannot cross: the network, the clock. Assert what the user or the caller gets, not how the code got there.
-- **Done means all of these pass**: `pnpm lint`, `pnpm format:check`, `pnpm typecheck`, `pnpm test`, `pnpm build`. `pnpm format` applies Prettier. The build needs no secret.
+- **Done means all of these pass**: `pnpm lint`, `pnpm format:check`, `pnpm typecheck`, `pnpm test`, `pnpm build`, then `pnpm weight`, which refuses a page that sends too much JavaScript: its limit is in `scripts/check-page-weight.mjs`. `pnpm format` applies Prettier. The build needs no secret.
 - If `pnpm build` crashes inside Turbopack for no clear reason, delete `.next` and try again: a stale cache does that.
 
 ## Code
@@ -65,7 +68,7 @@ Also:
 ## Areas that demand rigor
 
 - **Contact**: there is no form. Visitors write by email, to the address of `src/content/facts.ts`. The site reads no environment variable and holds no secret.
-- **SEO**: every page sets its own description and canonical, in both languages.
+- **SEO**: every page sets its own description and its own card. The home page in each language is the only canonical address (ADR 0002).
 - **Languages**: a string added in one language is added in the other in the same change. Tests hold both the messages and the content to that.
 - **Accessibility**: one `<h1>` per page, `aria-hidden` and `alt=""` on decoration, everything reachable from the keyboard, `prefers-reduced-motion` respected.
 - **Sound on phones**: audio only starts from a user gesture. `src/lib/retroAudio.ts` explains why; check any change there on a real iPhone.

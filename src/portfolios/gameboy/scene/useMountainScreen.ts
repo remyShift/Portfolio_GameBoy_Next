@@ -5,6 +5,7 @@ import { useFrame, useThree } from '@react-three/fiber';
 import { CanvasTexture, type Object3D, SRGBColorSpace } from 'three';
 import { approach } from '@/scene/approach';
 import { followBeat } from '@/scene/followBeat';
+import { fontReady } from '@/scene/fontReady';
 import { useObservable } from '@/scene/useObservable';
 import type { Visitor } from '../consoleMotion';
 import type { GameBoy } from '../gameBoy';
@@ -13,7 +14,6 @@ import { materialOf } from './nodes';
 import type { ProjectPictures } from './cartridges/useProjectPictures';
 import { pointOf, viewTopFor } from './picture/geography';
 import { createMountainPicture, type MountainFrame } from './picture/mountainPicture';
-import { LETTER } from './picture/pixels';
 
 // Slow on purpose: each beat draws the whole scene again.
 const MILLISECONDS_PER_BEAT = 300;
@@ -33,7 +33,7 @@ interface Surroundings {
 /** Shows the mountain on the screen of the model, or the project of the cartridge, and draws again only what changes. */
 export function useMountainScreen(model: Object3D, gameBoy: GameBoy, { visitorRef, pictures }: Surroundings) {
   const { mountain } = gameBoy;
-  const [picture] = useState(() => createScreenPicture(gameBoy));
+  const [picture] = useState(createScreenPicture);
   const drawnRef = useRef<MountainFrame | null>(null);
   const viewTopRef = useRef(topOfView(gameBoy));
   const beatRef = useBeat(gameBoy);
@@ -43,9 +43,10 @@ export function useMountainScreen(model: Object3D, gameBoy: GameBoy, { visitorRe
   useLight(model, gameBoy);
   useEffect(() => mountain.screen.subscribe(invalidate), [mountain, invalidate]);
   useEffect(() => gameBoy.cartridges.screen.subscribe(invalidate), [gameBoy, invalidate]);
+  useEffect(() => gameBoy.copy.subscribe(invalidate), [gameBoy, invalidate]);
 
   useEffect(() => {
-    void document.fonts.load(`${LETTER}px ${picture.fontFamily}`).then(() => {
+    void fontReady({ families: picture.fontFamily, weight: 400 }).then(() => {
       drawnRef.current = null;
       invalidate();
     });
@@ -92,9 +93,10 @@ interface Surface extends Pick<MountainFrame, 'viewTop' | 'beat'> {
   pictures: ProjectPictures;
 }
 
-function frameOf({ mountain, cartridges, screen }: GameBoy, { viewTop, beat, pictures }: Surface): MountainFrame {
+function frameOf({ copy, mountain, cartridges, screen }: GameBoy, { viewTop, beat, pictures }: Surface): MountainFrame {
   const project = cartridges.screen.get();
   return {
+    copy: copy.get(),
     screen: mountain.screen.get(),
     climber: mountain.climber.get(),
     tint: screen.get().tint,
@@ -106,10 +108,10 @@ function frameOf({ mountain, cartridges, screen }: GameBoy, { viewTop, beat, pic
   };
 }
 
-function createScreenPicture({ copy }: GameBoy) {
+function createScreenPicture() {
   // The name that next/font gives to the font of the page.
   const fontFamily = getComputedStyle(document.documentElement).getPropertyValue('--font-press-start');
-  const { canvas, draw } = createMountainPicture(copy, fontFamily);
+  const { canvas, draw } = createMountainPicture(fontFamily);
   const texture = new CanvasTexture(canvas);
   texture.colorSpace = SRGBColorSpace;
   // As for any picture set by hand on a glTF model.
@@ -132,6 +134,7 @@ function topOfView({ mountain }: GameBoy): number {
 
 function isSameFrame(one: MountainFrame, other: MountainFrame): boolean {
   return (
+    one.copy === other.copy &&
     one.screen === other.screen &&
     one.climber === other.climber &&
     one.project === other.project &&

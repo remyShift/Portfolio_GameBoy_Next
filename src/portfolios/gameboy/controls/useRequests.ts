@@ -1,17 +1,13 @@
 import { useEffect } from 'react';
-import { useLocale } from 'next-intl';
 import { EMAIL_ADDRESS, PROJECTS, TALK_VIDEO_URL } from '@/content/facts';
-import { usePathname, useRouter } from '@/i18n/navigation';
-import { otherLocaleThan } from '@/i18n/routing';
-import { linkToTheWheel } from '@/lib/portfolioLinks';
+import { useLanguage } from '@/language/useLanguage';
+import { addressOf } from '@/lib/addresses';
 import { createAfterClick } from '@/scene/afterClick';
 import type { GameBoy } from '../gameBoy';
 
 /** Does outside the console what the visitor asked for on its screen. */
 export function useRequests({ mountain, cartridges }: GameBoy) {
-  const locale = useLocale();
-  const router = useRouter();
-  const pathname = usePathname();
+  const language = useLanguage();
 
   useEffect(() => {
     const afterClick = createAfterClick();
@@ -23,17 +19,15 @@ export function useRequests({ mountain, cartridges }: GameBoy) {
     const stopListening = mountain.onRequest(({ kind }) => {
       if (kind === 'watch-talk') openTab(TALK_VIDEO_URL);
       if (kind === 'write-email') afterClick.run(() => void writeEmail(mountain.confirmCopy));
-      if (kind === 'change-language') {
-        router.replace(pathname, { locale: otherLocaleThan(locale), scroll: false });
-      }
-      if (kind === 'leave-for-the-wheel') window.location.assign(linkToTheWheel('gameboy'));
+      if (kind === 'change-language') language.change();
+      if (kind === 'leave-for-the-wheel') window.location.assign(addressOf('wheel', language.locale.get()));
     });
     return () => {
       stopListening();
       stopListeningToLinks();
       afterClick.stop();
     };
-  }, [mountain, cartridges, locale, router, pathname]);
+  }, [mountain, cartridges, language]);
 }
 
 /** Copies the address too: without a mail app, opening one does nothing. */

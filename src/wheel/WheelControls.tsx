@@ -1,25 +1,33 @@
 'use client';
 
-import { type KeyboardEvent, type RefObject, useEffect, useRef } from 'react';
-import { type Portfolio, PORTFOLIOS } from '@/lib/portfolioChoice';
+import { type ComponentProps, type KeyboardEvent, type RefObject, useEffect, useRef } from 'react';
+import { type PortfolioOnTheWheel, ON_THE_WHEEL } from '@/lib/portfolioChoice';
 import { useObservable } from '@/scene/useObservable';
 import type { Draw } from './draw';
+import PlayingCard from './PlayingCard';
+import { PRESS } from './spin';
 import styles from './wheel.module.css';
 
 export interface WheelWords {
+  /** Of the tab. */
+  title: string;
   explanation: string;
+  /** Under the hand that shows the gesture. */
+  hint: string;
   spin: string;
   spinAgain: string;
+  /** Back to the still wheel. */
+  startOver: string;
   /** Before the name of the one that the wheel gives, for who listens to the page. */
   drawn: string;
   enter: string;
   cheat: string;
   choose: string;
   backToTheDraw: string;
-  names: Record<Portfolio, string>;
+  /** The name of the other language, in that language. */
+  otherLanguage: string;
+  names: Record<PortfolioOnTheWheel, string>;
 }
-
-const A_PRESS = { direction: 1, isThrown: false } as const;
 
 interface WheelControlsProps {
   draw: Draw;
@@ -61,14 +69,15 @@ function Result({ draw, words }: WheelControlsProps) {
 }
 
 function StillWheel({ draw, words }: WheelControlsProps) {
+  const isHeld = useObservable(draw.isHeld);
+
   return (
     <>
-      <button type="button" className={styles.main} onClick={() => draw.launch(A_PRESS)}>
-        {words.spin}
-      </button>
-      <button type="button" className={styles.other} onClick={draw.openChoice}>
-        {words.cheat}
-      </button>
+      <p aria-hidden="true" data-held={isHeld} className={styles.invitation}>
+        {words.hint}
+      </p>
+      <LaunchButton draw={draw} label={words.spin} />
+      <CheatCard draw={draw} words={words} />
     </>
   );
 }
@@ -76,32 +85,50 @@ function StillWheel({ draw, words }: WheelControlsProps) {
 function StoppedWheel({ draw, words }: WheelControlsProps) {
   return (
     <>
-      <button type="button" className={styles.main} onClick={draw.enter}>
-        {words.enter}
+      <button type="button" className={styles.chip} onClick={draw.enter}>
+        <span>{words.enter}</span>
       </button>
-      <div className={styles.row}>
-        <button type="button" className={styles.other} onClick={() => draw.launch(A_PRESS)}>
-          {words.spinAgain}
-        </button>
-        <button type="button" className={styles.other} onClick={draw.openChoice}>
-          {words.cheat}
-        </button>
-      </div>
+      <LaunchButton draw={draw} label={words.spinAgain} />
+      <PlayingCard label={words.startOver} corner="again" className={styles.onTheLeft} onClick={draw.startOver} />
+      <CheatCard draw={draw} words={words} />
     </>
   );
 }
 
+/** An ace, half out of a sleeve. */
+function CheatCard({ draw, words }: WheelControlsProps) {
+  return <PlayingCard label={words.cheat} rank="A" corner="spade" className={styles.ace} onClick={draw.openChoice} />;
+}
+
+/** For who cannot throw the wheel: it only shows when the keyboard reaches it. */
+function LaunchButton({ draw, label }: { draw: Draw; label: string }) {
+  return (
+    <button type="button" className={styles.forKeyboard} onClick={() => draw.launch(PRESS)}>
+      {label}
+    </button>
+  );
+}
+
+const CORNERS: Record<PortfolioOnTheWheel, Pick<ComponentProps<typeof PlayingCard>, 'rank' | 'corner'>> = {
+  gameboy: { rank: 'K', corner: 'diamond' },
+  'door-to-door': { rank: 'Q', corner: 'heart' },
+  sneakers: { rank: 'J', corner: 'club' },
+};
+
 function Choice({ draw, words }: WheelControlsProps) {
   return (
     <>
-      <div className={styles.row}>
-        {PORTFOLIOS.map((portfolio) => (
-          <button type="button" key={portfolio} className={styles.main} onClick={() => draw.choose(portfolio)}>
-            {words.names[portfolio]}
-          </button>
+      <div className={styles.cards}>
+        {ON_THE_WHEEL.map((portfolio) => (
+          <PlayingCard
+            key={portfolio}
+            label={words.names[portfolio]}
+            {...CORNERS[portfolio]}
+            onClick={() => draw.choose(portfolio)}
+          />
         ))}
       </div>
-      <button type="button" className={styles.other} onClick={draw.closeChoice}>
+      <button type="button" className={styles.back} onClick={draw.closeChoice}>
         {words.backToTheDraw}
       </button>
     </>

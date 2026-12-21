@@ -1,7 +1,10 @@
 'use client';
 
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import dynamic from 'next/dynamic';
+import type { Translated } from '@/language/inEveryLanguage';
+import { useWords } from '@/language/useLanguage';
+import { useTitle } from '@/language/useTitle';
 import SceneBoundary from '@/scene/SceneBoundary';
 import CartridgeButtons from './controls/CartridgeButtons';
 import GameBoyControls, { type ControlLabels } from './controls/GameBoyControls';
@@ -18,7 +21,8 @@ import TextVersion from './TextVersion';
 // Why: three.js and the model come after the text of the page, which never waits for them.
 const GameBoyScene = dynamic(() => import('./scene/GameBoyScene'), { ssr: false });
 
-interface GameBoyStageProps {
+/** What is written or said around the console and on it, in one language. */
+export interface StageWords {
   title: string;
   unavailableMessage: string;
   controlLabels: ControlLabels;
@@ -27,7 +31,9 @@ interface GameBoyStageProps {
   copy: MountainCopy;
 }
 
-export default function GameBoyStage({ title, unavailableMessage, copy, ...labels }: GameBoyStageProps) {
+export default function GameBoyStage({ words }: { words: Translated<StageWords> }) {
+  const { title, unavailableMessage, copy, ...labels } = useWords(words);
+  useTitle(title);
   const [isUnavailable, setIsUnavailable] = useState(false);
 
   const giveUp = useCallback((reason: unknown) => {
@@ -54,7 +60,7 @@ export default function GameBoyStage({ title, unavailableMessage, copy, ...label
   );
 }
 
-interface ConsoleProps extends Pick<GameBoyStageProps, 'copy' | 'controlLabels' | 'wheelLabel'> {
+interface ConsoleProps extends Pick<StageWords, 'copy' | 'controlLabels' | 'wheelLabel'> {
   onFailure: (reason: unknown) => void;
 }
 
@@ -62,6 +68,7 @@ function Console({ copy, controlLabels, wheelLabel, onFailure }: ConsoleProps) {
   const [gameBoy] = useState(() => createGameBoy(copy));
   // The controls are laid over the scene, and the console turns from there too.
   const [stage, setStage] = useState<HTMLElement | null>(null);
+  useEffect(() => gameBoy.translate(copy), [gameBoy, copy]);
   useRequests(gameBoy);
   useMusic(gameBoy);
 

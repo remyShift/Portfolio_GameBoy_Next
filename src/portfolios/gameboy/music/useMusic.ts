@@ -10,7 +10,7 @@ import { playMusic } from './musicPlayer';
 export function useMusic({ music }: GameBoy) {
   useEffect(() => {
     const stopListening = [followMusic(music), followVisitor(music)];
-    // Why: a change of language builds another console, on a page that already plays sounds.
+    // Why: React may build the console again, as it does in development, on a page that already plays sounds.
     music.enter({ isAudioUnlocked: isAudioUnlocked(), isHidden: document.hidden });
     return () => {
       music.stop();

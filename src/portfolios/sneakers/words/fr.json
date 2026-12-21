@@ -1,0 +1,106 @@
+{
+  "availability": {
+    "later": {
+      "when": "{date}",
+      "text": "Je cherche un poste ou une mission à temps plein à partir du {date}"
+    },
+    "now": {
+      "when": "Disponible maintenant",
+      "text": "Je suis disponible maintenant pour un poste ou une mission à temps plein"
+    }
+  },
+  "label": {
+    "colourway": "Coloris",
+    "size": "Pointure"
+  },
+  "boxes": {
+    "kasten": {
+      "name": "Kasten",
+      "line": "Mes notes, rangées comme une vieille bibliothèque.",
+      "story": "Une app qui range mes notes Obsidian comme un vieux fichier de bibliothèque : des fiches, des tiroirs, un tableau de liège pour les liens. On peut interroger l'archiviste, il cherche dans les notes et répond en citant ses sources. Je l'ai faite pour moi, puis publiée en open source sur npm. Chacun peut écrire son plugin et le proposer au catalogue. J'ai écrit les deux premiers : un suivi de candidatures et un emploi du temps."
+    },
+    "e-commerce": {
+      "name": "Oli's Lab",
+      "line": "Une boutique refaite en équipe, sans baisser le rideau.",
+      "story": "Refaire une boutique de cosmétiques pendant que les clients achètent. En équipe, on remplaçait petit à petit un ancien code React et Express par Next.js, TypeScript et un nouveau CMS. J'ai porté ce CMS, du premier prototype à la mise en place, et travaillé sur la recherche, le panier et la commande. On a aussi monté les tests automatisés, pour toucher au code d'une boutique ouverte sans croiser les doigts."
+    },
+    "kicksfolio": {
+      "name": "KicksFolio",
+      "line": "L'app que je cherchais pour gérer mes sneakers.",
+      "story": "Je cherchais une app simple pour gérer mes sneakers, alors je l'ai codée. On scanne le code-barres de la boîte, la paire s'ajoute et l'app estime sa valeur. On peut suivre d'autres passionnés, ou montrer sa collection avec un simple lien, même à quelqu'un sans compte. Je l'ai menée seul jusqu'à l'App Store, avec plus de cent téléchargements le premier week-end, puis environ 200 utilisateurs actifs en moyenne."
+    },
+    "drumn-learn": {
+      "name": "Drum'n Learn",
+      "line": "Une boîte à rythmes, faite à quatre en deux semaines.",
+      "story": "Une boîte à rythmes en ligne, pour apprendre des rythmes par style de musique et partager les siens. C'est notre projet de fin au Wagon, fait à quatre en deux semaines, et j'en suis fier. Avec une camarade, j'ai codé la boîte à rythmes elle-même. À quatre jours de la fin, on est passés du mobile à l'ordinateur."
+    },
+    "enigma": {
+      "name": "Enigma",
+      "line": "Des gobelins ont enlevé un papi. À toi de le sauver.",
+      "story": "Un jeu d'aventure sur Pico-8, une console rétro qui n'existe qu'en logiciel. On l'a écrit à trois, en Lua, à Ada Tech School. Des gobelins rouges ont enlevé un papi, et plein d'épreuves nous attendent pour le sauver : un labyrinthe dans la brume, de la lave et une île dans le ciel. Il se joue directement dans le navigateur."
+    }
+  },
+  "links": {
+    "kasten": "Voir le code de Kasten",
+    "e-commerce": "Voir le site d'Oli's Lab",
+    "drumn-learn": "Voir le code de Drum'n Learn",
+    "enigma": "Jouer à Enigma"
+  },
+  "steps": {
+    "maximo": {
+      "title": "Commercial chez Maximo",
+      "text": "Je vendais des surgelés en porte à porte. J'y ai appris à sonner sans trembler, et à écouter avant de vendre."
+    },
+    "first-piscine": {
+      "title": "École 42, premier essai",
+      "text": "Quatre semaines intensives de C pour entrer à l'école. Je découvre le code, j'accroche tout de suite, et c'est non, sans explication."
+    },
+    "second-piscine": {
+      "title": "École 42, deuxième essai",
+      "text": "J'y retourne un an après, avec le C appris seul entre-temps. Plus rapide, plus structuré, et c'est encore non. Je continue quand même."
+    },
+    "ada": {
+      "title": "Ada Tech School",
+      "text": "Les bases du web, mes premiers projets en équipe et mes premiers meetups entre devs. L'école ne me correspondait pas, j'ai continué seul."
+    },
+    "le-wagon": {
+      "title": "Le Wagon",
+      "text": "Un bootcamp intensif, après six mois à apprendre seul TypeScript, React et Next.js. J'en ressors avec Ruby on Rails, un cadre et Drum'n Learn."
+    },
+    "spash": {
+      "title": "Développeur chez Spash",
+      "text": "Une IA y analyse des matchs de padel filmés. J'ai codé l'outil qui montre ce qu'elle voit, et ce qu'elle rate."
+    },
+    "e-commerce": {
+      "title": "Mission chez Oli's Lab",
+      "text": "Une boutique en ligne à reconstruire en équipe, sans jamais baisser le rideau. Son histoire est dans sa boîte."
+    },
+    "talk": {
+      "title": "Speaker à Lyon Craft",
+      "text": "Mon premier talk : « Développeur par obstination ». 45 minutes sur les portes qui claquent, et sur ce qu'on en fait."
+    }
+  },
+  "emptyBox": {
+    "name": "Ton projet ?",
+    "line": "La prochaine boîte est vide. Il manque la paire.",
+    "colourway": "À choisir ensemble",
+    "title": "À toi",
+    "text": "{availability}, côté front ou fullstack, à Lyon ou en télétravail. Cette boîte attend sa paire : écris-moi à {address}."
+  },
+  "controls": {
+    "open": "Ouvrir la boîte {name}",
+    "close": "Ranger la boîte",
+    "goDown": "Descendre la pile",
+    "stops": "Aller à",
+    "top": "Le haut de la pile",
+    "career": "Mon parcours",
+    "measure": "Glisse pour mesurer",
+    "previousStep": "Étape précédente",
+    "nextStep": "Étape suivante",
+    "watchTalk": "Voir le talk en vidéo",
+    "write": "M'écrire",
+    "copy": "Copier l'adresse",
+    "copied": "Adresse copiée",
+    "copyRefused": "Le navigateur a refusé la copie"
+  }
+}

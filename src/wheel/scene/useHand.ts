@@ -1,9 +1,9 @@
 import { useEffect } from 'react';
 import { useThree } from '@react-three/fiber';
 import { type Draw, SEATS } from '../draw';
-import { type Hand, launchOf, type LettingGo, type Place } from '../hand';
+import { launchOf } from '../hand';
 import { seatAt } from '../seats';
-import { followHand } from './followHand';
+import { type EndOfGesture, followHand } from './followHand';
 import { aroundTheWheel, seenWheelOn } from './places';
 
 /** Lets a finger or a mouse launch the wheel, or pick a portfolio on it. */
@@ -13,28 +13,26 @@ export function useHand(draw: Draw) {
 
   useEffect(() => {
     const screen = () => ({ camera: get().camera, ...get().size });
-    const pick = (place: Place) => {
-      const touched = aroundTheWheel(place, screen());
-      const portfolio = touched === null ? undefined : seatAt(touched, { seats: SEATS, turned: draw.turned() });
-      if (portfolio) draw.choose(portfolio);
-    };
 
-    const throwWith = (hand: Hand, lettingGo: LettingGo) => {
-      const launch = launchOf(hand, draw.stage.get(), lettingGo);
+    const letGo = ({ hand, place, at, isTakenAway }: EndOfGesture) => {
+      const touched = aroundTheWheel(place, screen());
+      const launch = launchOf({ hand, at }, draw.stage.get(), { isTakenAway, isOnTheWheel: touched !== null });
+      const picked = touched === null ? undefined : seatAt(touched, { seats: SEATS, turned: draw.turned() });
+
       if (launch) draw.launch(launch);
+      else draw.putDown();
+      if (picked && hand.isPressing() && !isTakenAway) draw.choose(picked);
+      get().invalidate();
     };
 
     return followHand(canvas, {
       seenWheel: () => seenWheelOn(screen()),
+      onHold: draw.hold,
       onMove: (turns) => {
         draw.turnBy(turns);
         get().invalidate();
       },
-      onLetGo: (hand, place) => {
-        if (hand.isPressing()) pick(place);
-        throwWith(hand, { isTakenAway: false });
-      },
-      onTakenAway: (hand) => throwWith(hand, { isTakenAway: true }),
+      onLetGo: letGo,
     });
   }, [draw, canvas, get]);
 }

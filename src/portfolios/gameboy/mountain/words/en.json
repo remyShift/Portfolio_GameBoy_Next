@@ -1,8 +1,18 @@
 {
+  "availability": {
+    "later": {
+      "when": "{date}",
+      "text": "I'm looking for a full-time job or contract from {date}"
+    },
+    "now": {
+      "when": "Now",
+      "text": "I'm available now for a full-time job or contract"
+    }
+  },
   "entries": {
     "summit": {
       "title": "Available",
-      "text": "I'm looking for a full-time job or contract from {date}, remote or in Lyon, France. Front end or full stack. To reach me, use the radio at the camp."
+      "text": "{availability}, remote or in Lyon, France. Front end or full stack. To reach me, use the radio at the camp."
     },
     "tent": {
       "title": "Who I am",

@@ -1,7 +1,7 @@
-import { NextIntlClientProvider } from 'next-intl';
 import { describe, expect, it } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import LanguageProvider from '@/language/LanguageProvider';
 import { FLOORS_COPY } from '../floorCopy.fixture';
 import { createTour } from '../tour';
 import FloorPanel from './FloorPanel';
@@ -11,9 +11,9 @@ const LABELS = { panel: 'Étages', otherLanguage: 'English version', wheel: 'Rel
 function renderPanel() {
   const tour = createTour();
   render(
-    <NextIntlClientProvider locale="fr" messages={null}>
+    <LanguageProvider locale="fr">
       <FloorPanel tour={tour} floors={FLOORS_COPY} labels={LABELS} />
-    </NextIntlClientProvider>,
+    </LanguageProvider>,
   );
   return tour;
 }
@@ -35,13 +35,13 @@ describe('FloorPanel', () => {
     renderPanel();
 
     const link = screen.getByRole('link', { name: 'English version' });
-    expect(link).toHaveAttribute('href', '/en?portfolio=door-to-door');
+    expect(link).toHaveAttribute('href', '/en/door-to-door');
     expect(link).toHaveAttribute('lang', 'en');
   });
 
-  it('leads to the wheel, and says which portfolio the visitor leaves', () => {
+  it('leads to the wheel, on the home page in the same language', () => {
     renderPanel();
 
-    expect(screen.getByRole('link', { name: 'Relancer la roue' })).toHaveAttribute('href', '?leaving=door-to-door');
+    expect(screen.getByRole('link', { name: 'Relancer la roue' })).toHaveAttribute('href', '/fr');
   });
 });

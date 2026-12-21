@@ -1,9 +1,9 @@
 import { render, screen } from '@testing-library/react';
-import { NextIntlClientProvider } from 'next-intl';
 import { renderToString } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import { EMAIL_ADDRESS, PROJECTS, TALK_VIDEO_URL } from '@/content/facts';
 import { routing } from '@/i18n/routing';
+import LanguageProvider from '@/language/LanguageProvider';
 import { mountainCopyIn } from './mountain/copy';
 import { SHOWN_PROJECTS } from './mountain/mountainScreen';
 import { textOf } from './mountain/pages';
@@ -12,9 +12,9 @@ import TextVersion from './TextVersion';
 describe.each(routing.locales)('the game told in plain text in %s', (locale) => {
   const copy = mountainCopyIn(locale);
   const textVersion = (place: 'behind the console' | 'on the page') => (
-    <NextIntlClientProvider locale={locale} messages={null}>
+    <LanguageProvider locale={locale}>
       <TextVersion copy={copy} isShown={place === 'on the page'} />
-    </NextIntlClientProvider>
+    </LanguageProvider>
   );
   const renderText = (place: 'behind the console' | 'on the page') => render(textVersion(place));
   const addresses = () => screen.getAllByRole('link').map((link) => link.getAttribute('href'));

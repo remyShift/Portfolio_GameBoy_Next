@@ -1,9 +1,9 @@
 import { render, screen } from '@testing-library/react';
-import { NextIntlClientProvider } from 'next-intl';
 import { renderToString } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import { EMAIL_ADDRESS } from '@/content/facts';
 import { routing } from '@/i18n/routing';
+import LanguageProvider from '@/language/LanguageProvider';
 import { FLOORS_COPY } from './floorCopy.fixture';
 import { FLOORS } from './looks';
 import { storiesIn } from './stories';
@@ -14,9 +14,9 @@ describe.each(routing.locales)('the building told in plain text in %s', (locale)
   const floors = { ...FLOORS_COPY };
   for (const floor of FLOORS) floors[floor] = { ...floors[floor], story: stories[floor] };
   const textVersion = (place: 'behind the building' | 'on the page') => (
-    <NextIntlClientProvider locale={locale} messages={null}>
+    <LanguageProvider locale={locale}>
       <TextVersion floors={floors} otherLanguage="Other language" isShown={place === 'on the page'} />
-    </NextIntlClientProvider>
+    </LanguageProvider>
   );
   const plain = (text: string) => text.replaceAll(' ', ' ');
 
@@ -39,8 +39,7 @@ describe.each(routing.locales)('the building told in plain text in %s', (locale)
 
     const links = screen.getAllByRole('link');
     const works = FLOORS.flatMap((floor) => stories[floor].link?.url ?? []);
-    // The prefix is there even for English, which tells the site to change the language it remembers.
-    const otherPage = `${locale === 'fr' ? '/en' : '/fr'}?portfolio=door-to-door`;
+    const otherPage = locale === 'fr' ? '/en/door-to-door' : '/fr/door-to-door';
     expect(links.map((link) => link.getAttribute('href'))).toEqual([...works, `mailto:${EMAIL_ADDRESS}`, otherPage]);
     expect(new Set(links.map(({ textContent }) => textContent)).size).toBe(links.length);
   });

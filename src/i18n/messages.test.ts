@@ -12,11 +12,36 @@ function collectKeys(value: unknown, prefix = ''): string[] {
   );
 }
 
+function get(value: unknown, path: string): unknown {
+  return path.split('.').reduce((child, key) => (child as Record<string, unknown>)[key], value);
+}
+
 describe('messages parity', () => {
   it('fr and en share the exact same key set', () => {
     const frKeys = collectKeys(fr).sort();
     const enKeys = collectKeys(en).sort();
     expect(enKeys).toEqual(frKeys);
+  });
+
+  it.each([
+    { locale: 'fr', messages: fr },
+    { locale: 'en', messages: en },
+  ] as const)('leaves no message empty in $locale', ({ messages }) => {
+    for (const key of collectKeys(messages)) expect(String(get(messages, key)).trim(), key).not.toBe('');
+  });
+});
+
+describe('the pile of sneakers', () => {
+  it('has the title, the description and the sharing card of a page, and a link to the other language', () => {
+    expect(Object.keys(fr.sneakers).toSorted()).toEqual([
+      'description',
+      'otherLanguage',
+      'sharingImage',
+      'title',
+      'unavailable',
+    ]);
+    expect(fr.sneakers.title).toBe(fr.doorToDoor.title);
+    expect(en.sneakers.title).toBe(en.doorToDoor.title);
   });
 });
 

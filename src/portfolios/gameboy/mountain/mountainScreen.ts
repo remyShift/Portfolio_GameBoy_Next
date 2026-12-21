@@ -110,6 +110,13 @@ export function withAddressCopied(screen: MountainScreen): MountainScreen {
   return { ...screen, view: { ...screen.view, isAddressCopied: true } };
 }
 
+/** The same page, or the last one in a language that takes fewer of them. */
+export function withinPages(screen: MountainScreen, pageCount: Surroundings['pageCount']): MountainScreen {
+  const { place, view } = screen;
+  if (place === 'camp' || view.kind !== 'reading' || view.page < pageCount(place)) return screen;
+  return { place, view: { ...view, page: pageCount(place) - 1 } };
+}
+
 function readNext(screen: MountainScreen, direction: Direction): MountainScreen {
   const { place } = screen;
   if (place === 'tent' || place === 'radio') return screen;
@@ -133,7 +140,7 @@ function inTheMenu(screen: MountainScreen, menu: MenuView, button: Button): Outc
       screen: { ...screen, view: { ...menu, isMusicOn: !isMusicOn } },
       request: { kind: 'switch-music', isOn: !isMusicOn },
     },
-    language: { screen: closed, request: { kind: 'change-language' } },
+    language: { screen, request: { kind: 'change-language' } },
     wheel: { screen: closed, request: { kind: 'leave-for-the-wheel' } },
     back: { screen: closed },
   };

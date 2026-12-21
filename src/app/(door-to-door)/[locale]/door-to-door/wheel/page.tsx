@@ -1,24 +1,25 @@
 import { setRequestLocale } from 'next-intl/server';
 import DoorToDoorPage from '../page';
-import { homeMetadata } from '@/app/homeMetadata';
+import { wheelMetadata } from '@/app/metadata';
 import WheelPage from '@/app/WheelPage';
+import { inEveryLanguage } from '@/language/inEveryLanguage';
 import type { Locale } from '@/types/locale';
-import { firstVisitWords } from '@/wheel/firstVisitWords';
+import { wheelWordsIn } from '@/wheel/wheelWordsIn';
 
 type Params = Promise<{ locale: string }>;
 
 export async function generateMetadata({ params }: { params: Params }) {
   const { locale } = await params;
-  return homeMetadata(locale as Locale);
+  return wheelMetadata(locale as Locale);
 }
 
-/** The home page of who comes for the first time, when the server draws this portfolio. */
-export default async function FirstVisitPage({ params }: { params: Params }) {
+/** The home page, with the wheel, when the server draws this portfolio. */
+export default async function UnderTheWheelPage({ params }: { params: Params }) {
   const { locale } = await params;
   setRequestLocale(locale);
 
   return (
-    <WheelPage portfolio="door-to-door" words={await firstVisitWords(locale as Locale)}>
+    <WheelPage portfolio="door-to-door" words={await inEveryLanguage(wheelWordsIn)}>
       <DoorToDoorPage params={params} />
     </WheelPage>
   );

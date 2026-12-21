@@ -1,4 +1,5 @@
-import { linkToTheWheel } from '@/lib/portfolioLinks';
+import { useLocale } from '@/language/useLanguage';
+import { addressOf } from '@/lib/addresses';
 
 interface WheelLinkProps {
   label: string;
@@ -8,7 +9,7 @@ interface WheelLinkProps {
 /** Leads to the other portfolios, through the wheel. */
 export default function WheelLink({ label, className }: WheelLinkProps) {
   return (
-    <a href={linkToTheWheel('door-to-door')} rel="nofollow" className={className}>
+    <a href={addressOf('wheel', useLocale())} className={className}>
       <InkWheel />
       <span>{label}</span>
     </a>

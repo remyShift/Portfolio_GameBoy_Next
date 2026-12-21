@@ -1,4 +1,3 @@
-import type { MountainCopy } from '@/portfolios/gameboy/mountain/copy';
 import { hasReached } from '@/portfolios/gameboy/mountain/climber';
 import type { Place } from '@/portfolios/gameboy/mountain/trail';
 import { INK, RED, SUN, WHITE } from './colors';
@@ -9,8 +8,8 @@ import { LETTER, type Pixels, type Point, SCREEN_WIDTH } from './pixels';
 const CAMP_SIGNS = { tent: 62, radio: 184 } as const;
 
 /** Flags, years and names: what tells where the climber is, and where they can go. */
-export function paintSigns(pixels: Pixels, frame: MountainFrame, copy: MountainCopy) {
-  const { screen, viewTop, beat } = frame;
+export function paintSigns(pixels: Pixels, frame: MountainFrame) {
+  const { copy, screen, viewTop, beat } = frame;
   const signAt = (place: Place, text: string, [x, y]: Point) =>
     paintSign(pixels, text, { x, y: y - viewTop, color: screen.place === place ? RED : INK });
 
@@ -35,7 +34,7 @@ export function paintSigns(pixels: Pixels, frame: MountainFrame, copy: MountainC
 }
 
 /** At the camp, where everybody starts: the ways out, and the button that opens the menu. */
-export function paintWaysOut(pixels: Pixels, { screen, climber, viewTop, beat }: MountainFrame, copy: MountainCopy) {
+export function paintWaysOut(pixels: Pixels, { copy, screen, climber, viewTop, beat }: MountainFrame) {
   if (screen.place !== 'camp' || screen.view.kind !== 'trail' || !hasReached(climber, 'camp')) return;
   const [x, campY] = STOP_POINTS.camp;
   const y = campY - viewTop;

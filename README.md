@@ -15,7 +15,10 @@ pnpm install
 pnpm dev
 ```
 
-The site is on [localhost:3000](http://localhost:3000) in English, and on [localhost:3000/fr](http://localhost:3000/fr) in French.
+The site is on [localhost:3000](http://localhost:3000), which leads to `/en` or `/fr`. Both show the wheel. Each portfolio has its own address in each language:
+
+- [localhost:3000/en/gameboy](http://localhost:3000/en/gameboy), and `/fr/gameboy` in French
+- [localhost:3000/en/door-to-door](http://localhost:3000/en/door-to-door), and `/fr/door-to-door` in French
 
 It works without any configuration.
 
@@ -27,6 +30,7 @@ pnpm format:check
 pnpm typecheck
 pnpm test
 pnpm build
+pnpm weight
 ```
 
 ## Find your way
@@ -35,8 +39,8 @@ pnpm build
 |---|---|
 | `src/app/` | Routes, one group per portfolio |
 | `src/portfolios/gameboy/` | The 3D GameBoy: its scene, its buttons, its words in both languages |
-| `src/portfolios/door-to-door/` | The second portfolio, a building to climb. Run the site and open `/?portfolio=door-to-door` |
-| `src/wheel/` | The wheel of a first visit: the visitor spins it, then goes into the portfolio that it gives, or picks one. To see it again, follow "Spin the wheel" in a portfolio |
+| `src/portfolios/door-to-door/` | The second portfolio, a building to climb |
+| `src/wheel/` | The wheel of the home page: the visitor spins it, then goes into the portfolio that it gives, or picks one |
 | `src/scene/` | What every 3D scene shares |
 | `src/content/facts.ts` | The facts about the projects and the career: dates, links, stacks |
 | `messages/` | Titles, descriptions and labels, in both languages |

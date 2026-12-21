@@ -17,6 +17,8 @@ import { paintTerrain } from './terrain';
 
 /** Everything that the picture depends on. */
 export interface MountainFrame {
+  /** Every word that can be written on it. */
+  copy: MountainCopy;
   screen: MountainScreen;
   climber: Climber;
   /** The project of the cartridge in the slot, which hides the mountain, and its picture once loaded. */
@@ -34,7 +36,7 @@ const PIXEL = 4;
 const PICTURE_RATIO = 1.65;
 
 /** A canvas for the screen of the console, and what draws the mountain on it. */
-export function createMountainPicture(copy: MountainCopy, fontFamily: string) {
+export function createMountainPicture(fontFamily: string) {
   const canvas = document.createElement('canvas');
   canvas.width = SCREEN_WIDTH * PIXEL;
   canvas.height = SCREEN_HEIGHT * PIXEL;
@@ -47,7 +49,7 @@ export function createMountainPicture(copy: MountainCopy, fontFamily: string) {
   const terrain = paintTerrain();
 
   const drawMountain = (frame: MountainFrame) => {
-    const { screen, climber, viewTop, beat } = frame;
+    const { copy, screen, climber, viewTop, beat } = frame;
     const [x, y] = pointOf(climber);
     context.drawImage(sky, 0, 0);
     paintClouds(pixels, beat);
@@ -55,14 +57,14 @@ export function createMountainPicture(copy: MountainCopy, fontFamily: string) {
     context.drawImage(terrain, 0, -viewTop);
     paintRadioWaves(pixels, viewTop, beat);
     paintWater(pixels, viewTop, beat);
-    paintSigns(pixels, frame, copy);
-    paintWaysOut(pixels, frame, copy);
+    paintSigns(pixels, frame);
+    paintWaysOut(pixels, frame);
     paintClimber(pixels, [x, y - viewTop], climber);
     paintPanel(pixels, screen, copy);
   };
 
   const draw = (frame: MountainFrame) => {
-    const { project, projectPicture } = frame;
+    const { copy, project, projectPicture } = frame;
     context.font = `${LETTER}px ${fontFamily}`;
     if (project) {
       drawPictureAbove(canvas, projectPicture, pictureHeightFor(project.view));

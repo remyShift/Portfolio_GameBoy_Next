@@ -1,6 +1,5 @@
 import { MathUtils } from 'three';
 import type { Draw } from '../draw';
-import { SPIN_SECONDS } from '../spin';
 import type { Stage } from '../stages';
 import { pushPointer } from './pushPointer';
 
@@ -50,6 +49,7 @@ export function momentAfter(before: Moment, draw: Draw, passing: Passing): Momen
   const closeness = closenessAfter(before.closeness, draw, elapsed);
   const isAtRest =
     !MOVING_STAGES.includes(stage) &&
+    turns === before.turns &&
     closeness === before.closeness &&
     Math.abs(pointer - before.pointer) < TOO_SMALL_TO_SEE;
   return { stage, turns, pointer, closeness, entering: enteringAt(draw), isAtRest };
@@ -58,18 +58,19 @@ export function momentAfter(before: Moment, draw: Draw, passing: Passing): Momen
 function closenessAfter(before: number, draw: Draw, elapsed: number): number {
   const stage = draw.stage.get();
   if (isOnTheWayIn(stage)) return before;
-  const isSlowingDown = stage === 'spinning' && draw.seconds() > SPIN_SECONDS / 2;
-  const target = stage === 'stopped' || isSlowingDown ? 1 : 0;
+  const isAboutToStop = stage === 'spinning' && draw.secondsLeft() < SECONDS_TO_COME_CLOSER;
+  const target = stage === 'stopped' || isAboutToStop ? 1 : 0;
   const step = elapsed / SECONDS_TO_COME_CLOSER;
   return MathUtils.clamp(target, before - step, before + step);
 }
 
 function enteringAt(draw: Draw): number {
   const stage = draw.stage.get();
-  if (stage === 'leaving') return Infinity;
+  // The camera stays in while the wheel fades, or the browser goes to another page.
+  if (stage === 'leaving' || stage === 'over') return Infinity;
   return stage === 'entering' ? draw.seconds() : 0;
 }
 
 function isOnTheWayIn(stage: Stage): boolean {
-  return stage === 'entering' || stage === 'leaving';
+  return stage === 'entering' || stage === 'leaving' || stage === 'over';
 }

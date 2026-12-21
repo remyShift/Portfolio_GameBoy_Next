@@ -118,7 +118,7 @@ interface Lettered extends Pick<ClimbingCharacterProps, 'floors' | 'refusal'> {
   building: Building;
 }
 
-/** Writes on the cooler and on the plates as soon as the font is there. */
+/** Writes on the cooler and on the plates as soon as the font is there, and on the plates again in another language. */
 function useLettering({ puppet, building, floors, refusal }: Lettered) {
   const invalidate = useThree((state) => state.invalidate);
   const fontFamily = useHandFont();
@@ -126,9 +126,14 @@ function useLettering({ puppet, building, floors, refusal }: Lettered) {
   useEffect(() => {
     if (!fontFamily) return;
     puppet.letterCooler(fontFamily);
+    invalidate();
+  }, [puppet, fontFamily, invalidate]);
+
+  useEffect(() => {
+    if (!fontFamily) return;
     building.letter({ floors, refusal }, fontFamily);
     invalidate();
-  }, [puppet, building, fontFamily, floors, refusal, invalidate]);
+  }, [building, fontFamily, floors, refusal, invalidate]);
 }
 
 /** Returns what moves the camera to where the character is. */

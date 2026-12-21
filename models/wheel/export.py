@@ -17,7 +17,7 @@ EXPORTED_COLLECTIONS = ("Wheel", "Miniatures")
 # All that moves with one of these is joined to it: a phone spends most of its time going from one part to the next.
 CARRIERS = ("Wheel", "Pointer", "Stand")
 # A miniature has one material, whose colours are in its vertices, so that it is drawn in one go.
-MINIATURES = {"Miniature_GameBoy": 0.5, "Miniature_DoorToDoor": 0.9}
+MINIATURES = {"Miniature_GameBoy": 0.5, "Miniature_DoorToDoor": 0.9, "Miniature_Sneakers": 0.75}
 
 # Finer than this cannot be seen, even when the camera goes into a miniature, and costs a third of the weight.
 POSITION_STEP = 1 / 1024

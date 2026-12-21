@@ -1,18 +1,27 @@
-import { Color, InstancedMesh, Matrix4, Mesh, MeshStandardMaterial, type Object3D, type Texture, Vector3 } from 'three';
-import { PORTFOLIOS, type Portfolio } from '@/lib/portfolioChoice';
+import { Color, InstancedMesh, Matrix4, Mesh, MeshStandardMaterial, type Object3D, Vector3 } from 'three';
+import { ON_THE_WHEEL, type PortfolioOnTheWheel } from '@/lib/portfolioChoice';
 import { pegCountFor } from '../seats';
 
 interface Look {
   miniature: string;
   /** Where the camera goes in. */
   entrance: string;
-  /** The background of its page, so that the page is already there when the camera goes in. */
+  /** Of its seats. */
   color: string;
+  /** The background of its page, which its seats take when the camera goes in: the page is then already there. */
+  pageColor: string;
 }
 
-const LOOKS: Record<Portfolio, Look> = {
-  gameboy: { miniature: 'Miniature_GameBoy', entrance: 'GameBoy_Screen', color: '#b9b1ac' },
-  'door-to-door': { miniature: 'Miniature_DoorToDoor', entrance: 'DoorToDoor_Door', color: '#eee3cf' },
+const LOOKS: Record<PortfolioOnTheWheel, Look> = {
+  gameboy: { miniature: 'Miniature_GameBoy', entrance: 'GameBoy_Screen', color: '#f9b6ca', pageColor: '#b9b1ac' },
+  'door-to-door': {
+    miniature: 'Miniature_DoorToDoor',
+    entrance: 'DoorToDoor_Door',
+    color: '#f6ead0',
+    pageColor: '#eee3cf',
+  },
+  // Why orange: a peach seat could not be told from the pink of the GameBoy. The page is the peach, lit in the middle.
+  sneakers: { miniature: 'Miniature_Sneakers', entrance: 'Sneakers_Box', color: '#ff6a1f', pageColor: '#ffdacc' },
 };
 
 export interface Entrance {
@@ -29,22 +38,24 @@ export interface Wheel {
   /** Turns around z when a peg pushes it. */
   pointer: Object3D;
   /** Where the camera goes in each portfolio, when its miniature is at the top. */
-  entrances: Record<Portfolio, Entrance>;
+  entrances: Record<PortfolioOnTheWheel, Entrance>;
+  /** Gives the seats of a portfolio the colour of its page, from 0, not at all, to 1. */
+  turnIntoPage: (portfolio: PortfolioOnTheWheel, part: number) => void;
   /** Takes the copies away and frees them. The model frees what they are copies of. */
   dispose: () => void;
 }
 
 /** Puts the parts of the model together. Each part that comes several times is drawn in one go. */
-export function assembleWheel(model: Object3D, seats: readonly Portfolio[], gold: Texture): Wheel {
+export function assembleWheel(model: Object3D, seats: readonly PortfolioOnTheWheel[]): Wheel {
   // Why: the copies are placed from the places of the parts, which a model only works out once it is drawn.
   model.updateMatrixWorld();
-  const copies = [seatsOf(model, seats), ...miniaturesOf(model, seats), pegsOf(model, pegCountFor(seats.length))];
+  const colouredSeats = seatsOf(model, seats);
+  const copies = [colouredSeats, ...miniaturesOf(model, seats), pegsOf(model, pegCountFor(seats.length))];
   for (const part of model.children) part.visible = PARTS_IN_PLACE.includes(part.name);
   const body = nodeOf(model, 'Wheel').add(...copies);
   for (const mesh of meshesIn(model)) {
     mesh.castShadow = true;
     mesh.receiveShadow = true;
-    if (mesh.material.name === 'Gold') mesh.material.envMap = gold;
   }
 
   return {
@@ -53,12 +64,14 @@ export function assembleWheel(model: Object3D, seats: readonly Portfolio[], gold
     entrances: {
       gameboy: entranceOf(model, 'gameboy', seats.length),
       'door-to-door': entranceOf(model, 'door-to-door', seats.length),
+      sneakers: entranceOf(model, 'sneakers', seats.length),
     },
+    turnIntoPage: (portfolio, part) => colourSeats(colouredSeats, seats, { portfolio, part }),
     dispose: () => copies.forEach((copy) => copy.removeFromParent().dispose()),
   };
 }
 
-function entranceOf(model: Object3D, portfolio: Portfolio, seatCount: number): Entrance {
+function entranceOf(model: Object3D, portfolio: PortfolioOnTheWheel, seatCount: number): Entrance {
   const entrance = new Matrix4().multiplyMatrices(
     nodeOf(model, `Seat_${seatCount}_Miniature`).matrix,
     nodeOf(model, LOOKS[portfolio].entrance).matrix,
@@ -69,18 +82,33 @@ function entranceOf(model: Object3D, portfolio: Portfolio, seatCount: number): E
   };
 }
 
-function seatsOf(model: Object3D, seats: readonly Portfolio[]): InstancedMesh {
+function seatsOf(model: Object3D, seats: readonly PortfolioOnTheWheel[]): InstancedMesh {
   const copies = repeat(meshOf(model, `Seat_${seats.length}`), turnsOf(seats.length));
   copies.material.color.set('#ffffff');
   seats.forEach((portfolio, seat) => copies.setColorAt(seat, new Color(LOOKS[portfolio].color)));
   return copies;
 }
 
-function miniaturesOf(model: Object3D, seats: readonly Portfolio[]): InstancedMesh[] {
+interface Page {
+  portfolio: PortfolioOnTheWheel;
+  part: number;
+}
+
+function colourSeats(copies: InstancedMesh, seats: readonly PortfolioOnTheWheel[], { portfolio, part }: Page) {
+  const { color, pageColor } = LOOKS[portfolio];
+  const mixed = new Color(color).lerp(new Color(pageColor), part);
+  seats.forEach((seated, seat) => {
+    if (seated === portfolio) copies.setColorAt(seat, mixed);
+  });
+  const { instanceColor } = copies;
+  if (instanceColor) instanceColor.needsUpdate = true;
+}
+
+function miniaturesOf(model: Object3D, seats: readonly PortfolioOnTheWheel[]): InstancedMesh[] {
   const placeInSeat = nodeOf(model, `Seat_${seats.length}_Miniature`).matrix;
   const turns = turnsOf(seats.length);
 
-  return PORTFOLIOS.map((portfolio) => {
+  return ON_THE_WHEEL.map((portfolio) => {
     const places = turns
       .filter((_, seat) => seats[seat] === portfolio)
       .map((turn) => new Matrix4().multiplyMatrices(turn, placeInSeat));

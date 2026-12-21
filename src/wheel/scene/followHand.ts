@@ -3,33 +3,41 @@ import { createHand, type Hand, type Place, type SeenWheel } from '../hand';
 interface HandListeners {
   /** Where the wheel is when the hand comes down. */
   seenWheel: () => SeenWheel;
+  onHold: () => void;
   /** The hand turns the wheel by this much, in turns. */
   onMove: (turns: number) => void;
-  onLetGo: (hand: Hand, place: Place) => void;
+  onLetGo: (end: EndOfGesture) => void;
+}
+
+export interface EndOfGesture {
+  hand: Hand;
+  place: Place;
+  /** In milliseconds. */
+  at: number;
   /** The browser takes the finger back: a gesture of the phone, or the screen that turns. */
-  onTakenAway: (hand: Hand) => void;
+  isTakenAway: boolean;
 }
 
 /** Follows the finger or the mouse that comes down on this element. Returns what stops listening. */
-export function followHand(element: HTMLElement, { seenWheel, onMove, ...listeners }: HandListeners): () => void {
+export function followHand(element: HTMLElement, { seenWheel, onHold, onMove, onLetGo }: HandListeners): () => void {
   const listening = new AbortController();
   const { signal } = listening;
   let hand: Hand | null = null;
 
   const hold = (event: PointerEvent) => {
     if (!event.isPrimary || event.button !== 0) return;
-    hand = createHand(placeIn(element, event), seenWheel());
+    hand = createHand(placeIn(element, event), seenWheel(), event.timeStamp);
     element.setPointerCapture(event.pointerId);
+    onHold();
   };
   const move = (event: PointerEvent) => {
-    if (event.isPrimary && hand) onMove(hand.moveTo(placeIn(element, event)));
+    if (event.isPrimary && hand) onMove(hand.moveTo(placeIn(element, event), event.timeStamp));
   };
   const letGo = (event: PointerEvent) => {
     if (!event.isPrimary || !hand) return;
-    const lettingGo = hand;
+    const end = { hand, place: placeIn(element, event), at: event.timeStamp };
     hand = null;
-    if (event.type === 'pointercancel') listeners.onTakenAway(lettingGo);
-    else listeners.onLetGo(lettingGo, placeIn(element, event));
+    onLetGo({ ...end, isTakenAway: event.type === 'pointercancel' });
   };
 
   element.addEventListener('pointerdown', hold, { signal });

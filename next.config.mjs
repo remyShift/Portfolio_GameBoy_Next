@@ -39,7 +39,7 @@ const FORMER_PAGES = ['/projects', '/projects/fun-stats', '/about', '/contact', 
 // these addresses (ADR 0002).
 const redirectsToTheHomePage = FORMER_PAGES.flatMap((path) => [
   { source: path, destination: '/', permanent: false },
-  { source: `/fr${path}`, destination: '/fr', permanent: false },
+  { source: `/:locale(fr|en)${path}`, destination: '/:locale', permanent: false },
 ]);
 
 /** @type {import('next').NextConfig} */
@@ -47,6 +47,9 @@ const nextConfig = {
   reactStrictMode: true,
   // Why: each portfolio has its own root layout, so an unknown address has none to render in (ADR 0001).
   experimental: { globalNotFound: true },
+  // Why: a page is made again every hour, but the first visitor after that still gets the former one. Past a day they
+  // wait for the new one instead: nobody reads that Rémy will be available on a day long gone. In seconds.
+  expireTime: 86_400,
   redirects: () => redirectsToTheHomePage,
   async headers() {
     return [
