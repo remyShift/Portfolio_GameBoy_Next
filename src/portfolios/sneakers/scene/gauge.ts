@@ -12,9 +12,9 @@ import {
   BoxGeometry,
   type Vector3,
 } from 'three';
+import { contextOf, paint, printTexture } from '@/scene/canvases';
 import { MEASURED_STEPS, monthOf } from '../gaugeCursor';
 import { STEEL } from '../looks';
-import { contextOf, paint, printTexture } from './canvases';
 
 const PLATE_WIDTH = 2.4;
 const PLATE_LENGTH = 5.6;

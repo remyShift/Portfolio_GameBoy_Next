@@ -1,5 +1,5 @@
 import { Group, MathUtils, PlaneGeometry, TorusGeometry } from 'three';
-import { contextOf, paint, printTexture } from '../canvases';
+import { contextOf, paint, printTexture } from '@/scene/canvases';
 import { addMesh, rounded, standard, type Thing } from './parts';
 
 const INK = '#3b2413';

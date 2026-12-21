@@ -9,7 +9,7 @@ import {
   type Texture,
 } from 'three';
 import type { Label } from '@/portfolios/sneakers/label';
-import { contextOf, paint, printTexture } from '../canvases';
+import { contextOf, paint, printTexture } from '@/scene/canvases';
 import { drawBarcode } from '../sticker';
 import { addMesh, rounded, standard, type Thing } from './parts';
 

@@ -1,10 +1,11 @@
+import { createItinerary, type Itinerary } from '@/scene/itinerary';
 import { createListeners } from '@/scene/listeners';
 import { createObservable, type Observed } from '@/scene/observable';
 import { arrivingPile, type MovingPile, restingPile } from './fall';
 import { createGaugeCursor, type GaugeCursor } from './gaugeCursor';
 import { isReadable, type Opening, openingAfter, pileDuring, SHUT, startClosing, startOpening } from './opening';
 import type { BoxInThePile } from './pile';
-import { closestStopTo, isAt, placeAt, scrollTo, type Stop, STOPS, stopAfter, stopBefore } from './stops';
+import { type Stop, STOP_LINE } from './stops';
 
 /** A box out of the pile, for those who show its story. */
 export interface BoxOut {
@@ -15,23 +16,10 @@ export interface BoxOut {
 }
 
 /** Where the visitor is on the pile, and what they ask of it. */
-export interface Tour {
-  /** Where the camera has to be, in stops from the top of the pile. Only at a stop, for who prefers less motion. */
-  place: () => number;
-  /** The one in view, or the closest. */
-  stop: Observed<Stop>;
-  /** Whether the visitor has scrolled the page at least once: until then, the page invites them to. */
-  hasScrolled: Observed<boolean>;
-  /** The page opens scrolled this far, in screens: the camera is already there. */
-  startAt: (scrolled: number) => void;
-  /** The page is scrolled this far, in screens. */
-  followScroll: (scrolled: number) => void;
-  goTo: (stop: Stop) => void;
+export interface Tour extends Omit<Itinerary<Stop>, 'scrolledPlace'> {
   /** To the next stop down the pile. */
   goDown: () => void;
   goUp: () => void;
-  prefersLessMotion: () => boolean;
-  preferLessMotion: (prefersLessMotion: boolean) => void;
   /** The pile is drawn for the first time: its boxes fall onto each other, unless the visitor prefers less motion. */
   arrive: () => void;
   /** Whether the boxes have landed, and one can be opened. */
@@ -52,13 +40,11 @@ export interface Tour {
   advance: (elapsed: number) => void;
   /** Calls back each time something changes that the scene shows. Returns what stops it. */
   onChange: (listener: () => void) => () => void;
-  /** Calls back with how far to scroll the page, in screens, for it to be where the visitor wants to go. */
-  onScrollRequest: (listener: (scrolled: number) => void) => () => void;
 }
 
 export function createTour(): Tour {
   const changes = createListeners<void>();
-  const itinerary = createItinerary(changes.tell);
+  const itinerary = createItinerary(STOP_LINE, changes.tell);
   const boxes = createBoxes({ prefersLessMotion: itinerary.prefersLessMotion, onRequest: changes.tell });
   const gauge = createGaugeCursor();
   gauge.step.subscribe(changes.tell);
@@ -76,45 +62,11 @@ export function createTour(): Tour {
       boxes.openBox(box);
     },
     goTo,
-    goDown: () => goTo(stopAfter(itinerary.scrolledPlace())),
-    goUp: () => goTo(stopBefore(itinerary.scrolledPlace())),
+    goDown: () => goTo(STOP_LINE.after(itinerary.scrolledPlace())),
+    goUp: () => goTo(STOP_LINE.before(itinerary.scrolledPlace())),
     gauge,
     isMeasuring: () => itinerary.stop.get() === 'gauge' && boxes.opening().phase === 'shut',
     onChange: changes.listen,
-  };
-}
-
-/** Where the visitor goes on the pile, as they scroll the page or ask for a stop. */
-function createItinerary(onChange: () => void) {
-  const stop = createObservable<Stop>('top');
-  const hasScrolled = createObservable(false);
-  const scrollRequests = createListeners<number>();
-  let scrolledPlace = 0;
-  let prefersLessMotion = false;
-
-  const followScroll = (scrolled: number) => {
-    scrolledPlace = placeAt(scrolled);
-    stop.set(closestStopTo(scrolledPlace));
-    if (scrolledPlace > 0) hasScrolled.set(true);
-    onChange();
-  };
-
-  return {
-    place: () => (prefersLessMotion ? STOPS.indexOf(stop.get()) : scrolledPlace),
-    scrolledPlace: () => scrolledPlace,
-    stop,
-    hasScrolled,
-    startAt: followScroll,
-    followScroll,
-    goTo: (destination: Stop) => {
-      if (!isAt(scrolledPlace, destination)) scrollRequests.tell(scrollTo(destination));
-    },
-    prefersLessMotion: () => prefersLessMotion,
-    preferLessMotion: (prefers: boolean) => {
-      prefersLessMotion = prefers;
-      onChange();
-    },
-    onScrollRequest: scrollRequests.listen,
   };
 }
 

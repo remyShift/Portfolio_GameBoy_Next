@@ -11,7 +11,7 @@ export function printTexture(
   draw(canvas);
   const texture = new CanvasTexture(canvas);
   texture.colorSpace = SRGBColorSpace;
-  // Why: a label is mostly seen at an angle, where it blurs without this.
+  // Why: it is mostly seen at an angle, where it blurs without this.
   texture.anisotropy = 8;
   return texture;
 }
@@ -31,14 +31,4 @@ export function paint(canvas: HTMLCanvasElement, colour: string | CanvasGradient
 
 function fullFrameOf({ width, height }: HTMLCanvasElement) {
   return { x: 0, y: 0, width, height };
-}
-
-/** Darker at the top, under the lid, and at the bottom, near the floor. */
-export function shade(canvas: HTMLCanvasElement) {
-  const gradient = contextOf(canvas).createLinearGradient(0, 0, 0, canvas.height);
-  gradient.addColorStop(0, 'rgba(0,0,0,.34)');
-  gradient.addColorStop(0.28, 'rgba(0,0,0,0)');
-  gradient.addColorStop(0.9, 'rgba(0,0,0,0)');
-  gradient.addColorStop(1, 'rgba(0,0,0,.16)');
-  paint(canvas, gradient);
 }

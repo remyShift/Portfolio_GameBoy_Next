@@ -9,11 +9,12 @@ import {
   TALK_VIDEO_URL,
 } from '@/content/facts';
 import { writePeriods } from '@/content/periods';
+import { periodOf } from '@/content/projectPeriods';
 import { keepMarksWithTheirWord } from '@/content/punctuation';
 import { nameStacks } from '@/content/stackNames';
 import type { Locale } from '@/types/locale';
 import { MEASURED_STEPS, type MeasuredStep } from './gaugeCursor';
-import { PILE, periodOf } from './pile';
+import { PILE } from './pile';
 import en from './words/en.json';
 import fr from './words/fr.json';
 
