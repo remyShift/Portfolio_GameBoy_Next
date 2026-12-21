@@ -6,6 +6,7 @@ import { PerspectiveCamera } from 'three';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { EMAIL_ADDRESS } from '@/content/facts';
 import { followDrag } from '@/scene/followDrag';
+import type { Observed } from '@/scene/observable';
 import SceneCanvas from '@/scene/SceneCanvas';
 import { useSceneArrival } from '@/scene/sceneArrival';
 import { useReflections } from '@/scene/useReflections';
@@ -45,7 +46,7 @@ interface PileSceneProps {
   /** The story of the box that is out, over the scene. */
   sheetRef: RefObject<HTMLDialogElement | null>;
   /** The parts of the screen that the cards cover, at the bottom of a phone. */
-  coveredRef: RefObject<Covered>;
+  covered: Observed<Covered>;
   onFailure: (reason: unknown) => void;
 }
 
@@ -77,13 +78,13 @@ function Pile(visit: Visit) {
   return typefaces && <PrintedPile {...visit} typefaces={typefaces} />;
 }
 
-function PrintedPile({ tour, pile, sheetRef, coveredRef, typefaces }: Visit & { typefaces: Typefaces }) {
+function PrintedPile({ tour, pile, sheetRef, covered, typefaces }: Visit & { typefaces: Typefaces }) {
   const invalidate = useThree((state) => state.invalidate);
   const objects = useMemo(() => createPileObjects(typefaces, { onPicture: invalidate }), [typefaces, invalidate]);
   useEffect(() => () => objects.dispose(), [objects]);
   const emptyBox = useEmptyBox({ objects, typefaces, title: pile.emptyBox.title });
   useLabels({ objects, emptyBox, pile, typefaces });
-  const motion = usePileMotion({ tour, objects, emptyBox, coveredRef });
+  const motion = usePileMotion({ tour, objects, emptyBox, covered });
   usePointing({ tour, motion, objects, sheetRef });
   useSceneArrival();
 
@@ -130,11 +131,11 @@ interface Moving {
   tour: Tour;
   objects: PileObjects;
   emptyBox: DrawnBox;
-  coveredRef: RefObject<Covered>;
+  covered: Observed<Covered>;
 }
 
 /** Moves everything at each image while something moves, and stops drawing once all of it rests. */
-function usePileMotion({ tour, objects, emptyBox, coveredRef }: Moving) {
+function usePileMotion({ tour, objects, emptyBox, covered: cards }: Moving) {
   const [motion] = useState(() => createMotion(visitOf(tour, COVERED_AT_FIRST)));
   const azimuthRef = useRef(0);
   const timeRef = useRef(0);
@@ -144,6 +145,7 @@ function usePileMotion({ tour, objects, emptyBox, coveredRef }: Moving) {
 
   useEffect(() => tour.arrive(), [tour]);
   useEffect(() => tour.onChange(invalidate), [tour, invalidate]);
+  useEffect(() => cards.subscribe(invalidate), [cards, invalidate]);
 
   useFrame(({ camera, size, gl }, elapsed) => {
     if (!(camera instanceof PerspectiveCamera)) return;
@@ -151,10 +153,10 @@ function usePileMotion({ tour, objects, emptyBox, coveredRef }: Moving) {
     timeRef.current += step;
     const prefersLessMotion = tour.prefersLessMotion();
     tour.advance(step);
-    motion.advance(step, { ...visitOf(tour, coveredRef.current), azimuth: azimuthRef.current });
+    motion.advance(step, { ...visitOf(tour, cards.get()), azimuth: azimuthRef.current });
     gl.getDrawingBufferSize(objects.studio.screen);
     const screen: Screen = size.width / size.height < UPRIGHT ? 'upright' : 'lying';
-    const covered = { ...coveredRef.current, gauge: motion.get().coveredByTheGauge };
+    const covered = { ...cards.get(), gauge: motion.get().coveredByTheGauge };
     const out = outOf(tour.opening(), covered.story);
     // Why: for who prefers less motion, the object of an open box stands still, as it would at that moment.
     const time = prefersLessMotion ? STILL_MOMENT : timeRef.current;

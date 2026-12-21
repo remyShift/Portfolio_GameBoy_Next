@@ -97,7 +97,7 @@ function Pile({ tour, pile, onFailure }: PileProps) {
   useScrolledTour(tour, { pageRef, stageRef, pageLength: PAGE_LENGTH });
   useKeys(tour);
   useMotionPreference(tour);
-  const { coveredRef, cover } = useCovered();
+  const { covered, cover } = useCovered();
   // Why: a box opened by a finger had no button to give the focus back to.
   const giveTheFocusBack = useCallback(() => openRef.current?.focus({ preventScroll: true }), []);
 
@@ -107,7 +107,7 @@ function Pile({ tour, pile, onFailure }: PileProps) {
       <div ref={stageRef} className="sticky top-0 h-lvh overflow-clip">
         <div aria-hidden="true" className="h-full touch-pan-y select-none">
           <SceneBoundary onFailure={onFailure}>
-            <PileScene tour={tour} pile={pile} sheetRef={sheetRef} coveredRef={coveredRef} onFailure={onFailure} />
+            <PileScene tour={tour} pile={pile} sheetRef={sheetRef} covered={covered} onFailure={onFailure} />
           </SceneBoundary>
         </div>
         {/* As high as what the browser shows: its bars do not cover what is at the bottom. */}
