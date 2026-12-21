@@ -12,7 +12,8 @@ interface OpenBoxProps {
 }
 
 const AT_THE_BOTTOM = `${BUTTON} bg-ink text-paper whitespace-nowrap lying:bottom-6.5 absolute bottom-[max(1.125rem,env(safe-area-inset-bottom))] left-1/2 -translate-x-1/2 motion-safe:transition-[opacity,translate] motion-safe:duration-300`;
-const GONE = 'pointer-events-none opacity-0 motion-safe:translate-y-7.5';
+// Why the `!`: the layer of the controls gives `pointer-events-auto` to its children, which would win.
+const GONE = 'pointer-events-none! opacity-0 motion-safe:translate-y-7.5';
 
 /** At each box, opens it: the keyboard's way to what a finger does by pressing the box. */
 export default function OpenBox({ tour, pile, buttonRef }: OpenBoxProps) {
