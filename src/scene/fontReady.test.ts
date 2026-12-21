@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { fontReady } from './fontReady';
 
 const FROM_NEXT_FONT = '"Londrina Solid", "Londrina Solid Fallback"';
@@ -28,6 +28,15 @@ describe('a font to write with on a canvas', () => {
     await fontReady({ families: FROM_NEXT_FONT, weight: 900 });
 
     expect(loaded).toEqual(['Londrina Solid']);
+  });
+
+  it('comes with the letters it has to write, and leaning when it has to', async () => {
+    const load = vi.fn().mockResolvedValue([]);
+    Object.defineProperty(document, 'fonts', { configurable: true, value: { load } });
+
+    await fontReady({ families: '"Black Han Sans"', weight: 400, style: 'italic', text: '편의점' });
+
+    expect(load).toHaveBeenCalledWith('italic 400 10px "Black Han Sans"', '편의점');
   });
 
   it('does not keep the words away when the browser cannot get it', async () => {

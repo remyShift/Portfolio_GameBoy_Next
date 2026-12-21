@@ -1,0 +1,128 @@
+'use client';
+
+import { type RefObject, useEffect } from 'react';
+import { useThree } from '@react-three/fiber';
+import type { Vector2 } from 'three';
+import { followDrag } from '@/scene/followDrag';
+import { followTaps, hitUnder, isPointedAt, touchUnder } from '@/scene/pointing';
+import type { Tour } from '../tour';
+import type { ShopFridge } from './shop/fridge';
+import type { Turning } from './shop/turning';
+
+interface Pointing {
+  tour: Tour;
+  fridges: ShopFridge[];
+  turning: Turning;
+  /** Over the scene while a door is open: what it does not cover is the scene. */
+  sheetRef: RefObject<HTMLDialogElement | null>;
+}
+
+/** A hand on a glass wipes it, and a tap opens the door. While a door is open, the hand turns the product, and a tap
+ * beside it puts it back. */
+export function usePointing(pointing: Pointing) {
+  useHandOnTheGlass(pointing);
+  useTapOnTheGlass(pointing);
+  useHandOnTheProduct(pointing);
+}
+
+/** The mouse wipes as it goes by. A finger has to start sideways: up or down, it scrolls the page. */
+function useHandOnTheGlass({ tour, fridges }: Pointing) {
+  const { canvas, camera } = useSeen();
+
+  useEffect(() => {
+    const listening = new AbortController();
+    const hits = fridges.map(({ glass }) => glass);
+    let isFingerWiping = false;
+    let last: { index: number; at: Vector2 } | null = null;
+    const stopDragging = followDrag(canvas, {
+      canDrag: () => tour.opening().phase === 'shut',
+      onHold: () => undefined,
+      onDrag: () => {
+        isFingerWiping = true;
+      },
+      onLetGo: () => {
+        isFingerWiping = false;
+        last = null;
+      },
+    });
+    const wipe = (event: PointerEvent) => {
+      const isWiping = event.pointerType === 'mouse' || isFingerWiping;
+      const touch = isWiping && tour.stop.get() !== 'street' ? touchUnder(event, { canvas, camera, hits }) : null;
+      const fridge = touch && fridges[touch.index];
+      if (fridge) {
+        const from = last?.index === touch.index ? last.at : touch.at;
+        tour.wipe(fridge.project, fridge.fogged.wipe(from, touch.at));
+      }
+      last = touch;
+    };
+    canvas.addEventListener('pointermove', wipe, { signal: listening.signal });
+    return () => {
+      listening.abort();
+      stopDragging();
+    };
+  }, [canvas, camera, tour, fridges]);
+}
+
+/** Opens the fridge in view. Another one comes in view first. */
+function useTapOnTheGlass({ tour, fridges }: Pointing) {
+  const { canvas, camera } = useSeen();
+
+  useEffect(() => {
+    const listening = new AbortController();
+    const { signal } = listening;
+    const hits = fridges.map(({ glass }) => glass);
+    const tap = followTaps(canvas, signal);
+    const press = (event: MouseEvent) => {
+      const stop = tour.stop.get();
+      if (!tap.isTap(event) || stop === 'street') return;
+      const pressed = fridges[hitUnder(event, { canvas, camera, hits }) ?? -1];
+      if (pressed?.project === stop) tour.openDoor(stop);
+      else if (pressed) tour.goTo(pressed.project);
+    };
+    canvas.addEventListener('click', press, { signal });
+    return () => listening.abort();
+  }, [canvas, camera, tour, fridges]);
+}
+
+// In pixels. Wider than this, a finger across the screen turns as much as it would across this many.
+const WIDEST_TURN = 700;
+
+function useHandOnTheProduct({ tour, fridges, turning, sheetRef }: Pointing) {
+  const { canvas, camera } = useSeen();
+  const width = useThree((state) => state.size.width);
+  const invalidate = useThree((state) => state.invalidate);
+
+  useEffect(() => {
+    const sheet = sheetRef.current;
+    if (!sheet) return;
+    const listening = new AbortController();
+    const { signal } = listening;
+    const tap = followTaps(sheet, signal);
+    const stopTurning = followDrag(sheet, {
+      canDrag: () => true,
+      onHold: turning.hold,
+      onDrag: ({ x }) => {
+        turning.turn(x / Math.min(width, WIDEST_TURN));
+        invalidate();
+      },
+      onLetGo: turning.letGo,
+    });
+    const press = (event: MouseEvent) => {
+      const opening = tour.opening();
+      if (event.target !== sheet || !tap.isTap(event) || opening.phase !== 'open') return;
+      const out = fridges.find(({ project }) => project === opening.project);
+      if (out && !isPointedAt(out.product, { event, canvas, camera })) tour.closeDoor();
+    };
+    sheet.addEventListener('click', press, { signal });
+    return () => {
+      listening.abort();
+      stopTurning();
+    };
+  }, [sheetRef, canvas, camera, width, tour, fridges, turning, invalidate]);
+}
+
+function useSeen() {
+  const canvas = useThree((state) => state.gl.domElement);
+  const camera = useThree((state) => state.camera);
+  return { canvas, camera };
+}

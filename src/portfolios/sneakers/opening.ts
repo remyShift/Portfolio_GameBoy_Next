@@ -1,34 +1,23 @@
+import {
+  openingAfter as oneOpeningAfter,
+  type OpeningOf,
+  type Pace,
+  partOf,
+  startOpening as startOpeningOne,
+} from '@/scene/opening';
 import { liftAbove, type MovingPile, pileAfter, putBack, settledPile, takeOut } from './fall';
 import { type BoxInThePile, PILE } from './pile';
 
 /** A box taken out of the pile to be opened, from the moment it moves until it is back. */
-export interface BoxOpening {
-  phase: 'opening' | 'open' | 'closing';
-  box: BoxInThePile;
-  /** From 0, in the pile, to 1, open in front of the camera. */
-  progress: number;
-}
-
-export type Opening = { phase: 'shut' } | BoxOpening;
-
-export const SHUT: Opening = { phase: 'shut' };
+export type Opening = OpeningOf<{ box: BoxInThePile }>;
 
 // Seconds.
-const OPENING = 2.7;
-const CLOSING = 1.7;
-const WITH_LESS_MOTION = 0.5;
-// Why: the seconds of the images add up to a hair less than the whole, and the box would wait one more image.
-const HAIR = 1e-9;
+const PACE: Pace = { opening: 2.7, closing: 1.7 };
+const WITH_LESS_MOTION: Pace = { opening: 0.5, closing: 0.5 };
 
 /** Only one box at a time. */
 export function startOpening(opening: Opening, box: BoxInThePile): Opening {
-  if (opening.phase !== 'shut') return opening;
-  return { phase: 'opening', box, progress: 0 };
-}
-
-export function startClosing(opening: Opening): Opening {
-  if (opening.phase === 'shut' || opening.phase === 'closing') return opening;
-  return { ...opening, phase: 'closing' };
+  return startOpeningOne(opening, { box });
 }
 
 /** Where the opening is `elapsed` seconds later. */
@@ -37,13 +26,7 @@ export function openingAfter(
   elapsed: number,
   { prefersLessMotion }: { prefersLessMotion: boolean },
 ): Opening {
-  if (opening.phase === 'shut') return opening;
-  if (opening.phase === 'closing') {
-    const progress = opening.progress - elapsed / (prefersLessMotion ? WITH_LESS_MOTION : CLOSING);
-    return progress > HAIR ? { ...opening, progress } : SHUT;
-  }
-  const progress = opening.progress + elapsed / (prefersLessMotion ? WITH_LESS_MOTION : OPENING);
-  return progress < 1 - HAIR ? { ...opening, progress } : { ...opening, phase: 'open', progress: 1 };
+  return oneOpeningAfter(opening, elapsed, prefersLessMotion ? WITH_LESS_MOTION : PACE);
 }
 
 /** How far each stage of the opening has gone, from 0 to 1. They overlap a little, as a hand would do them. */
@@ -74,15 +57,13 @@ const READABLE = 0.5;
 
 export function stagesOf(opening: Opening): Stages {
   const progress = opening.phase === 'shut' ? 0 : opening.progress;
-  const partOf = ({ from, to }: { from: number; to: number }) =>
-    Math.min(Math.max((progress - from) / (to - from), 0), 1);
   return {
-    slide: partOf(STAGES.slide),
-    forward: partOf(STAGES.forward),
-    aside: partOf(STAGES.aside),
-    lid: partOf(STAGES.lid),
-    tissue: partOf(STAGES.tissue),
-    rise: partOf(STAGES.rise),
+    slide: partOf(progress, STAGES.slide),
+    forward: partOf(progress, STAGES.forward),
+    aside: partOf(progress, STAGES.aside),
+    lid: partOf(progress, STAGES.lid),
+    tissue: partOf(progress, STAGES.tissue),
+    rise: partOf(progress, STAGES.rise),
   };
 }
 

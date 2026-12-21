@@ -3,6 +3,9 @@
 @source '.';
 @source '../../app/(shift24)';
 
+/* A screen lying down: the story of a product goes beside it rather than under it. */
+@custom-variant lying (@media (min-aspect-ratio: 1/1));
+
 @theme inline {
   --font-sans: var(--font-plex-sans), system-ui, sans-serif;
   --font-receipt: var(--font-plex-mono), var(--font-plex-sans), monospace;
@@ -35,4 +38,9 @@
     var(--color-ink) 11px 12px,
     #0000 12px 16px
   );
+}
+
+/* The page does not go along the fridges while one of them is open. */
+html:has(dialog[open]) {
+  overflow: hidden;
 }

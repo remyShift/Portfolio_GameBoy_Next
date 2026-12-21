@@ -17,6 +17,8 @@ export interface Itinerary<Stop extends string> {
   /** The page is scrolled this far, in screens. */
   followScroll: (scrolled: number) => void;
   goTo: (stop: Stop) => void;
+  /** Asks the page to scroll this far, in screens: past the last stop too. */
+  askToScroll: (scrolled: number) => void;
   prefersLessMotion: () => boolean;
   preferLessMotion: (prefersLessMotion: boolean) => void;
   /** Calls back with how far to scroll the page, in screens, for it to be where the visitor wants to go. */
@@ -47,6 +49,7 @@ export function createItinerary<Stop extends string>(line: StopLine<Stop>, onCha
     goTo: (destination) => {
       if (!line.isAt(scrolledPlace, destination)) scrollRequests.tell(line.scrollTo(destination));
     },
+    askToScroll: scrollRequests.tell,
     prefersLessMotion: () => prefersLessMotion,
     preferLessMotion: (prefers) => {
       prefersLessMotion = prefers;

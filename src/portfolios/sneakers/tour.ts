@@ -1,9 +1,10 @@
 import { createItinerary, type Itinerary } from '@/scene/itinerary';
 import { createListeners } from '@/scene/listeners';
 import { createObservable, type Observed } from '@/scene/observable';
+import { SHUT, startClosing } from '@/scene/opening';
 import { arrivingPile, type MovingPile, restingPile } from './fall';
 import { createGaugeCursor, type GaugeCursor } from './gaugeCursor';
-import { isReadable, type Opening, openingAfter, pileDuring, SHUT, startClosing, startOpening } from './opening';
+import { isReadable, type Opening, openingAfter, pileDuring, startOpening } from './opening';
 import type { BoxInThePile } from './pile';
 import { type Stop, STOP_LINE } from './stops';
 
@@ -16,7 +17,7 @@ export interface BoxOut {
 }
 
 /** Where the visitor is on the pile, and what they ask of it. */
-export interface Tour extends Omit<Itinerary<Stop>, 'scrolledPlace'> {
+export interface Tour extends Omit<Itinerary<Stop>, 'scrolledPlace' | 'askToScroll'> {
   /** To the next stop down the pile. */
   goDown: () => void;
   goUp: () => void;
@@ -82,7 +83,7 @@ interface Boxing {
 /** The boxes of the pile, as they fall and as one is taken out to be opened. */
 function createBoxes({ prefersLessMotion, onRequest }: Boxing) {
   let pile = restingPile();
-  let opening = SHUT;
+  let opening: Opening = SHUT;
   // Why: before the pile is drawn, there is nothing to open.
   let landing = Infinity;
   const hasLanded = createObservable(false);

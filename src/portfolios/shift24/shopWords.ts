@@ -4,6 +4,8 @@ import { periodOf, PROJECTS_FROM_THE_LATEST } from '@/content/projectPeriods';
 import { keepMarksWithTheirWord } from '@/content/punctuation';
 import { nameStacks } from '@/content/stackNames';
 import type { Locale } from '@/types/locale';
+import { PROJECT_NAMES } from './projectNames';
+import { KOREAN_KINDS } from './signs';
 import en from './words/en.json';
 import fr from './words/fr.json';
 
@@ -67,7 +69,7 @@ export interface ShopWords {
 
 interface Words {
   availability: AvailabilityWords;
-  products: Record<ProjectId, { name: string; kind: string; story: string }>;
+  products: Record<ProjectId, { kind: string; story: string }>;
   links: Partial<Record<ProjectId, string>>;
   steps: Record<CareerStep, { title: string; text: string }>;
   ticket: {
@@ -82,6 +84,16 @@ interface Words {
     volvic: string;
   };
   controls: {
+    /** Invites to go in, from the street. */
+    scroll: string;
+    /** Leads to the ticket. */
+    career: string;
+    /** What to do in front of a fridge. */
+    wipe: string;
+    /** Written in the fog of the first fridge, as a finger would. */
+    greeting: string;
+    open: string;
+    close: string;
     watchTalk: string;
     write: string;
     copy: string;
@@ -91,14 +103,6 @@ interface Words {
 }
 
 const WORDS: Record<Locale, Words> = { en, fr };
-
-const KOREAN_KINDS: Record<ProjectId, string> = {
-  kasten: '도시락',
-  'e-commerce': '마스크팩',
-  kicksfolio: '컵라면',
-  'drumn-learn': '캔 음료',
-  enigma: '삼각김밥',
-};
 
 /** Where a step leads, when it can be seen somewhere. */
 const STEP_LINKS: Partial<Record<CareerStep, string>> = { talk: TALK_VIDEO_URL };
@@ -121,12 +125,12 @@ export function shopWordsIn(locale: Locale, availableFrom = AVAILABLE_FROM): Sho
 
 function productsIn({ products, links }: Words): Product[] {
   return PROJECTS_FROM_THE_LATEST.map((project) => {
-    const { name, kind, story } = products[project];
+    const { kind, story } = products[project];
     const { stacks, link: url } = PROJECTS[project];
     const label = links[project];
     return {
       project,
-      name,
+      name: PROJECT_NAMES[project],
       kind,
       koreanKind: KOREAN_KINDS[project],
       story: keepMarksWithTheirWord(story),

@@ -24,6 +24,7 @@ async function stageWordsIn(locale: Locale): Promise<StageWords> {
   const tWheel = await getTranslations({ locale, namespace: 'wheel' });
   return {
     title: t('title'),
+    unavailable: t('unavailable'),
     otherLanguage: t('otherLanguage'),
     wheel: tWheel('link'),
     shop: shopWordsIn(locale),
