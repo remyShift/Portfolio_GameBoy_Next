@@ -49,7 +49,12 @@ const BARS =
 
 function Barcode() {
   return (
-    <svg aria-hidden="true" viewBox="0 0 16.2 14" preserveAspectRatio="none" className="fill-ink h-4 w-4 shrink-0">
+    <svg
+      aria-hidden="true"
+      viewBox="0 0 16.2 14"
+      preserveAspectRatio="none"
+      className="fill-ink h-4 w-4 shrink-0 max-[25rem]:hidden"
+    >
       <path d={BARS} />
     </svg>
   );

@@ -4,9 +4,9 @@ export const BUTTON =
 
 /**
  * A link stuck on the page as a label is stuck on a box, a little askew, which straightens under the pointer, unless the
- * visitor asked for less motion.
+ * visitor asked for less motion. On one line, both of them side by side, down to a phone 320 pixels wide.
  */
-export const STUCK_ON = `${BUTTON} text-ink gap-2.5 shadow-[0_2px_0_rgb(27_20_16/0.3)] motion-safe:hover:-translate-y-0.5 motion-safe:hover:rotate-0 motion-safe:transition-[rotate,translate] motion-safe:duration-200`;
+export const STUCK_ON = `${BUTTON} text-ink gap-2.5 whitespace-nowrap max-[25rem]:gap-2 max-[25rem]:text-[0.9375rem] max-[22rem]:text-sm shadow-[0_2px_0_rgb(27_20_16/0.3)] motion-safe:hover:-translate-y-0.5 motion-safe:hover:rotate-0 motion-safe:transition-[rotate,translate] motion-safe:duration-200`;
 
 /** What is written over the pile, at the bottom of a phone and on the right of a wide screen. */
 export const CARD =
