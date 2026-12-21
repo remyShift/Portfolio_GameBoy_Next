@@ -101,8 +101,8 @@
 .drawnName {
   font-size: min(1em, 100cqi / (var(--letters) * var(--letter-width)));
   white-space: nowrap;
-  /* About the width of a letter of Shrikhand, spaces included. */
-  --letter-width: 0.55;
+  /* A letter of the widest long name, in Shrikhand, spaces included. */
+  --letter-width: 0.62;
 }
 
 .invitation {
