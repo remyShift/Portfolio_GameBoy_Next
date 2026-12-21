@@ -2,8 +2,10 @@ import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 import LanguageProvider from '@/language/LanguageProvider';
+/* eslint-disable no-restricted-imports -- messages/ sits at the root, outside src/ and its @/ alias */
 import en from '../../../messages/en.json';
 import fr from '../../../messages/fr.json';
+/* eslint-enable no-restricted-imports -- only these two imports leave the folder */
 import { pileWordsIn } from './pileWords';
 import PileStage from './PileStage';
 

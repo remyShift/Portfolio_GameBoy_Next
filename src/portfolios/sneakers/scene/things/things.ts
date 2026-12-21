@@ -1,6 +1,6 @@
 import type { Texture } from 'three';
-import { barcodeOf } from '../../label';
-import type { BoxInThePile } from '../../pile';
+import { barcodeOf } from '@/portfolios/sneakers/label';
+import type { BoxInThePile } from '@/portfolios/sneakers/pile';
 import type { Typefaces } from '../useTypefaces';
 import { createDrumnLearn } from './drumnLearn';
 import { createEnigma } from './enigma';
