@@ -9,6 +9,11 @@ interface StopPileProps {
   pile: PileWords;
 }
 
+// Why: a colour alone says nothing before the first press. On a phone held upright, the name of the stop in view is
+// written beside it; a wide screen has its cards there, and shows a name under the pointer or the focus.
+const NAME =
+  'bg-paper text-ink border-ink pointer-events-none absolute top-1/2 right-full -translate-y-1/2 rounded-xs border px-1.5 py-0.5 text-[0.8125rem] leading-tight font-bold whitespace-nowrap opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 upright:group-aria-[current]:opacity-100 motion-safe:transition-opacity motion-safe:duration-300';
+
 /** A little pile of the colours of the stops, which leads to each one. On a phone held upright, nothing at the top. */
 export default function StopPile({ tour, pile }: StopPileProps) {
   const inView = useObservable(tour.stop);
@@ -20,7 +25,7 @@ export default function StopPile({ tour, pile }: StopPileProps) {
   return (
     <nav
       aria-label={pile.controls.stops}
-      className={`lying:top-1/2 lying:-translate-y-1/2 absolute top-18 right-1 motion-safe:transition-[opacity,visibility] motion-safe:duration-300 ${atTheTop} ${whileABoxIsOut}`}
+      className={`lying:top-1/2 lying:-translate-y-1/2 absolute top-18 right-1 z-10 motion-safe:transition-[opacity,visibility] motion-safe:duration-300 ${atTheTop} ${whileABoxIsOut}`}
     >
       <ul>
         {STOPS.map((stop) => (
@@ -30,8 +35,11 @@ export default function StopPile({ tour, pile }: StopPileProps) {
               aria-label={nameOf(stop, pile)}
               aria-current={stop === inView ? 'location' : undefined}
               onClick={() => tour.goTo(stop)}
-              className="group focus-visible:outline-ink flex h-6.5 w-8.5 cursor-pointer justify-end py-0.75 pr-1.5 focus-visible:outline-3"
+              className="group focus-visible:outline-ink relative flex h-6.5 w-8.5 cursor-pointer justify-end py-0.75 pr-1.5 focus-visible:outline-3"
             >
+              <span aria-hidden="true" className={NAME}>
+                {nameOf(stop, pile)}
+              </span>
               <span
                 style={{ backgroundColor: markColourOf(stop) }}
                 className="border-ink h-full w-3.5 rounded-xs border-2 group-aria-[current]:w-6.5 motion-safe:transition-[width] motion-safe:duration-300"

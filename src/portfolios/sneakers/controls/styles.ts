@@ -2,6 +2,9 @@
 export const BUTTON =
   'inline-flex min-h-12 items-center justify-center rounded px-5 text-[1.0625rem] leading-none font-bold no-underline focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ink';
 
+/** A link stuck on the page as a label is stuck on a box, a little askew, which straightens under the pointer. */
+export const STUCK_ON = `${BUTTON} text-ink gap-2.5 shadow-[0_2px_0_rgb(27_20_16/0.3)] hover:-translate-y-0.5 hover:rotate-0 motion-safe:transition-[rotate,translate] motion-safe:duration-200`;
+
 /** What is written over the pile, at the bottom of a phone and on the right of a wide screen. */
 export const CARD =
   'bg-paper text-ink lying:inset-x-auto lying:right-[max(4.375rem,6vw)] lying:bottom-1/2 lying:w-[min(25rem,40vw)] lying:translate-y-1/2 lying:p-7 absolute inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] grid touch-pan-y gap-2.5 rounded-md p-5 motion-safe:transition-[opacity,translate] motion-safe:duration-500';
