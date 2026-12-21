@@ -85,7 +85,8 @@
     "line": "La prochaine boîte est vide. Il manque la paire.",
     "colourway": "À choisir ensemble",
     "title": "À toi",
-    "text": "{availability}, côté front ou fullstack, à Lyon ou en télétravail. Cette boîte attend sa paire : écris-moi à {address}."
+    "text": "{availability}, côté front ou fullstack, à Lyon ou en télétravail. Cette boîte attend sa paire : écris-moi à {address}.",
+    "volvic": "Volvic, mon chat, fait la sieste dans la boîte vide."
   },
   "controls": {
     "open": "Ouvrir la boîte {name}",

@@ -15,6 +15,7 @@ import { BOX_HEIGHT } from '../pile';
 import { BOX_DEPTH, BOX_WIDTH } from './boxShape';
 import { type Printed, printFront, printLidInside, printLidTop, printSide } from './prints';
 import { createTissue, foldTissue } from './tissue';
+import { createVolvic } from './volvic';
 
 const LID_HEIGHT = 0.36;
 const CARDBOARD = 0.03;
@@ -29,6 +30,8 @@ const BED_HEIGHT = BOX_HEIGHT - 0.42;
 // Where the object is, shut in the box under its tissue paper, and how high it rises out of it.
 const OBJECT_INSIDE = BOX_HEIGHT - 1.25;
 const OBJECT_RISE = 1.55;
+// Of the cat asleep in the empty box: as wide as half the box.
+const VOLVIC_SIZE = 1.05;
 // Why it grows only once out: as wide as the box, it would go through its walls and its tissue paper.
 const OBJECT_SHUT_IN = 0.55;
 // Of the rise, where its lowest point passes the edge of the box.
@@ -250,12 +253,16 @@ export function createOpenBox(
   bed.rotation.x = -Math.PI / 2;
   bed.position.y = BOX_HEIGHT - 0.42;
   bed.receiveShadow = true;
-  root.add(...wallsOf(parts, materials), lid, labelOf(parts, materials.sticker), bed, ...tissues);
+  const volvic = createVolvic();
+  volvic.group.position.set(-0.05, BED_HEIGHT, 0.15);
+  volvic.group.scale.setScalar(VOLVIC_SIZE);
+  root.add(...wallsOf(parts, materials), lid, labelOf(parts, materials.sticker), bed, ...tissues, volvic.group);
   return {
     root,
     label: (texture) => relabel(materials.sticker, texture),
     dispose: () => {
       disposeOf(materials);
+      volvic.dispose();
       tissues.forEach(({ geometry, material }) => {
         geometry.dispose();
         material.dispose();

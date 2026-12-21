@@ -34,6 +34,13 @@ describe.each(routing.locales)('the pile told in plain text in %s', (locale) => 
     for (const words of said) expect(container).toHaveTextContent(plain(words));
   });
 
+  it('names Volvic, the cat who naps in the empty box', () => {
+    const { container } = render(textVersion);
+
+    expect(container).toHaveTextContent(plain(pile.emptyBox.volvic));
+    expect(pile.emptyBox.volvic).toMatch(/^Volvic/);
+  });
+
   it('links to the work, to the talk and to the address of Rémy, each by its own name', () => {
     render(textVersion);
 

@@ -58,6 +58,8 @@ export interface EmptyBox {
   textAroundTheAddress: [string, string];
   /** The year when Rémy is available. */
   size: string;
+  /** Who sleeps in it. */
+  volvic: string;
   /** The day when Rémy is available, as 2027-01-01. */
   availableFrom: string;
 }
@@ -81,7 +83,7 @@ interface Words {
   boxes: Record<ProjectId, { name: string; line: string; story: string }>;
   links: Partial<Record<ProjectId, string>>;
   steps: Record<MeasuredStep, { title: string; text: string }>;
-  emptyBox: { name: string; line: string; colourway: string; title: string; text: string };
+  emptyBox: { name: string; line: string; colourway: string; title: string; text: string; volvic: string };
   label: { colourway: string; size: string };
   controls: {
     /** Of the button that opens the box in view. */
@@ -167,6 +169,7 @@ function emptyBoxIn(
     text: `${before}${EMAIL_ADDRESS}${after}`,
     textAroundTheAddress: [before, after],
     size: writeShortYear(availableFrom),
+    volvic: keepMarksWithTheirWord(emptyBox.volvic),
     availableFrom,
   };
 }
