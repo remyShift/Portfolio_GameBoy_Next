@@ -2,7 +2,7 @@ import { Group, SRGBColorSpace, TextureLoader } from 'three';
 import { KICKSFOLIO_SCREENSHOT } from '@/content/facts';
 import { BOX_LOOKS, EMPTY_BOX_LOOK } from '../looks';
 import { PILE } from '../pile';
-import { createBox, createBoxParts, createOpenBox, type DrawnBox, type PileBox } from './box';
+import { createBox, createBoxParts, createOpenBox, type EmptyDrawnBox, type PileBox } from './box';
 import { createGauge } from './gauge';
 import { printWall } from './prints';
 import { createLights, createStudio, createWall } from './studio';
@@ -72,7 +72,7 @@ function loadScreenshot(onLoad: () => void) {
 }
 
 /** The box of the visitor, beside the gauge, open: its logo says that it is theirs, in the language of the page. */
-export function createEmptyBox({ parts, typefaces, title, address }: EmptyBoxMaking): DrawnBox {
+export function createEmptyBox({ parts, typefaces, title, address }: EmptyBoxMaking): EmptyDrawnBox {
   // Why not in the language of the browser: Turkish would dot the I of TOI.
   const mark = { text: title.toUpperCase(), families: typefaces.label.figure, weight: 400 };
   const box = createOpenBox({ brand: 'empty-box', look: EMPTY_BOX_LOOK, mark }, parts, {

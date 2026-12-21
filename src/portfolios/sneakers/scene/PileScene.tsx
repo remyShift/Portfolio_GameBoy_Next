@@ -25,6 +25,7 @@ import type { Screen } from './shots';
 import { type Out, showEmptyBox, showPile } from './showPile';
 import { printSticker } from './sticker';
 import { usePointing } from './usePointing';
+import { useVolvic } from './useVolvic';
 import { type Typefaces, useTypefaces } from './useTypefaces';
 
 const SCENE_OPTIONS = {
@@ -83,6 +84,7 @@ function PrintedPile({ tour, pile, sheetRef, covered, typefaces }: Visit & { typ
   const objects = useMemo(() => createPileObjects(typefaces, { onPicture: invalidate }), [typefaces, invalidate]);
   useEffect(() => () => objects.dispose(), [objects]);
   const emptyBox = useEmptyBox({ objects, typefaces, title: pile.emptyBox.title });
+  useVolvic(emptyBox);
   useLabels({ objects, emptyBox, pile, typefaces });
   const motion = usePileMotion({ tour, objects, emptyBox, covered });
   usePointing({ tour, motion, objects, sheetRef });

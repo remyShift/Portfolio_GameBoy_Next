@@ -52,3 +52,8 @@ next-env.d.ts
 
 # Blender backups
 *.blend1
+
+# Python, from the scripts of models/ that Blender runs
+__pycache__/
+# Poses to choose from, made by models/volvic/build.py --proposals
+models/volvic/proposals/
