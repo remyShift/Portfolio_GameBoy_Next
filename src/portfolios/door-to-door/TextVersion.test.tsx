@@ -23,11 +23,12 @@ describe.each(routing.locales)('the building told in plain text in %s', (locale)
   it('says everything that the doors can say, from the first to the last', () => {
     const { container } = render(textVersion('behind the building'));
 
-    const said = Object.values(stories).flatMap(({ dates, hook, paragraphs, stack }) => [
+    const said = Object.values(stories).flatMap(({ dates, hook, paragraphs, stack, landing }) => [
       dates,
       hook,
       ...paragraphs,
       ...(stack ? [stack] : []),
+      ...(landing ? [landing] : []),
     ]);
     for (const words of said) expect(container).toHaveTextContent(plain(words));
     expect(screen.getAllByRole('heading', { level: 2 }).map(({ textContent }) => textContent)).toEqual(FLOORS);

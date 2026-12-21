@@ -14,6 +14,7 @@ import { paintProject, pictureHeightFor } from './projectPanel';
 import { paintSigns, paintWaysOut } from './signs';
 import { paintClouds, paintFarMountains, paintSky } from './sky';
 import { paintTerrain } from './terrain';
+import { paintVolvic } from './volvicFigure';
 
 /** Everything that the picture depends on. */
 export interface MountainFrame {
@@ -56,6 +57,7 @@ export function createMountainPicture(fontFamily: string) {
     paintFarMountains(pixels, viewTop);
     context.drawImage(terrain, 0, -viewTop);
     paintRadioWaves(pixels, viewTop, beat);
+    paintVolvic(pixels, climber, { viewTop, beat });
     paintWater(pixels, viewTop, beat);
     paintSigns(pixels, frame);
     paintWaysOut(pixels, frame);

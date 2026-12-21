@@ -64,6 +64,12 @@ describe('the stages of an opening', () => {
     expect(starts.every((start, index) => index === 0 || start > starts[index - 1]!)).toBe(true);
   });
 
+  it('let the object rise only once the tissue paper is open, or it would go through it', () => {
+    const images = imagesOfTheOpening();
+
+    expect(images.filter((image) => image.rise > 0).every((image) => image.tissue === 1)).toBe(true);
+  });
+
   it('are all done once the box is open, and none has started while it is shut', () => {
     const open = openingAfter(startOpening(SHUT, 'kasten'), 3, SLOWLY);
 

@@ -27,6 +27,8 @@ export interface MountainCopy {
   /** Where the link of a project goes, in a word. Some have none. */
   links: Partial<Record<ShownProject, string>>;
   signs: Words['signs'];
+  /** The cat of Rémy, who naps by the tent at the camp. */
+  volvic: string;
 }
 
 type Words = typeof en;
@@ -52,6 +54,7 @@ export function mountainCopyIn(locale: Locale, availableFrom = AVAILABLE_FROM): 
     stacks: recordOf(SHOWN_PROJECTS, (project) => nameStacks(PROJECTS[project].stacks)),
     links: words.links,
     signs: words.signs,
+    volvic: words.volvic,
   };
 }
 

@@ -36,6 +36,7 @@ export default function TextVersion({ floors, otherLanguage, isShown }: TextVers
                   {story.link.label}
                 </a>
               )}
+              {story.landing && <p>{story.landing}</p>}
             </section>
           );
         })}

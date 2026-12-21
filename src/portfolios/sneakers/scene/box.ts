@@ -29,6 +29,10 @@ const BED_HEIGHT = BOX_HEIGHT - 0.42;
 // Where the object is, shut in the box under its tissue paper, and how high it rises out of it.
 const OBJECT_INSIDE = BOX_HEIGHT - 1.25;
 const OBJECT_RISE = 1.55;
+// Why it grows only once out: as wide as the box, it would go through its walls and its tissue paper.
+const OBJECT_SHUT_IN = 0.55;
+// Of the rise, where its lowest point passes the edge of the box.
+const OBJECT_OUT_OF_THE_BOX = 0.84;
 
 /** What every box is made of: the same shapes, and the inside of the cardboard. Shared, so made once. */
 export function createBoxParts() {
@@ -195,7 +199,7 @@ function insideOf(parts: BoxParts) {
       fold(tissue);
       holder.visible = rise > 0.002;
       holder.position.y = OBJECT_INSIDE + rise * OBJECT_RISE;
-      holder.scale.setScalar(0.55 + 0.45 * Math.min(1.1, rise));
+      holder.scale.setScalar(MathUtils.lerp(OBJECT_SHUT_IN, 1, MathUtils.smoothstep(rise, OBJECT_OUT_OF_THE_BOX, 1)));
     },
     dispose: () =>
       tissues.forEach(({ sheet }) => {

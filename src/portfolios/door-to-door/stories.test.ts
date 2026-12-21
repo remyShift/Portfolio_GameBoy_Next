@@ -3,6 +3,7 @@ import { PROJECTS, TALK_VIDEO_URL } from '@/content/facts';
 import { routing } from '@/i18n/routing';
 import { FLOORS } from './looks';
 import { storiesIn } from './stories';
+import { VOLVIC_BED } from './volvic';
 import en from './words/en.json';
 import fr from './words/fr.json';
 
@@ -62,6 +63,13 @@ describe.each(routing.locales)('the stories behind the doors in %s', (locale) =>
 
     expect(made).toEqual(['ada', 'le-wagon', 'kicksfolio', 'olis-lab', 'kasten']);
     expect(stories.kicksfolio.stack).toBe('React Native, Supabase');
+  });
+
+  it('name Volvic on the landing where he sleeps, and on no other', () => {
+    const landings = FLOORS.filter((floor) => stories[floor].landing);
+
+    expect(landings).toEqual([VOLVIC_BED.floor]);
+    expect(stories[VOLVIC_BED.floor].landing).toContain('Volvic');
   });
 });
 

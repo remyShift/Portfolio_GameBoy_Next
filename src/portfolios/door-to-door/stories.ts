@@ -5,6 +5,7 @@ import { keepMarksWithTheirWord } from '@/content/punctuation';
 import { nameStacks } from '@/content/stackNames';
 import type { Locale } from '@/types/locale';
 import { type Floor, recordOfFloors } from './looks';
+import { VOLVIC_BED } from './volvic';
 import en from './words/en.json';
 import fr from './words/fr.json';
 
@@ -22,6 +23,8 @@ export interface Story {
   picture: { address: string; description: string } | null;
   /** Shown instead of the picture. */
   video: { address: string; poster: string; description: string } | null;
+  /** Who sleeps on the landing over its door. */
+  landing: string | null;
 }
 
 export type Stories = Record<Floor, Story>;
@@ -53,13 +56,14 @@ interface Words {
   links: Partial<Record<Floor, string>>;
   pictures: Partial<Record<Floor, string>>;
   videos: Partial<Record<Floor, string>>;
+  volvic: string;
 }
 
 const NO_PROJECT: Partial<(typeof PROJECTS)[ProjectId]> = {};
 const WORDS: Record<Locale, Words> = { en, fr };
 
 export function storiesIn(locale: Locale, availableFrom = AVAILABLE_FROM): Stories {
-  const { availability, floors, links, pictures, videos } = WORDS[locale];
+  const { availability, floors, links, pictures, videos, volvic } = WORDS[locale];
   const { when, text: start } = sayAvailability(availability, { locale, availableFrom });
   const say = (text: string) => keepMarksWithTheirWord(text.replace('{availability}', start));
 
@@ -75,6 +79,7 @@ export function storiesIn(locale: Locale, availableFrom = AVAILABLE_FROM): Stori
       link: link && label ? { url: link, label } : null,
       picture: image && pictured ? { address: image, description: say(pictured) } : null,
       video: video && filmed ? { address: video.file, poster: video.poster, description: say(filmed) } : null,
+      landing: floor === VOLVIC_BED.floor ? say(volvic) : null,
     };
   });
 }

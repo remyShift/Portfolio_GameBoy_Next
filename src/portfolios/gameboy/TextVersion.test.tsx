@@ -33,6 +33,12 @@ describe.each(routing.locales)('the game told in plain text in %s', (locale) => 
     }
   });
 
+  it('names Volvic, the cat who naps by the tent', () => {
+    const { container } = renderText('behind the console');
+
+    expect(container).toHaveTextContent(copy.volvic);
+  });
+
   it('links to the projects, the talk and the email address', () => {
     renderText('behind the console');
 
