@@ -10,6 +10,7 @@ import { LEANINGS, PRODUCT_MAKERS } from '../products/products';
 import { createFridge, createFridgeParts, type ShopFridge } from './fridge';
 import { FRIDGE_WIDTH } from './plan';
 import { createRoom } from './room';
+import { createTill } from './till';
 
 /** What a finger wrote in the fog, but on the first fridge, which says what to do in the language of the page. */
 const SCRIBBLES: Record<Exclude<ProjectId, 'kasten'>, string> = {
@@ -20,6 +21,8 @@ const SCRIBBLES: Record<Exclude<ProjectId, 'kasten'>, string> = {
 };
 
 interface Look {
+  /** In stops from the street. */
+  place: number;
   opening: DoorOpening;
   /** How far the product that is out has turned, in radians. */
   turn: number;
@@ -44,13 +47,16 @@ export function createShop(lettering: Lettering) {
     if (project !== 'kasten') fridge.fogged.greet(SCRIBBLES[project], lettering);
     return { project, ...fridge };
   });
-  shop.add(createRoom(), createLights(), ...fridges.map(({ root }) => root));
+  const till = createTill(lettering);
+  shop.add(createRoom(), createLights(), till.till, ...fridges.map(({ root }) => root));
 
   return {
     shop,
     fridges,
+    till,
     greet: (words: string) => fridges.find(({ project }) => project === 'kasten')?.fogged.greet(words, lettering),
     show: (camera: PerspectiveCamera, look: Look) => {
+      till.print(look.place - fridges.length);
       for (const fridge of fridges) showFridge(fridge, camera, look);
     },
     dispose: () => fridges.forEach(({ fogged }) => fogged.dispose()),

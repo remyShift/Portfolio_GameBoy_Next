@@ -10,6 +10,9 @@ interface Shot {
 
 /** In stops from the street. */
 const LAST_FRIDGE = PROJECTS_FROM_THE_LATEST.length;
+// From the screen to the cushion of Volvic, whole on a phone.
+const TILL_WIDTH = 2.7;
+const TILL_FRONT = 1.3;
 const target = new Vector3();
 
 /** Puts the camera at a place of the visit, in stops from the street: along the fridges, then in front of the till. */
@@ -28,7 +31,7 @@ function framingOf(camera: PerspectiveCamera) {
     ? {
         street: { eye: [0.1, 2.1, SHOP_DEPTH + 13.6], target: [0, 4.05, 0] } satisfies Shot,
         fridge: { aside: 0, height: 2.12, distance: fitting },
-        till: { x: TILL_X - 0.12, distance: 9 },
+        till: { x: TILL_X - 0.04, distance: TILL_FRONT + TILL_WIDTH / (2 * slope * camera.aspect) },
       }
     : {
         street: { eye: [0, 2.4, SHOP_DEPTH + 10.5], target: [0, 3.1, 0] } satisfies Shot,

@@ -10,6 +10,7 @@ import { freeObject } from '@/scene/freeObject';
 import SceneCanvas from '@/scene/SceneCanvas';
 import { useSceneArrival } from '@/scene/sceneArrival';
 import { useReflections } from '@/scene/useReflections';
+import type { ShopWords } from '../shopWords';
 import type { Tour } from '../tour';
 import type { Lettering } from './lettering';
 import { SHOP_DEPTH } from './shop/plan';
@@ -20,6 +21,7 @@ import { placeCamera } from './shots';
 import { createStreet } from './street/street';
 import { useLettering } from './useLettering';
 import { usePointing } from './usePointing';
+import { useVolvic } from './useVolvic';
 
 const NIGHT = '#07080b';
 const INSIDE = '#e6e8e5';
@@ -32,8 +34,8 @@ const LONGEST_FRAME = 1 / 20;
 
 interface ShopSceneProps {
   tour: Tour;
-  /** What a finger wrote in the fog of the first fridge. */
-  greeting: string;
+  /** What the shop writes in the language of the page. */
+  words: ShopWords;
   /** Over the scene while a door is open. */
   sheetRef: RefObject<HTMLDialogElement | null>;
   onFailure: (reason: unknown) => void;
@@ -66,15 +68,17 @@ function LetteredShop(visit: Visit) {
   return lettering && <BuiltShop {...visit} lettering={lettering} />;
 }
 
-function BuiltShop({ tour, greeting, sheetRef, lettering }: Visit & { lettering: Lettering }) {
+function BuiltShop({ tour, words, sheetRef, lettering }: Visit & { lettering: Lettering }) {
   const objects = useMemo(() => createObjects(lettering), [lettering]);
   const [turning] = useState(createTurning);
   const invalidate = useThree((state) => state.invalidate);
   useEffect(() => () => objects.dispose(), [objects]);
   useEffect(() => {
-    objects.shop.greet(greeting);
+    objects.shop.greet(words.controls.greeting);
+    objects.shop.till.say(words.till);
     invalidate();
-  }, [objects, greeting, invalidate]);
+  }, [objects, words, invalidate]);
+  useVolvic(objects.shop.till.bed);
   useWalk(tour, objects, turning);
   useFogReturn(tour, objects.shop.fridges);
   usePointing({ tour, fridges: objects.shop.fridges, turning, sheetRef });
@@ -127,7 +131,7 @@ function useWalk(tour: Tour, { shop, street, background }: ShopObjects, turning:
     const opening = tour.opening();
     if (opening.phase === 'shut') turning.restart();
     const isTurned = turning.advance(step);
-    shop.show(camera, { opening, turn: turning.angle({ prefersLessMotion }) });
+    shop.show(camera, { place, opening, turn: turning.angle({ prefersLessMotion }) });
     const isProductMoving = opening.phase !== 'shut' && (!prefersLessMotion || opening.phase !== 'open' || isTurned);
     const isRaining = street.show({ place, elapsed: step, prefersLessMotion });
     if (place !== target || isProductMoving || isRaining) invalidate();

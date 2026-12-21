@@ -60,10 +60,19 @@ export interface TicketWords extends Omit<Words['ticket'], 'availability'> {
   availability: string;
 }
 
+/** What the screen of the till says. */
+interface TillWords {
+  title: string;
+  /** How many steps the ticket prints, and between which years. */
+  steps: string;
+  printing: string;
+}
+
 export interface ShopWords {
   /** From the door of the shop to the till. */
   products: Product[];
   ticket: TicketWords;
+  till: TillWords;
   controls: Words['controls'];
 }
 
@@ -83,6 +92,7 @@ interface Words {
     thanks: string;
     volvic: string;
   };
+  till: Omit<TillWords, 'title'>;
   controls: {
     /** Invites to go in, from the street. */
     scroll: string;
@@ -94,6 +104,8 @@ interface Words {
     greeting: string;
     open: string;
     close: string;
+    /** At the till, invites to go on to the ticket. */
+    ticket: string;
     watchTalk: string;
     write: string;
     copy: string;
@@ -119,6 +131,7 @@ export function shopWordsIn(locale: Locale, availableFrom = AVAILABLE_FROM): Sho
       availability: keepMarksWithTheirWord(words.ticket.availability.replace('{availability}', start)),
       thanks: keepMarksWithTheirWord(words.ticket.thanks),
     },
+    till: { ...words.till, title: words.ticket.career, steps: countSteps(words.till.steps) },
     controls: words.controls,
   };
 }
@@ -155,10 +168,28 @@ function stepsIn({ steps, controls }: Words): Step[] {
   });
 }
 
+/** Between the first year of the career on the ticket and the last one. */
+function countSteps(sentence: string): string {
+  const years = PRINTED_STEPS.flatMap((step) => {
+    const { from, until = from }: Period = CAREER[step];
+    return [from, until];
+  })
+    .map(yearOf)
+    .toSorted();
+  return sentence
+    .replace('{count}', String(PRINTED_STEPS.length))
+    .replace('{from}', years.at(0) ?? '')
+    .replace('{until}', years.at(-1) ?? '');
+}
+
+function yearOf(month: string): string {
+  return month.split('-')[0] ?? month;
+}
+
 const CENTURY = '20';
 
 /** The years of a period: 2024, or 2025-26. */
 function writeYears({ from, until = from }: Period): string {
-  const [start = from, end] = [from, until].map((month) => month.split('-')[0]);
-  return start === end || !end ? start : `${start}-${end.slice(CENTURY.length)}`;
+  const [start, end] = [yearOf(from), yearOf(until)];
+  return start === end ? start : `${start}-${end.slice(CENTURY.length)}`;
 }
