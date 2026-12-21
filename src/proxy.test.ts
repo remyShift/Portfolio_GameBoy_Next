@@ -35,14 +35,16 @@ describe('the home page in a language', () => {
   it.each(['fr', 'en'])('shows the wheel under its own address in %s, even to who has come before', (locale) => {
     const response = visit(`/${locale}`, { ...PERSON, cookie: `portfolio=gameboy; NEXT_LOCALE=${locale}` });
 
-    expect(getRewrittenUrl(response)).toMatch(new RegExp(`^${SITE}/${locale}/(gameboy|door-to-door)/wheel$`));
+    expect(getRewrittenUrl(response)).toMatch(new RegExp(`^${SITE}/${locale}/(gameboy|door-to-door|sneakers)/wheel$`));
     expect(response.headers.has('x-middleware-next')).toBe(false);
   });
 
   it('draws among the others for who comes from a portfolio', () => {
-    const draws = Array.from({ length: 20 }, () => visit('/fr', { ...PERSON, referer: `${SITE}/fr/gameboy` }));
+    const draws = Array.from({ length: 40 }, () => visit('/fr', { ...PERSON, referer: `${SITE}/fr/gameboy` }));
 
-    expect(new Set(draws.map(getRewrittenUrl))).toEqual(new Set([`${SITE}/fr/door-to-door/wheel`]));
+    expect(new Set(draws.map(getRewrittenUrl))).toEqual(
+      new Set([`${SITE}/fr/door-to-door/wheel`, `${SITE}/fr/sneakers/wheel`]),
+    );
   });
 
   it('remembers the language of the address, which next-intl settles', () => {

@@ -8,6 +8,12 @@ import { ENTRY_SECONDS, type Stage } from './stages';
 const THROW = { speed: 2.5, isThrown: true };
 const THROW_BACK = { ...THROW, speed: -2.5 };
 
+describe('the seats of the wheel', () => {
+  it('seats each portfolio twice, in turn, around six seats', () => {
+    expect(SEATS).toEqual(['gameboy', 'door-to-door', 'sneakers', 'gameboy', 'door-to-door', 'sneakers']);
+  });
+});
+
 describe('the arrival of the wheel', () => {
   it('does not wait for the wheel until the page knows that it can come', () => {
     const draw = newDraw();
@@ -166,7 +172,7 @@ describe('a hand that does not throw the wheel', () => {
     const draw = drawAt('stopped');
     draw.hold();
     draw.turnBy(1 / SEATS.length);
-    expect(portfolioAtTheTop(draw)).toBe('door-to-door');
+    expect(portfolioAtTheTop(draw)).toBe('sneakers');
 
     draw.putDown();
     letPass(1, draw);
@@ -248,14 +254,14 @@ describe('the way in', () => {
     draw.enter();
     letPass(ENTRY_SECONDS + 0.1, draw);
 
-    expect(draw.portfolio.get()).toBe('door-to-door');
+    expect(draw.portfolio.get()).toBe('sneakers');
     expect(draw.stage.get()).toBe('leaving');
   });
 
   it('leads into the portfolio that came out, even if a hand has turned the wheel since', () => {
     const draw = drawAt('stopped');
     draw.turnBy(1 / SEATS.length);
-    expect(portfolioAtTheTop(draw)).toBe('door-to-door');
+    expect(portfolioAtTheTop(draw)).toBe('sneakers');
 
     draw.enter();
     letPass(ENTRY_SECONDS + 0.1, draw);

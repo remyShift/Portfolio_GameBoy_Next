@@ -7,7 +7,7 @@ export const PORTFOLIOS = ['gameboy', 'door-to-door', 'sneakers'] as const;
 export type Portfolio = (typeof PORTFOLIOS)[number];
 
 /** Those that the wheel can give. A portfolio comes here once it is built, with all that the wheel knows of it (ADR 0011). */
-export const ON_THE_WHEEL = ['gameboy', 'door-to-door'] as const satisfies readonly Portfolio[];
+export const ON_THE_WHEEL = ['gameboy', 'door-to-door', 'sneakers'] as const satisfies readonly Portfolio[];
 
 export type PortfolioOnTheWheel = (typeof ON_THE_WHEEL)[number];
 

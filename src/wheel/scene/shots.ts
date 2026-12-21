@@ -26,6 +26,8 @@ interface LastView {
 const LAST_VIEWS: Record<PortfolioOnTheWheel, LastView> = {
   gameboy: { width: 0.5, height: 0.42, at: [0.5, 0.5] },
   'door-to-door': { width: 0.585, height: 0.84, at: [0.29, 0.47] },
+  // The three boxes about where the pile falls into place on a phone.
+  sneakers: { width: 1.5, height: 2.4, at: [0.54, 0.34] },
 };
 
 // The buttons, in pixels. On a phone that lies down they are beside the wheel: the style sheet puts them there.
