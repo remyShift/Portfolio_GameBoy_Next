@@ -18,7 +18,7 @@ EXPORTED_COLLECTIONS = ("Wheel", "Miniatures")
 # All that moves with one of these is joined to it: a phone spends most of its time going from one part to the next.
 CARRIERS = ("Wheel", "Pointer", "Stand")
 # A miniature has one material, whose colours are in its vertices, so that it is drawn in one go.
-MINIATURES = {"Miniature_GameBoy": 0.5, "Miniature_DoorToDoor": 0.9, "Miniature_Sneakers": 0.75}
+MINIATURES = {"Miniature_GameBoy": 0.5, "Miniature_DoorToDoor": 0.9, "Miniature_Sneakers": 0.75, "Miniature_Shift24": 0.7}
 
 def exported_parts():
     return [part for name in EXPORTED_COLLECTIONS for part in bpy.data.collections[name].objects]

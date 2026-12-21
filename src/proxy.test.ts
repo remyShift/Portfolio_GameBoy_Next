@@ -43,7 +43,7 @@ describe('the home page in a language', () => {
     const draws = Array.from({ length: 40 }, () => visit('/fr', { ...PERSON, referer: `${SITE}/fr/gameboy` }));
 
     expect(new Set(draws.map(getRewrittenUrl))).toEqual(
-      new Set([`${SITE}/fr/door-to-door/wheel`, `${SITE}/fr/sneakers/wheel`]),
+      new Set([`${SITE}/fr/door-to-door/wheel`, `${SITE}/fr/sneakers/wheel`, `${SITE}/fr/shift24/wheel`]),
     );
   });
 

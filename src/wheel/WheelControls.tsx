@@ -117,6 +117,7 @@ const CORNERS: Record<PortfolioOnTheWheel, Pick<ComponentProps<typeof PlayingCar
   gameboy: { rank: 'K', corner: 'diamond' },
   'door-to-door': { rank: 'Q', corner: 'heart' },
   sneakers: { rank: 'J', corner: 'club' },
+  shift24: { rank: '10', corner: 'spade' },
 };
 
 function Choice({ draw, words }: WheelControlsProps) {

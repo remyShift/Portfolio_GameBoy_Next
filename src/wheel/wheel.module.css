@@ -298,11 +298,11 @@
   gap: 0.25rem;
 }
 
-/* Three cards share the width of the controls, which is less than the screen on a phone lying down. */
+/* Four cards share the width of the controls, which is less than the screen on a phone lying down. */
 .cards .card {
-  width: min(8.875rem, (100% - 1rem) / 3);
+  width: min(8.875rem, (100% - 1.25rem) / 4);
   padding-inline: 0.25rem;
-  font-size: min(1.125rem, 4.2vw);
+  font-size: min(1.125rem, 3.3vw);
   white-space: normal;
   text-wrap: balance;
 }

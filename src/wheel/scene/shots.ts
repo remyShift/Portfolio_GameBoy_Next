@@ -28,6 +28,8 @@ const LAST_VIEWS: Record<PortfolioOnTheWheel, LastView> = {
   'door-to-door': { width: 0.585, height: 0.84, at: [0.29, 0.47] },
   // The three boxes about where the pile falls into place on a phone.
   sneakers: { width: 1.5, height: 2.4, at: [0.54, 0.34] },
+  // The sign and the pavement where the page draws them on a phone.
+  shift24: { width: 0.9, height: 1.5, at: [0.5, 0.575] },
 };
 
 // The buttons, in pixels. On a phone that lies down they are beside the wheel: the style sheet puts them there.
