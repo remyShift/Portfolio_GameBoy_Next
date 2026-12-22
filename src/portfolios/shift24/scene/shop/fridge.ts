@@ -20,20 +20,11 @@ const SHELF_THICKNESS = 0.02;
 const WIDE_OPEN = 1.9;
 
 /** What every fridge is made of, made once. */
-export function createFridgeParts(lettering: Lettering) {
-  const labels = print([900, 54], (painter) => {
-    painter.cover('#e3e6e2');
-    for (let x = 40; x < painter.width; x += 175) {
-      painter.rect(WHITE, [x, 5, 118, 44]);
-      painter.write('1+1', { font: lettering.screen(25), colour: INK, at: [x + 32, 28] });
-      painter.rect(INK, [x + 64, 14, 42, 5]);
-      painter.rect(INK, [x + 64, 26, 30, 5]);
-    }
-  });
+export function createFridgeParts() {
   return {
     frame: matte(INK, { roughness: 0.4 }),
     shelf: matte('#eef0ee', { roughness: 0.3 }),
-    labels: flat(WHITE, { map: labels }),
+    edge: flat('#e3e6e2'),
     handle: steel(),
     vent: flat('#0e1011'),
     tube: flat(WHITE),
@@ -65,7 +56,7 @@ export function createFridge({ name, colour, product, leaning, lettering }: Frid
   addBox(root, [FRIDGE_WIDTH - 0.1, HEIGHT, 0.04], { material: flat(inside), at: [0, BASE + HEIGHT / 2, -1.3] });
   for (const y of Object.values(SHELVES)) {
     addBox(root, [OPENING, 0.035, 1.1], { material: parts.shelf, at: [0, y, -0.72] });
-    addPlane(root, [OPENING, 0.11], { material: parts.labels, at: [0, y - 0.03, -0.165] });
+    addPlane(root, [OPENING, 0.11], { material: parts.edge, at: [0, y - 0.03, -0.165] });
   }
   addStock(root, product, leaning);
   const home = new Vector3(0, SHELVES.middle + SHELF_THICKNESS + 0.62, -0.5);
