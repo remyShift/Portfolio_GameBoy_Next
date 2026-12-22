@@ -1,32 +1,28 @@
 import { lengthOf, type Strike, strikesOf } from './score';
 
-export const VOICES = ['pulse1', 'pulse2', 'wave', 'noise'] as const;
-/** The four voices of the console. Each plays one key at a time. */
-export type Voice = (typeof VOICES)[number];
+/** What each voice plays at the same time, one key at a time. A voice left out is silent. */
+export type Section<Voice extends string> = Readonly<Partial<Record<Voice, string>>>;
 
-/** What each voice plays at the same time. A voice left out is silent. */
-export type Section = Readonly<Partial<Record<Voice, string>>>;
-
-export interface Tune {
+export interface Tune<Voice extends string> {
   secondsPerStep: number;
-  sections: readonly Section[];
+  sections: readonly Section<Voice>[];
 }
 
 /** In seconds since the music began. */
-export interface Note {
+export interface Note<Voice extends string> {
   voice: Voice;
   key: string;
   startsAt: number;
   seconds: number;
 }
 
-export interface Loop {
+export interface Loop<Voice extends string> {
   seconds: number;
   /** The notes that start from `from`, and before `until`. */
-  notesBetween: (from: number, until: number) => Note[];
+  notesBetween: (from: number, until: number) => Note<Voice>[];
 }
 
-export function createLoop({ secondsPerStep, sections }: Tune): Loop {
+export function createLoop<Voice extends string>({ secondsPerStep, sections }: Tune<Voice>): Loop<Voice> {
   const seconds = sections.reduce((total, section) => total + stepsOf(section), 0) * secondsPerStep;
   const notes = notesOf(sections)
     .map(({ voice, key, step, steps }) => ({
@@ -49,19 +45,24 @@ export function createLoop({ secondsPerStep, sections }: Tune): Loop {
   };
 }
 
-type PlacedStrike = Strike & { voice: Voice };
+type PlacedStrike<Voice extends string> = Strike & { voice: Voice };
 
-function notesOf(sections: readonly Section[]): PlacedStrike[] {
+function notesOf<Voice extends string>(sections: readonly Section<Voice>[]): PlacedStrike<Voice>[] {
   let firstStep = 0;
   return sections.flatMap((section) => {
     const start = firstStep;
     firstStep += stepsOf(section);
-    return VOICES.flatMap((voice) =>
-      strikesOf(section[voice] ?? '').map((strike) => ({ ...strike, voice, step: start + strike.step })),
+    return partsOf(section).flatMap(([voice, part]) =>
+      strikesOf(part).map((strike) => ({ ...strike, voice, step: start + strike.step })),
     );
   });
 }
 
-function stepsOf(section: Section): number {
-  return Math.max(...Object.values(section).map(lengthOf));
+function stepsOf<Voice extends string>(section: Section<Voice>): number {
+  return Math.max(...partsOf(section).map(([, part]) => lengthOf(part)));
+}
+
+function partsOf<Voice extends string>(section: Section<Voice>) {
+  // Why: TypeScript widens the keys of an object to any string.
+  return Object.entries(section) as [Voice, string][];
 }

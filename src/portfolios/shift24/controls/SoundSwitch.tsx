@@ -1,20 +1,21 @@
 import { useState } from 'react';
 import { useObservable } from '@/scene/useObservable';
-import { shopSound } from '../sound/shopSound';
+import { useShopMusic } from '../sound/useShopMusic';
 import { useSoundUnlock } from '../sound/useSoundUnlock';
 import type { Tour } from '../tour';
 import { LABEL } from './styles';
 
 /** Silences the shop, or lets it be heard. Comes with the scene: without it there is nothing to hear. */
 export default function SoundSwitch({ tour, label }: { tour: Tour; label: string }) {
-  return useObservable(tour.isDrawn) && <Switch label={label} />;
+  return useObservable(tour.isDrawn) && <Switch tour={tour} label={label} />;
 }
 
-function Switch({ label }: { label: string }) {
-  const [isOn, setIsOn] = useState(shopSound.isOn);
+function Switch({ tour, label }: { tour: Tour; label: string }) {
+  const music = useShopMusic(tour);
+  const [isOn, setIsOn] = useState(music.isOn);
   useSoundUnlock();
   const toggle = () => {
-    shopSound.switchTo(!isOn);
+    music.switchTo(!isOn);
     setIsOn(!isOn);
   };
   return (

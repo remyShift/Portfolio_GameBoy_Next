@@ -1,5 +1,9 @@
-import type { Note } from './loop';
-import { frequencyOf } from './pitch';
+import type { Note } from '@/lib/music/loop';
+import { frequencyOf } from '@/lib/music/pitch';
+import type { Band } from '@/lib/music/tunePlayer';
+
+/** The four voices of the console. Each plays one key at a time. */
+export type ConsoleVoice = 'pulse1' | 'pulse2' | 'wave' | 'noise';
 
 /** How the volume of a note goes. The times are in seconds. */
 interface Instrument {
@@ -27,11 +31,6 @@ export interface Sounds {
   };
   /** How late the echo of the square waves comes, in seconds. */
   echoDelay: number;
-}
-
-export interface SoundChip {
-  /** `startsAt` is on the clock of the audio context. */
-  play: (note: Note) => void;
 }
 
 const HARMONICS = 32;
@@ -67,7 +66,7 @@ export function createSoundChip(
   ctx: BaseAudioContext,
   output: AudioNode,
   { instruments, echoDelay }: Sounds,
-): SoundChip {
+): Band<ConsoleVoice> {
   const speaker = createSpeaker(ctx, output, echoDelay);
   const waves = {
     pulse1: createSquareWave(ctx, instruments.pulse1.duty),
@@ -92,7 +91,11 @@ interface KeyOutlet {
   output: AudioNode;
 }
 
-function playKey({ ctx, wave, output }: KeyOutlet, { key, startsAt, seconds }: Note, instrument: Instrument) {
+function playKey(
+  { ctx, wave, output }: KeyOutlet,
+  { key, startsAt, seconds }: Note<ConsoleVoice>,
+  instrument: Instrument,
+) {
   const { volume, attack, decay, release, vibrato } = instrument;
   const oscillator = ctx.createOscillator();
   oscillator.setPeriodicWave(wave);
@@ -133,7 +136,7 @@ interface DrumOutlet {
   output: AudioNode;
 }
 
-function playDrum({ ctx, noise, output }: DrumOutlet, { key, startsAt }: Note, volume: number) {
+function playDrum({ ctx, noise, output }: DrumOutlet, { key, startsAt }: Note<ConsoleVoice>, volume: number) {
   const drum = DRUMS[key];
   if (!drum) throw new Error(`Not a drum: ${key}`);
   const source = ctx.createBufferSource();

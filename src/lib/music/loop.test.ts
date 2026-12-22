@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { createLoop, type Tune } from './loop';
 
-const TUNE: Tune = {
+const TUNE: Tune<'pulse1' | 'noise'> = {
   secondsPerStep: 0.5,
   sections: [{ pulse1: 'E4 - G4 .' }, { pulse1: '. B4 - -', noise: 'hat . . hat' }],
 };

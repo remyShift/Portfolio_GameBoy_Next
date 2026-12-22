@@ -1,32 +1,31 @@
 import { useEffect } from 'react';
-import { musicVolume } from '@/lib/audioSettings';
+import type { Music } from '@/lib/music/music';
 import { isAudioUnlocked, pauseAudioContext, unlockAudioContext } from '@/lib/retroAudio';
-import type { GameBoy } from '../gameBoy';
-import { CAMP } from './camp';
-import type { Music } from './music';
-import { playMusic } from './musicPlayer';
 
-/** Plays the music of the console, from the first button pressed until the visitor leaves the page. */
-export function useMusic({ music }: GameBoy) {
+/** Starts what is played, and returns what stops it. */
+type Play = (ctx: AudioContext) => () => void;
+
+/** Plays the music of a portfolio, from what the visitor presses first until they leave the page. */
+export function useMusic(music: Music, play: Play) {
   useEffect(() => {
-    const stopListening = [followMusic(music), followVisitor(music)];
-    // Why: React may build the console again, as it does in development, on a page that already plays sounds.
+    const stopListening = [followMusic(music, play), followVisitor(music)];
+    // Why: React may build the portfolio again, as it does in development, on a page that already plays sounds.
     music.enter({ isAudioUnlocked: isAudioUnlocked(), isHidden: document.hidden });
     return () => {
       music.stop();
       stopListening.forEach((stop) => stop());
     };
-  }, [music]);
+  }, [music, play]);
 }
 
-function followMusic({ state }: Music): () => void {
+function followMusic({ state }: Music, play: Play): () => void {
   let stopPlaying: (() => void) | undefined;
 
   return state.subscribe(() => {
     if (state.get() === 'paused') return pauseAudioContext();
     if (state.get() === 'playing') {
       const ctx = unlockAudioContext();
-      stopPlaying ??= playMusic(ctx, CAMP, musicVolume);
+      stopPlaying ??= play(ctx);
       return;
     }
     stopPlaying?.();

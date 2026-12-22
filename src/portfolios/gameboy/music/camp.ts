@@ -1,8 +1,8 @@
-import type { Tune } from './loop';
-import type { Sounds } from './soundChip';
+import type { Tune } from '@/lib/music/loop';
+import type { ConsoleVoice, Sounds } from './soundChip';
 
 /** The music of the console, composed for it: a slow waltz in E minor, for a camp at the foot of a mountain. */
-export const CAMP: Tune & Sounds = {
+export const CAMP: Tune<ConsoleVoice> & Sounds = {
   secondsPerStep: 0.3125,
   echoDelay: 0.625,
   instruments: {

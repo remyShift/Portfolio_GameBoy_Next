@@ -22,6 +22,8 @@ The scene draws when something changes, and calls `invalidate()` until it rests.
 
 The camera walks as somebody does. The way is counted in steps, six from the street to the first fridge and two from a stop to the next. The head goes up at each one and leans to one side then to the other, by a few centimetres, and it is straight again as soon as the visitor stops. A foot is heard at the same moment, on the wet street or on the tiles. A page that goes by faster than a walk shakes less and makes no more noise. With less motion there is no walk, so no steps either. The sounds are made with Web Audio, without any file, and wait for the first press, as browsers want it. A switch at the top right silences the shop, and the browser remembers it.
 
+Music plays low in the shop once its doors are open, for a night without customers: a zither like the gayageum, a soft bass and an hourglass drum, in twelve beats and on the five notes of a Korean mode. It was composed for the shop, and it takes a little more than a minute to come back. The street hardly hears it. The same switch silences it. It is written as notes, like the music of the GameBoy, and both are read by `src/lib/music/`: a portfolio brings its tune and what plays it.
+
 The page scrolls with a finger that goes up or down, and the fog takes one that goes sideways. This is what `src/scene/followDrag.ts` already does. A finger that scrolls leaves no mark on the glass.
 
 It was built in production, at its own address, before the wheel could give it, as the pile was: in `PORTFOLIOS` first, then in `ON_THE_WHEEL` on 21 December 2026, once it was done and Rémy had approved its miniature. With four portfolios the wheel has eight seats, two for each. The miniature in `wheel.blend` is a small building of Seoul, the shop on the ground floor and a floor of bricks over it, because a seat is high and narrow: about 31 KB gzipped, with an empty at the doors where the camera goes in. Its seat is mint, its card in "Cheat" is the ten of spades, and its last image in `shots.ts` has the sign, the awning and the pavement where the page draws them on a phone.
@@ -41,6 +43,8 @@ It was built in production, at its own address, before the wheel could give it, 
 - **Doors that slide by themselves as the page scrolls:** what the shop did first, rejected by Rémy on 22 December 2026. A browser only lets a page make a sound after a press, so a visitor who only scrolled could never hear the shop.
 - **The title on a label over the street:** what the shop did first, rejected by Rémy the same day. It belonged to the page and not to the street.
 - **The poster on the window, beside the doors:** rejected. A phone in portrait only shows a strip of the window.
+- **A traditional song, such as Arirang:** rejected. Everyone would know it, and it would tell a postcard instead of a shop at night.
+- **A recording:** rejected. It weighs far more than notes, and its rights would have to be bought.
 
 ## Consequences
 

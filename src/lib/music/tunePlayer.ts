@@ -1,10 +1,7 @@
 import type { VolumeSetting } from '@/lib/volumeSetting';
-import { createLoop, type Tune } from './loop';
+import { createLoop, type Note, type Tune } from './loop';
 import { createPlayhead } from './playhead';
-import { createSoundChip, type Sounds } from './soundChip';
 
-// Low on purpose: nobody asked for music, and the sounds of the buttons have to stand out.
-const LOUDEST = 0.25;
 const MILLISECONDS_BETWEEN_READINGS = 400;
 // Why: a sound scheduled in the block that is already being rendered starts with a click.
 const LEAD_SECONDS = 0.1;
@@ -14,20 +11,41 @@ const FADE_OUT = 0.05;
 const VOLUME_GLIDE = 0.03;
 const MILLISECONDS_TO_FADE_OUT = 500;
 
+/** What plays the notes of a tune. */
+export interface Band<Voice extends string> {
+  /** `startsAt` is on the clock of the audio context. */
+  play: (note: Note<Voice>) => void;
+}
+
+/** How loud a tune is, from one moment to the next. */
+export type Loudness = Pick<VolumeSetting, 'getVolume' | 'subscribe'> & {
+  /** How long it takes to follow a change, in seconds. */
+  glide?: number;
+};
+
+interface Performance<Voice extends string> {
+  tune: Tune<Voice>;
+  createBand: (ctx: AudioContext, output: AudioNode) => Band<Voice>;
+  loudness: Loudness;
+}
+
 /** Plays the tune from its beginning, round after round. Returns what stops it. */
-export function playMusic(ctx: AudioContext, tune: Tune & Sounds, volume: VolumeSetting): () => void {
+export function playTune<Voice extends string>(
+  ctx: AudioContext,
+  { tune, createBand, loudness }: Performance<Voice>,
+): () => void {
   const startedAt = ctx.currentTime + LEAD_SECONDS;
-  const loudness = createLoudness(ctx, volume);
+  const speaker = createSpeaker(ctx, loudness);
   const fade = ctx.createGain();
   fade.gain.setValueAtTime(0, startedAt);
   fade.gain.linearRampToValueAtTime(1, startedAt + FADE_IN_SECONDS);
-  fade.connect(loudness.input);
+  fade.connect(speaker.input);
 
-  const chip = createSoundChip(ctx, fade, tune);
+  const band = createBand(ctx, fade);
   const playhead = createPlayhead(createLoop(tune));
   const readOn = () => {
     for (const note of playhead.moveTo(Math.max(ctx.currentTime - startedAt, 0))) {
-      chip.play({ ...note, startsAt: startedAt + note.startsAt });
+      band.play({ ...note, startsAt: startedAt + note.startsAt });
     }
   };
   readOn();
@@ -35,18 +53,16 @@ export function playMusic(ctx: AudioContext, tune: Tune & Sounds, volume: Volume
 
   return () => {
     clearInterval(timer);
-    loudness.silence();
+    speaker.silence();
   };
 }
 
-/** Follows the volume wheel. */
-function createLoudness(ctx: AudioContext, volume: VolumeSetting) {
+function createSpeaker(ctx: AudioContext, { getVolume, subscribe, glide = VOLUME_GLIDE }: Loudness) {
   const input = ctx.createGain();
-  const loudness = () => volume.getVolume() * LOUDEST;
-  input.gain.value = loudness();
+  input.gain.value = getVolume();
   input.connect(ctx.destination);
-  const stopFollowing = volume.subscribe(() => {
-    input.gain.setTargetAtTime(loudness(), ctx.currentTime, VOLUME_GLIDE);
+  const stopFollowing = subscribe(() => {
+    input.gain.setTargetAtTime(getVolume(), ctx.currentTime, glide);
   });
 
   return {
