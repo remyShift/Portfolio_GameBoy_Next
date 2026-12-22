@@ -87,7 +87,8 @@
     "printing": "Le ticket sort."
   },
   "controls": {
-    "scroll": "Défile pour entrer",
+    "door": "Touche la porte pour entrer",
+    "enter": "Entrer",
     "career": "Mon parcours",
     "wipe": "Frotte la vitre pour voir dedans",
     "greeting": "essuie-moi",

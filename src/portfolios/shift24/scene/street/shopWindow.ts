@@ -34,17 +34,16 @@ interface Poster {
 }
 
 const POSTERS: Poster[] = [
-  { size: [0.5, 0.68], at: [-1.72, 2.05, 0.05], paint: paintOffer },
+  { size: [0.5, 0.68], at: [-1.72, 2.05, 0.05], paint: paintLunch },
   { size: [0.42, 0.56], at: [1.78, 1.98, 0.05], paint: paintMenu },
   { size: [0.46, 0.3], at: [2.72, 0.86, 0.05], paint: paintNoSmoking },
 ];
 
-/** One bought, one given, as everywhere in Seoul. */
-function paintOffer(painter: Painter, { hangul }: Lettering) {
+function paintLunch(painter: Painter, { hangul }: Lettering) {
   const middle = painter.width / 2;
   painter.cover(PAPER);
-  painter.write('1+1', { font: hangul(104), colour: GREEN, at: [middle, 94] });
-  painter.write(SIGNS.lunchTray, { font: hangul(50), colour: INK, at: [middle, 198] });
+  painter.rect(GREEN, [0, 0, painter.width, 40]);
+  painter.write(SIGNS.lunchTray, { font: hangul(76), colour: GREEN, at: [middle, 148] });
   painter.rect(INK, [40, 250, painter.width - 80, 5]);
   painter.write(SIGNS.everyDay, { font: hangul(32), colour: INK, at: [middle, 295] });
 }

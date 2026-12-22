@@ -100,8 +100,9 @@ interface Words {
   };
   till: Omit<TillWords, 'title'>;
   controls: {
-    /** Invites to go in, from the street. */
-    scroll: string;
+    /** In the street, says how to open the shop. */
+    door: string;
+    enter: string;
     /** Leads to the ticket. */
     career: string;
     /** What to do in front of a fridge. */

@@ -4,8 +4,8 @@ import userEvent from '@testing-library/user-event';
 import { beforeAll, describe, expect, it, vi } from 'vitest';
 import { PROJECTS } from '@/content/facts';
 import { shopWordsIn } from '../shopWords';
+import { createTourOfTheOpenShop } from '../openShop.fixture';
 import { scrollTo, type Stop } from '../stops';
-import { createTour } from '../tour';
 import FridgeControls from './FridgeControls';
 import ProductSheet from './ProductSheet';
 
@@ -33,7 +33,7 @@ function renderAt(stop: Stop) {
 }
 
 function renderBeforeTheSceneAt(stop: Stop) {
-  const tour = createTour();
+  const tour = createTourOfTheOpenShop();
   const onClosed = vi.fn();
   render(
     <>

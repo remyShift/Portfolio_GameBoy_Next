@@ -1,6 +1,6 @@
 'use client';
 
-import { type RefObject, useCallback, useRef, useState } from 'react';
+import { type FocusEvent, type ReactNode, type RefObject, useCallback, useLayoutEffect, useRef, useState } from 'react';
 import dynamic from 'next/dynamic';
 import type { Translated } from '@/language/inEveryLanguage';
 import { useWords } from '@/language/useLanguage';
@@ -12,13 +12,13 @@ import { useScrolledTour } from '@/scene/useScrolledTour';
 import FridgeControls from './controls/FridgeControls';
 import LanguageLink from './controls/LanguageLink';
 import ProductSheet from './controls/ProductSheet';
-import ScrollInvitation from './controls/ScrollInvitation';
 import { LABEL } from './controls/styles';
 import { useKeys } from './controls/useKeys';
 import TicketInvitation from './controls/TicketInvitation';
+import WayIn from './controls/WayIn';
 import WheelLink from './controls/WheelLink';
 import type { ShopWords } from './shopWords';
-import { WALK_LENGTH } from './stops';
+import { DOORSTEP, WALK_LENGTH } from './stops';
 import TextVersion from './TextVersion';
 import Ticket from './Ticket';
 import { createTour, type Tour } from './tour';
@@ -58,12 +58,30 @@ export default function ShopStage({ words }: { words: Translated<StageWords> }) 
       </p>
       <TextVersion products={shop.products} isShown={isUnavailable} />
       <div className="relative">
-        {!isUnavailable && <Shop tour={tour} shop={shop} onFailure={giveUp} />}
-        <div className="relative grid justify-items-center px-4 pb-20">
+        {!isUnavailable && <Shop tour={tour} title={title} shop={shop} onFailure={giveUp} />}
+        <EndOfThePage tour={tour} isOverTheShop={!isUnavailable}>
           <Ticket shop={shop} />
-        </div>
+        </EndOfThePage>
       </div>
     </main>
+  );
+}
+
+// Why not hidden: a screen reader reads the ticket from the street too, and a page without JavaScript shows it.
+const OUT_OF_REACH = 'h-0 overflow-clip noscript:h-auto noscript:overflow-visible';
+
+/** The ticket, which adds nothing to the page while the shop is shut: the visitor scrolls to its doors, no further. */
+function EndOfThePage({ tour, isOverTheShop, children }: { tour: Tour; isOverTheShop: boolean; children: ReactNode }) {
+  const isShut = !useObservable(tour.isOpen) && isOverTheShop;
+  // Why: the Tab key goes to the links of the ticket, which have to be seen then.
+  const comeToTheLink = ({ target }: FocusEvent) => {
+    tour.goToTicket();
+    requestAnimationFrame(() => target.scrollIntoView({ block: 'center' }));
+  };
+  return (
+    <div className={isShut ? OUT_OF_REACH : ''} onFocus={isShut ? comeToTheLink : undefined}>
+      <div className="relative grid justify-items-center px-4 pb-20">{children}</div>
+    </div>
   );
 }
 
@@ -95,25 +113,32 @@ function Navigation({ tour, links, isOverTheShop }: NavigationProps) {
 const TITLE_ON_THE_PAGE = 'font-logo mx-auto max-w-xl px-4 pt-4 pb-8 text-4xl leading-none font-extrabold text-balance';
 const TITLE_OVER_THE_SHOP = `pointer-events-none fixed top-18 left-3 z-10 max-w-68 rounded-lg bg-night/85 px-3 py-2 font-logo text-2xl leading-tight font-extrabold text-balance noscript:static noscript:mx-auto noscript:max-w-xl noscript:px-4 noscript:pt-4 noscript:pb-8 noscript:text-4xl ${FADING}`;
 
-/** On a dark label, as everything that says something without being pressed. Over the street, and gone once the visitor goes in. */
+/** On a dark label, as everything that says something without being pressed. Gone once the poster on the doors says it. */
 function Title({ tour, title, isOverTheShop }: { tour: Tour; title: string; isOverTheShop: boolean }) {
-  const isInTheStreet = useObservable(tour.stop) === 'street';
-  const overTheShop = `${TITLE_OVER_THE_SHOP} ${isInTheStreet ? '' : 'opacity-0'}`;
+  const isOnThePoster = useObservable(tour.isDrawn);
+  const overTheShop = `${TITLE_OVER_THE_SHOP} ${isOnThePoster ? 'opacity-0' : ''}`;
   return <h1 className={isOverTheShop ? overTheShop : TITLE_ON_THE_PAGE}>{title}</h1>;
 }
 
 interface ShopProps {
   tour: Tour;
+  title: string;
   shop: ShopWords;
   onFailure: (reason: unknown) => void;
 }
 
-function Shop({ tour, shop, onFailure }: ShopProps) {
+function Shop({ tour, title, shop, onFailure }: ShopProps) {
   const pageRef = useRef<HTMLDivElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
   const sheetRef = useRef<HTMLDialogElement>(null);
   const openRef = useRef<HTMLButtonElement>(null);
-  useScrolledTour(tour, { pageRef, stageRef, pageLength: WALK_LENGTH });
+  const isOpen = useObservable(tour.isOpen);
+  const pageLength = isOpen ? WALK_LENGTH : DOORSTEP;
+  useScrolledTour(tour, { pageRef, stageRef, pageLength });
+  // Why after: the page is as long as the walk only once the doors are open.
+  useLayoutEffect(() => {
+    if (isOpen) tour.goOn();
+  }, [tour, isOpen]);
   useKeys(tour);
   useMotionPreference(tour);
   // Why: a door opened by a finger had no button to give the focus back to.
@@ -125,7 +150,7 @@ function Shop({ tour, shop, onFailure }: ShopProps) {
       <div ref={stageRef} className="sticky top-0 h-lvh overflow-clip noscript:hidden">
         <div aria-hidden="true" className="h-full touch-pan-y select-none">
           <SceneBoundary onFailure={onFailure}>
-            <ShopScene tour={tour} words={shop} sheetRef={sheetRef} onFailure={onFailure} />
+            <ShopScene tour={tour} title={title} words={shop} sheetRef={sheetRef} onFailure={onFailure} />
           </SceneBoundary>
         </div>
         <Controls tour={tour} shop={shop} openRef={openRef} />
@@ -136,7 +161,7 @@ function Shop({ tour, shop, onFailure }: ShopProps) {
         ref={pageRef}
         aria-hidden="true"
         className="pointer-events-none -mt-[100lvh] noscript:hidden"
-        style={{ height: `calc(${WALK_LENGTH} * 100svh + 100lvh)` }}
+        style={{ height: `calc(${pageLength} * 100svh + 100lvh)` }}
       />
     </>
   );
@@ -158,7 +183,7 @@ function Controls({ tour, shop, openRef }: ControlsProps) {
     <div
       className={`pointer-events-none absolute inset-x-0 top-0 flex h-dvh flex-wrap content-end justify-center gap-2.5 px-4 pb-[max(1.375rem,env(safe-area-inset-bottom))] ${FADING} ${isTicketOut ? GONE : ''} ${isADoorOpen ? 'opacity-0' : ''}`}
     >
-      <ScrollInvitation tour={tour} text={controls.scroll} />
+      <WayIn tour={tour} controls={controls} />
       <TicketInvitation tour={tour} text={controls.ticket} />
       <FridgeControls tour={tour} shop={shop} buttonRef={openRef} />
       <button type="button" onClick={tour.goToTicket} className={`${LABEL} pointer-events-auto cursor-pointer`}>

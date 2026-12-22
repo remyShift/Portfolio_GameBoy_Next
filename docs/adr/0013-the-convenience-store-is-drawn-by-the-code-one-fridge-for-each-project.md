@@ -2,7 +2,9 @@
 
 The fourth portfolio is a convenience store in Seoul, at night, in the rain. Rémy spent three months there in 2026. It is called SHIFT24: shift for the night shift and for remyShift, 24 for the hours that such a shop is open. It answers at `/fr/shift24` and `/en/shift24`, and its name in the code is `shift24`. Rémy approved the third mock-up and the address on 21 December 2026.
 
-Scrolling the page takes the camera across the street, through the sliding doors, along five fridges, then to the till. Each fridge holds one project of `PROJECTS` in `src/content/facts.ts`, the latest first, and nothing else. The project has become a product: a lunch tray for Kasten, a sheet mask for Oli's Lab, cup noodles whose noodles are laces for KicksFolio, a can that is a drum for Drum'n Learn, a rice triangle with a goblin on it for Enigma. The glass of each fridge is fogged. A finger across it wipes the fog, which comes back after a few seconds, and words are already written in it. A tap or a button opens the door: the product comes to the camera and turns, and its story is told under it, with its stack and its link. Wiping is never needed to open.
+The shop is shut when the visitor arrives. A poster on its doors, half on each, says who Rémy is: it is the title of the page, and the heading leaves the screen once the poster is drawn. The page scrolls as far as the doors and no further. They open when the visitor presses them, or the button under them, the down arrow, or anything that leads further, such as the button of the ticket. Then the camera walks in by itself to the first fridge, and the page becomes as long as the walk. Rémy chose on 22 December 2026 that scrolling alone would not open them.
+
+From there, scrolling the page takes the camera along five fridges, then to the till, and back to the street. Each fridge holds one project of `PROJECTS` in `src/content/facts.ts`, the latest first, and nothing else. The project has become a product: a lunch tray for Kasten, a sheet mask for Oli's Lab, cup noodles whose noodles are laces for KicksFolio, a can that is a drum for Drum'n Learn, a rice triangle with a goblin on it for Enigma. The glass of each fridge is fogged. A finger across it wipes the fog, which comes back after a few seconds, and words are already written in it. A tap or a button opens the door: the product comes to the camera and turns, and its story is told under it, with its stack and its link. Wiping is never needed to open.
 
 At the till, the ticket prints. It is the career, the latest step first: the talk at Lyon Craft, Oli's Lab, Spash, Le Wagon, Ada, the two tries at 42 and Maximo, each with its years and its text. Kasten and KicksFolio, the two other steps of `CAREER`, are printed below with the projects and their years. Then it says from when Rémy is available, and gives the address, to write to or to copy. A button leads to it from anywhere in the shop, for a visitor in a hurry. Volvic sleeps on the counter (ADR 0012).
 
@@ -16,7 +18,7 @@ Everything is drawn by the code, like the building (ADR 0008) and the pile (ADR 
 - The wet street reflects a copy of what shines, turned upside down under paving stones that let some of it through.
 - There is no shadow at all.
 
-The scene draws when something changes, and calls `invalidate()` until it rests. Two things move by themselves: the rain, only while the street is in view, and the product of an open door. A visitor who asked for less motion gets no rain, a product that stands still, doors that open at once and a camera that goes from stop to stop.
+The scene draws when something changes, and calls `invalidate()` until it rests. Two things move by themselves: the rain, only while the street is in view, and the product of an open door. A visitor who asked for less motion gets no rain, a product that stands still, doors that open at once, those of the shop too, and a camera that goes from stop to stop.
 
 The page scrolls with a finger that goes up or down, and the fog takes one that goes sideways. This is what `src/scene/followDrag.ts` already does. A finger that scrolls leaves no mark on the glass.
 
@@ -34,8 +36,13 @@ It was built in production, at its own address, before the wheel could give it, 
 - **A Blender model for each product:** rejected, as for the pile. Each is a few shapes, and what tells the project is printed on it.
 - **Other products around those of the projects:** rejected. In the first mock-up, they hid the five that matter.
 
+- **Doors that slide by themselves as the page scrolls:** what the shop did first, rejected by Rémy on 22 December 2026. A browser only lets a page make a sound after a press, so a visitor who only scrolled could never hear the shop.
+- **The title on a label over the street:** what the shop did first, rejected by Rémy the same day. It belonged to the page and not to the street.
+- **The poster on the window, beside the doors:** rejected. A phone in portrait only shows a strip of the window.
+
 ## Consequences
 
+- A visitor who only scrolls stays in the street. The line and the button at the bottom of the screen say what to do, and "My career" leads to the ticket without the walk. Without JavaScript or without 3D there is no door: the ticket is on the page.
 - The domain says where the visitor is, which door is open and how fogged each one is. It is plain TypeScript, built with tests (ADR 0004). The street, the shop and the gestures on the glass are checked by eye, on a phone first.
 - A finger that wipes is the one gesture that a visitor has to discover. Words in the fog and a line under the door say it, and nothing depends on it.
 - What is written in Korean still has to be read by a speaker. That was meant to come before the shop joined the wheel, and Rémy chose not to wait for it. It is only decoration: everything that tells something is in French or in English.

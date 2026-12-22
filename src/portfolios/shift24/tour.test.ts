@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
+import { createTourOfTheOpenShop } from './openShop.fixture';
 import { scrollTo, STOPS, WALK_LENGTH } from './stops';
 import { createTour } from './tour';
 
@@ -17,6 +18,14 @@ describe('the visit of the shop', () => {
     expect(scrollRequest.mock.calls).toEqual([[scrollTo('e-commerce')], [scrollTo('street')]]);
   });
 
+  it('opens the doors of the shop with the key that goes forward', () => {
+    const tour = createTour();
+
+    tour.goForward();
+
+    expect(tour.isOpen.get()).toBe(true);
+  });
+
   it('tells each change to those who draw it', () => {
     const tour = createTour();
     const change = vi.fn();
@@ -25,36 +34,6 @@ describe('the visit of the shop', () => {
     tour.followScroll(1.2);
 
     expect(change).toHaveBeenCalledTimes(1);
-  });
-});
-
-describe('going in', () => {
-  it('is done once the visitor is past the sliding doors, in front of the first fridge', () => {
-    const { tour } = tourScrolledTo(scrollTo('street'));
-    expect(tour.isInside.get()).toBe(false);
-
-    tour.followScroll(scrollTo('kasten') * 0.7);
-    expect(tour.stop.get()).toBe('kasten');
-    expect(tour.isInside.get()).toBe(false);
-
-    tour.followScroll(scrollTo('kasten'));
-    expect(tour.isInside.get()).toBe(true);
-  });
-
-  it('lasts until the ticket, and is undone by going back to the street', () => {
-    const { tour } = tourScrolledTo(scrollTo('till'));
-    expect(tour.isInside.get()).toBe(true);
-
-    tour.followScroll(scrollTo('street'));
-    expect(tour.isInside.get()).toBe(false);
-  });
-
-  it('is done at once for who prefers less motion: the camera goes from the street to the fridge', () => {
-    const { tour } = tourScrolledTo(scrollTo('kasten') * 0.7);
-
-    tour.preferLessMotion(true);
-
-    expect(tour.isInside.get()).toBe(true);
   });
 });
 
@@ -73,14 +52,6 @@ describe('the ticket', () => {
 
     tour.followScroll(WALK_LENGTH);
     expect(tour.isTicketOut.get()).toBe(false);
-  });
-
-  it('is already there when the page opens on it', () => {
-    const tour = createTour();
-
-    tour.startAt(WALK_LENGTH + 1);
-
-    expect(tour.isTicketOut.get()).toBe(true);
   });
 
   it('can be asked for from the street, without the walk', () => {
@@ -205,7 +176,7 @@ function tourScrolledTo(scrolled: number) {
 }
 
 function tourNotDrawnYet(scrolled: number) {
-  const tour = createTour();
+  const tour = createTourOfTheOpenShop();
   const scrollRequest = vi.fn();
   tour.onScrollRequest(scrollRequest);
   tour.followScroll(scrolled);
