@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeAll, describe, expect, it, vi } from 'vitest';
 import { EMAIL_ADDRESS, PROJECTS, TALK_VIDEO_URL } from '@/content/facts';
@@ -9,6 +9,7 @@ import fr from '../../../messages/fr.json';
 /* eslint-enable no-restricted-imports -- only these two imports leave the folder */
 import ShopStage from './ShopStage';
 import { shopWordsIn } from './shopWords';
+import { shopSound } from './sound/shopSound';
 
 const WORDS = {
   fr: {
@@ -30,8 +31,9 @@ const { products, ticket } = WORDS.fr.shop;
 // Why: the matcher reads the unbreakable spaces of French as plain ones.
 const plain = (text: string) => text.replaceAll('\u00a0', ' ');
 
-// Why: jsdom has no layout, and nothing to scroll into view.
+// Why: jsdom has no layout, nothing to scroll into view, and plays no sound.
 beforeAll(() => {
+  shopSound.switchTo(false);
   Element.prototype.scrollIntoView = vi.fn();
 });
 
@@ -119,6 +121,20 @@ describe('the page of the shop', () => {
     expect(screen.getByRole('button', { name: WORDS.fr.shop.controls.career })).toHaveFocus();
   });
 
+  it('lets the shop be heard from the press that opens it, even before the scene is drawn', () => {
+    const contextMade = vi.fn();
+    vi.stubGlobal('AudioContext', silentAudioContext(contextMade));
+    shopSound.switchTo(true);
+    render(page);
+
+    fireEvent.click(screen.getByRole('button', { name: WORDS.fr.shop.controls.enter }));
+
+    // Why at once: a phone stays mute for the whole visit when the context is made after the press.
+    expect(contextMade).toHaveBeenCalledOnce();
+    shopSound.switchTo(false);
+    vi.unstubAllGlobals();
+  });
+
   it('opens the shop for the Tab key too, which goes to the ticket', async () => {
     const user = userEvent.setup();
     render(page);
@@ -150,3 +166,16 @@ describe('the page of the shop', () => {
     expect(screen.getByRole('link', { name: en.shift24.otherLanguage })).toHaveAttribute('href', '/fr/shift24');
   });
 });
+
+/** What a browser plays sounds with, which jsdom does not have: takes everything and plays nothing. */
+function silentAudioContext(onMade: () => void) {
+  const anything: unknown = new Proxy(() => undefined, {
+    get: (_, key) => (key === Symbol.toPrimitive ? () => 0 : anything),
+    set: () => true,
+    apply: () => anything,
+  });
+  return function AudioContext() {
+    onMade();
+    return anything;
+  };
+}

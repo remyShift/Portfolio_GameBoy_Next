@@ -1,19 +1,22 @@
 import { useState } from 'react';
+import type { Music } from '@/lib/music/music';
 import { useObservable } from '@/scene/useObservable';
-import { useShopMusic } from '../sound/useShopMusic';
-import { useSoundUnlock } from '../sound/useSoundUnlock';
 import type { Tour } from '../tour';
 import { LABEL } from './styles';
 
-/** Silences the shop, or lets it be heard. Comes with the scene: without it there is nothing to hear. */
-export default function SoundSwitch({ tour, label }: { tour: Tour; label: string }) {
-  return useObservable(tour.isDrawn) && <Switch tour={tour} label={label} />;
+interface SoundSwitchProps {
+  tour: Tour;
+  music: Music;
+  label: string;
 }
 
-function Switch({ tour, label }: { tour: Tour; label: string }) {
-  const music = useShopMusic(tour);
+/** Silences the shop, or lets it be heard. Comes with the scene: without it there is nothing to hear. */
+export default function SoundSwitch({ tour, ...sound }: SoundSwitchProps) {
+  return useObservable(tour.isDrawn) && <Switch {...sound} />;
+}
+
+function Switch({ music, label }: Omit<SoundSwitchProps, 'tour'>) {
   const [isOn, setIsOn] = useState(music.isOn);
-  useSoundUnlock();
   const toggle = () => {
     music.switchTo(!isOn);
     setIsOn(!isOn);

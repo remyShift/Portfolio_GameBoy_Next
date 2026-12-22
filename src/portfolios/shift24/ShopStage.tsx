@@ -20,6 +20,9 @@ import WayIn from './controls/WayIn';
 import WheelLink from './controls/WheelLink';
 import type { ShopWords } from './shopWords';
 import { DOORSTEP, WALK_LENGTH } from './stops';
+import { createShopMusic, type ShopMusic } from './sound/shopMusic';
+import { shopSound } from './sound/shopSound';
+import { useShopSound } from './sound/useShopSound';
 import TextVersion from './TextVersion';
 import Ticket from './Ticket';
 import { createTour, type Tour } from './tour';
@@ -43,6 +46,7 @@ export default function ShopStage({ words }: { words: Translated<StageWords> }) 
   const { title, unavailable, shop, ...links } = useWords(words);
   useTitle(title);
   const [tour] = useState(createTour);
+  const [music] = useState(() => createShopMusic(tour, shopSound));
   const [isUnavailable, setIsUnavailable] = useState(false);
 
   const giveUp = useCallback((reason: unknown) => {
@@ -52,14 +56,19 @@ export default function ShopStage({ words }: { words: Translated<StageWords> }) 
 
   return (
     <main>
-      <Navigation tour={tour} links={{ ...links, sound: shop.controls.sound }} isOverTheShop={!isUnavailable} />
+      <Navigation
+        tour={tour}
+        music={music}
+        links={{ ...links, sound: shop.controls.sound }}
+        isOverTheShop={!isUnavailable}
+      />
       <Title tour={tour} title={title} isOverTheShop={!isUnavailable} />
       <p role="status" className={`mx-auto max-w-xl px-4 pb-6 text-lg ${isUnavailable ? '' : 'hidden noscript:block'}`}>
         {unavailable}
       </p>
       <TextVersion products={shop.products} isShown={isUnavailable} />
       <div className="relative">
-        {!isUnavailable && <Shop tour={tour} title={title} shop={shop} onFailure={giveUp} />}
+        {!isUnavailable && <Shop tour={tour} music={music} title={title} shop={shop} onFailure={giveUp} />}
         <EndOfThePage tour={tour} isOverTheShop={!isUnavailable}>
           <Ticket shop={shop} />
         </EndOfThePage>
@@ -91,6 +100,7 @@ const FADING = 'motion-safe:transition-[opacity,visibility] motion-safe:duration
 
 interface NavigationProps {
   tour: Tour;
+  music: ShopMusic;
   links: Pick<StageWords, 'otherLanguage' | 'wheel'> & { sound: string };
   isOverTheShop: boolean;
 }
@@ -100,7 +110,7 @@ const NAVIGATION_ON_THE_PAGE = 'mx-auto flex max-w-xl items-center justify-betwe
 const NAVIGATION_OVER_THE_SHOP = `pointer-events-none fixed inset-x-0 top-0 z-20 flex items-start justify-between gap-2 p-3 *:pointer-events-auto noscript:static noscript:mx-auto noscript:max-w-xl noscript:p-4 [html:has(dialog[open])_&]:opacity-0 ${FADING}`;
 
 /** Leaves the screen to the ticket once it is out. */
-function Navigation({ tour, links, isOverTheShop }: NavigationProps) {
+function Navigation({ tour, music, links, isOverTheShop }: NavigationProps) {
   const isTicketOut = useObservable(tour.isTicketOut);
   const overTheShop = `${NAVIGATION_OVER_THE_SHOP} ${isTicketOut ? GONE : ''}`;
   return (
@@ -108,7 +118,7 @@ function Navigation({ tour, links, isOverTheShop }: NavigationProps) {
       <WheelLink label={links.wheel} />
       {/* On a narrow phone, the switch goes under the link. */}
       <div className="flex flex-wrap-reverse justify-end gap-2">
-        {isOverTheShop && <SoundSwitch tour={tour} label={links.sound} />}
+        {isOverTheShop && <SoundSwitch tour={tour} music={music} label={links.sound} />}
         <LanguageLink label={links.otherLanguage} />
       </div>
     </nav>
@@ -127,12 +137,13 @@ function Title({ tour, title, isOverTheShop }: { tour: Tour; title: string; isOv
 
 interface ShopProps {
   tour: Tour;
+  music: ShopMusic;
   title: string;
   shop: ShopWords;
   onFailure: (reason: unknown) => void;
 }
 
-function Shop({ tour, title, shop, onFailure }: ShopProps) {
+function Shop({ tour, music, title, shop, onFailure }: ShopProps) {
   const pageRef = useRef<HTMLDivElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
   const sheetRef = useRef<HTMLDialogElement>(null);
@@ -145,6 +156,7 @@ function Shop({ tour, title, shop, onFailure }: ShopProps) {
     if (isOpen) tour.goOn();
   }, [tour, isOpen]);
   useKeys(tour);
+  useShopSound(music);
   useMotionPreference(tour);
   // Why: a door opened by a finger had no button to give the focus back to.
   const giveTheFocusBack = useCallback(() => openRef.current?.focus({ preventScroll: true }), []);
