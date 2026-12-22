@@ -11,6 +11,8 @@ import { createSlidingDoors } from './slidingDoors';
 interface Look {
   /** In stops from the street, which is behind the camera from the first one on. */
   place: number;
+  /** Of its sliding doors, from 0 to 1. */
+  doorsOpening: number;
   elapsed: number;
   prefersLessMotion: boolean;
 }
@@ -20,7 +22,7 @@ export function createStreet(lettering: Lettering) {
   const street = new Group();
   // What shines, and that the wet ground reflects.
   const lit = new Group();
-  const { doors, openAt } = createSlidingDoors();
+  const { doors, slide, say } = createSlidingDoors(lettering);
   const { rain, fall } = createRain();
   street.add(createFacade(), lit, doors, rain);
   buildWindows({ street, lit }, lettering);
@@ -30,11 +32,14 @@ export function createStreet(lettering: Lettering) {
 
   return {
     street,
+    /** Where the visitor presses to go in. */
+    doors,
+    say,
     /** Returns whether something still moves there: the rain never stops, for who does not mind. */
-    show: ({ place, elapsed, prefersLessMotion }: Look): boolean => {
+    show: ({ place, doorsOpening, elapsed, prefersLessMotion }: Look): boolean => {
       street.visible = place < 1;
       rain.visible = !prefersLessMotion;
-      openAt(place);
+      slide(doorsOpening);
       if (!street.visible || prefersLessMotion) return false;
       fall(elapsed);
       return true;

@@ -10,6 +10,7 @@ import { freeObject } from '@/scene/freeObject';
 import SceneCanvas from '@/scene/SceneCanvas';
 import { useSceneArrival } from '@/scene/sceneArrival';
 import { useReflections } from '@/scene/useReflections';
+import { posterOf } from '../poster';
 import type { ShopWords } from '../shopWords';
 import type { Tour } from '../tour';
 import type { Lettering } from './lettering';
@@ -34,6 +35,8 @@ const LONGEST_FRAME = 1 / 20;
 
 interface ShopSceneProps {
   tour: Tour;
+  /** What the poster on its doors says. */
+  title: string;
   /** What the shop writes in the language of the page. */
   words: ShopWords;
   /** Over the scene while a door is open. */
@@ -68,7 +71,7 @@ function LetteredShop(visit: Visit) {
   return lettering && <BuiltShop {...visit} lettering={lettering} />;
 }
 
-function BuiltShop({ tour, words, sheetRef, lettering }: Visit & { lettering: Lettering }) {
+function BuiltShop({ tour, title, words, sheetRef, lettering }: Visit & { lettering: Lettering }) {
   const objects = useMemo(() => createObjects(lettering), [lettering]);
   const [turning] = useState(createTurning);
   const invalidate = useThree((state) => state.invalidate);
@@ -77,12 +80,13 @@ function BuiltShop({ tour, words, sheetRef, lettering }: Visit & { lettering: Le
     objects.shop.greet(words.controls.greeting);
     tour.fogAgain(GREETING_FRIDGE);
     objects.shop.till.say(words.till);
+    objects.street.say(posterOf(title));
     invalidate();
-  }, [tour, objects, words, invalidate]);
+  }, [tour, objects, title, words, invalidate]);
   useVolvic(objects.shop.till.bed);
   useWalk(tour, objects, turning);
   useFogReturn(tour, objects.shop.fridges);
-  usePointing({ tour, fridges: objects.shop.fridges, turning, sheetRef });
+  usePointing({ tour, doors: objects.street.doors, fridges: objects.shop.fridges, turning, sheetRef });
   useSceneArrival();
 
   return (
@@ -134,7 +138,7 @@ function useWalk(tour: Tour, { shop, street, background }: ShopObjects, turning:
     const isTurned = turning.advance(step);
     shop.show(camera, { place, opening, turn: turning.angle({ prefersLessMotion }) });
     const isProductMoving = opening.phase !== 'shut' && (!prefersLessMotion || opening.phase !== 'open' || isTurned);
-    const isRaining = street.show({ place, elapsed: step, prefersLessMotion });
+    const isRaining = street.show({ place, doorsOpening: tour.doorsOpening(), elapsed: step, prefersLessMotion });
     if (place !== target || isProductMoving || isRaining) invalidate();
   });
 }

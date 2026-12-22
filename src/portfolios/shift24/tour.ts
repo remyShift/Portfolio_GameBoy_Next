@@ -1,12 +1,12 @@
 import type { ProjectId } from '@/content/facts';
 import { PROJECTS_FROM_THE_LATEST } from '@/content/projectPeriods';
-import { createItinerary, type Itinerary } from '@/scene/itinerary';
 import { createListeners } from '@/scene/listeners';
 import { createObservable, type Observed } from '@/scene/observable';
 import { SHUT, startClosing, startOpening } from '@/scene/opening';
 import { doorAfter, type DoorOpening, isReadable } from './door';
 import { FOGGED, type Glass, glassAfter, isClear, isFoggingUp, wipe } from './fog';
-import { type Stop, STOP_LINE, WALK_LENGTH } from './stops';
+import { type Stop, STOP_LINE } from './stops';
+import { createWalk, type Walk } from './walk';
 
 /** A product out of its fridge, for those who tell its story. */
 export interface ProductOut {
@@ -17,21 +17,17 @@ export interface ProductOut {
 }
 
 /** Where the visitor is in the shop, and what they ask of it. */
-export interface Tour extends Omit<Walk, 'scrolledPlace' | 'askToScroll'>, Doors, Glasses {
+export interface Tour extends Omit<Walk, 'scrolledPlace'>, Doors, Glasses {
   /** To the next stop. From the till, to the ticket. */
   goForward: () => void;
   goBack: () => void;
-  goToTicket: () => void;
   /** Calls back each time something changes that the scene shows. Returns what stops it. */
   onChange: (listener: () => void) => () => void;
 }
 
-/** The top of the ticket is then near the top of the screen. */
-const TICKET_IN_VIEW = 0.9;
-
 export function createTour(): Tour {
   const changes = createListeners<void>();
-  const { askToScroll, scrolledPlace, ...walk } = createWalk(changes.tell);
+  const { scrolledPlace, ...walk } = createWalk(changes.tell);
   const doors = createDoors({ prefersLessMotion: walk.prefersLessMotion, onRequest: changes.tell });
   const glasses = createGlasses({ stop: walk.stop, opening: doors.opening, onWipe: changes.tell });
   // Why: the page does not scroll while a door is open, and the visit stays there.
@@ -40,7 +36,7 @@ export function createTour(): Tour {
     if (isFree()) walk.goTo(stop);
   };
   const goToTicket = () => {
-    if (isFree()) askToScroll(WALK_LENGTH + TICKET_IN_VIEW);
+    if (isFree()) walk.goToTicket();
   };
 
   return {
@@ -54,6 +50,10 @@ export function createTour(): Tour {
     },
     goTo,
     goToTicket,
+    advance: (elapsed) => {
+      walk.advance(elapsed);
+      doors.advance(elapsed);
+    },
     goForward: () => {
       if (STOP_LINE.isAt(scrolledPlace(), 'till')) goToTicket();
       else goTo(STOP_LINE.after(scrolledPlace()));
@@ -61,33 +61,6 @@ export function createTour(): Tour {
     goBack: () => goTo(STOP_LINE.before(scrolledPlace())),
     onChange: changes.listen,
   };
-}
-
-interface Walk extends Itinerary<Stop> {
-  /** Whether the visitor has come in, in front of the fridges. On their way there, the doors of the shop slide first. */
-  isInside: Observed<boolean>;
-  /** Whether the ticket comes over the scene: what is written over the shop leaves it the screen. */
-  isTicketOut: Observed<boolean>;
-}
-
-// In stops from the street. The camera goes through the sliding doors a little before.
-const INSIDE = 0.95;
-// In screens past the till.
-const TICKET_COMES = 0.05;
-
-/** From the street to the till, then on to the ticket. */
-function createWalk(onChange: () => void): Walk {
-  const isInside = createObservable(false);
-  const isTicketOut = createObservable(false);
-  const itinerary = createItinerary(STOP_LINE, () => {
-    isInside.set(itinerary.place() >= INSIDE);
-    onChange();
-  });
-  const followScroll = (scrolled: number) => {
-    isTicketOut.set(scrolled > WALK_LENGTH + TICKET_COMES);
-    itinerary.followScroll(scrolled);
-  };
-  return { ...itinerary, isInside, isTicketOut, startAt: followScroll, followScroll };
 }
 
 interface Doors {

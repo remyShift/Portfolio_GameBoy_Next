@@ -2,7 +2,7 @@
 
 import { type RefObject, useCallback, useEffect, useRef } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
-import type { Vector2 } from 'three';
+import type { Object3D, Vector2 } from 'three';
 import { followDrag } from '@/scene/followDrag';
 import { followTaps, hitUnder, isPointedAt, touchUnder } from '@/scene/pointing';
 import type { Tour } from '../tour';
@@ -11,18 +11,21 @@ import type { Turning } from './shop/turning';
 
 interface Pointing {
   tour: Tour;
+  /** Of the shop, in the street. */
+  doors: Object3D;
   fridges: ShopFridge[];
   turning: Turning;
   /** Over the scene while a door is open: what it does not cover is the scene. */
   sheetRef: RefObject<HTMLDialogElement | null>;
 }
 
-/** A hand on a glass wipes it, and a tap opens the door. While a door is open, the hand turns the product, and a tap
+/** A tap on the doors of the shop opens them. A hand on a glass wipes it, and a tap opens the door. While a door is open, the hand turns the product, and a tap
  * beside it puts it back. */
 export function usePointing(pointing: Pointing) {
   useHandOnTheGlass(pointing);
+  useTapOnTheDoors(pointing);
   useTapOnTheGlass(pointing);
-  useCursorOnTheGlass(pointing);
+  useCursor(pointing);
   useHandOnTheProduct(pointing);
 }
 
@@ -64,6 +67,27 @@ function useHandOnTheGlass({ tour, fridges }: Pointing) {
   }, [canvas, camera, tour, fridges]);
 }
 
+/** Goes in, from the street. */
+function useTapOnTheDoors({ tour, doors }: Pointing) {
+  const { canvas, camera } = useSeen();
+
+  useEffect(() => {
+    const listening = new AbortController();
+    const { signal } = listening;
+    const tap = followTaps(canvas, signal);
+    const press = (event: MouseEvent) => {
+      if (tap.isTap(event) && isInTheStreet(tour) && isPointedAt(doors, { event, canvas, camera })) tour.enter();
+    };
+    canvas.addEventListener('click', press, { signal });
+    return () => listening.abort();
+  }, [canvas, camera, tour, doors]);
+}
+
+/** Not on the way in either, where the doors go by the camera. */
+function isInTheStreet(tour: Tour): boolean {
+  return tour.stop.get() === 'street';
+}
+
 /** Opens the fridge in view. Another one comes in view first. */
 function useTapOnTheGlass({ tour, fridges }: Pointing) {
   const { canvas, camera } = useSeen();
@@ -85,15 +109,17 @@ function useTapOnTheGlass({ tour, fridges }: Pointing) {
   }, [canvas, camera, tour, fridges]);
 }
 
-/** The mouse becomes a hand over a glass: nothing else says that a press opens the door. */
-function useCursorOnTheGlass({ tour, fridges }: Pointing) {
+/** The mouse becomes a hand over the doors and the glasses: nothing else says that a press opens them. */
+function useCursor({ tour, doors, fridges }: Pointing) {
   const { canvas, camera } = useSeen();
   const mouseRef = useRef<PointerEvent | null>(null);
   const show = useCallback(() => {
     const hits = fridges.map(({ glass }) => glass);
-    const mouse = tour.isInside.get() ? mouseRef.current : null;
-    canvas.classList.toggle('cursor-pointer', mouse !== null && hitUnder(mouse, { canvas, camera, hits }) !== null);
-  }, [canvas, camera, tour, fridges]);
+    const isOnSomethingToPress = (event: PointerEvent) =>
+      (tour.isInside.get() && hitUnder(event, { canvas, camera, hits }) !== null) ||
+      (isInTheStreet(tour) && isPointedAt(doors, { event, canvas, camera }));
+    canvas.classList.toggle('cursor-pointer', mouseRef.current !== null && isOnSomethingToPress(mouseRef.current));
+  }, [canvas, camera, tour, doors, fridges]);
   // Why: the shop also goes by under a mouse that stays still.
   useFrame(show);
 

@@ -1,6 +1,6 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { describe, expect, it } from 'vitest';
+import { beforeAll, describe, expect, it, vi } from 'vitest';
 import { EMAIL_ADDRESS, PROJECTS, TALK_VIDEO_URL } from '@/content/facts';
 import LanguageProvider from '@/language/LanguageProvider';
 /* eslint-disable no-restricted-imports -- messages/ sits at the root, outside src/ and its @/ alias */
@@ -29,6 +29,11 @@ const WORDS = {
 const { products, ticket } = WORDS.fr.shop;
 // Why: the matcher reads the unbreakable spaces of French as plain ones.
 const plain = (text: string) => text.replaceAll('\u00a0', ' ');
+
+// Why: jsdom has no layout, and nothing to scroll into view.
+beforeAll(() => {
+  Element.prototype.scrollIntoView = vi.fn();
+});
 
 describe('the page of the shop', () => {
   const page = (
@@ -100,6 +105,26 @@ describe('the page of the shop', () => {
       TALK_VIDEO_URL,
       `mailto:${EMAIL_ADDRESS}`,
     ]);
+  });
+
+  it('opens the shop from the street, with a button that goes once it is done', async () => {
+    const user = userEvent.setup();
+    render(page);
+
+    await user.click(screen.getByRole('button', { name: WORDS.fr.shop.controls.enter }));
+
+    expect(screen.queryByRole('button', { name: WORDS.fr.shop.controls.enter })).toBeNull();
+  });
+
+  it('opens the shop for the Tab key too, which goes to the ticket', async () => {
+    const user = userEvent.setup();
+    render(page);
+    screen.getByRole('button', { name: WORDS.fr.shop.controls.career }).focus();
+
+    await user.tab();
+
+    expect(screen.getByRole('link', { name: WORDS.fr.shop.controls.watchTalk })).toHaveFocus();
+    expect(screen.queryByRole('button', { name: WORDS.fr.shop.controls.enter })).toBeNull();
   });
 
   it('copies the address, and says so', async () => {

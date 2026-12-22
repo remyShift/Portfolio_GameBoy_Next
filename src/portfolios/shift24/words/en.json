@@ -87,7 +87,8 @@
     "printing": "Your ticket is printing."
   },
   "controls": {
-    "scroll": "Scroll to go in",
+    "door": "Press the door to go in",
+    "enter": "Go in",
     "career": "My career",
     "wipe": "Rub the glass to see inside",
     "greeting": "wipe me",
