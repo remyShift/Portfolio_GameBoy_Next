@@ -103,6 +103,8 @@ interface Words {
     /** In the street, says how to open the shop. */
     door: string;
     enter: string;
+    /** Of the switch, which says itself whether it is on. */
+    sound: string;
     /** Leads to the ticket. */
     career: string;
     /** What to do in front of a fridge. */

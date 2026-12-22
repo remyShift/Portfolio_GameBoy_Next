@@ -12,6 +12,8 @@ import { useSceneArrival } from '@/scene/sceneArrival';
 import { useReflections } from '@/scene/useReflections';
 import { posterOf } from '../poster';
 import type { ShopWords } from '../shopWords';
+import { playFootstep } from '../sound/footstep';
+import { createStride } from '../stride';
 import type { Tour } from '../tour';
 import type { Lettering } from './lettering';
 import { SHOP_DEPTH } from './shop/plan';
@@ -119,6 +121,7 @@ type ShopObjects = ReturnType<typeof createObjects>;
 /** The camera follows the scroll of the page. Draws while something moves, and stops once all of it rests. */
 function useWalk(tour: Tour, { shop, street, background }: ShopObjects, turning: Turning) {
   const placeRef = useRef<number | null>(null);
+  const [stride] = useState(createStride);
   const invalidate = useThree((state) => state.invalidate);
   useEffect(() => tour.onChange(invalidate), [tour, invalidate]);
 
@@ -129,7 +132,10 @@ function useWalk(tour: Tour, { shop, street, background }: ShopObjects, turning:
     const from = prefersLessMotion ? target : (placeRef.current ?? target);
     const place = approach(from, target, step);
     placeRef.current = place;
-    placeCamera(camera, place);
+    // Why not with less motion: the camera then goes from stop to stop without a walk.
+    const ground = prefersLessMotion ? null : stride.walkTo(place, step);
+    if (ground) playFootstep(ground);
+    placeCamera(camera, { place, head: stride.head() });
     background.set(place < 1 ? NIGHT : INSIDE);
 
     tour.advance(step);
@@ -139,7 +145,7 @@ function useWalk(tour: Tour, { shop, street, background }: ShopObjects, turning:
     shop.show(camera, { place, opening, turn: turning.angle({ prefersLessMotion }) });
     const isProductMoving = opening.phase !== 'shut' && (!prefersLessMotion || opening.phase !== 'open' || isTurned);
     const isRaining = street.show({ place, doorsOpening: tour.doorsOpening(), elapsed: step, prefersLessMotion });
-    if (place !== target || isProductMoving || isRaining) invalidate();
+    if (place !== target || !stride.isStill() || isProductMoving || isRaining) invalidate();
   });
 }
 
