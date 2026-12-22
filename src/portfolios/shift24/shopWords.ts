@@ -14,6 +14,12 @@ interface Link {
   label: string;
 }
 
+/** Where a project can be seen. */
+interface ProductLink extends Link {
+  /** Beside the story of the project, which already names it. */
+  shortLabel: string;
+}
+
 /** A project, as the shop sells it. */
 export interface Product {
   project: ProjectId;
@@ -27,7 +33,7 @@ export interface Product {
   stacks: string;
   /** As 2025-26. */
   years: string;
-  link: Link | null;
+  link: ProductLink | null;
 }
 
 type CareerStep = Exclude<keyof typeof CAREER, 'kasten' | 'kicksfolio'>;
@@ -79,7 +85,7 @@ export interface ShopWords {
 interface Words {
   availability: AvailabilityWords;
   products: Record<ProjectId, { kind: string; story: string }>;
-  links: Partial<Record<ProjectId, string>>;
+  links: Partial<Record<ProjectId, Omit<ProductLink, 'url'>>>;
   steps: Record<CareerStep, { title: string; text: string }>;
   ticket: {
     customer: string;
@@ -140,7 +146,7 @@ function productsIn({ products, links }: Words): Product[] {
   return PROJECTS_FROM_THE_LATEST.map((project) => {
     const { kind, story } = products[project];
     const { stacks, link: url } = PROJECTS[project];
-    const label = links[project];
+    const labels = links[project];
     return {
       project,
       name: PROJECT_NAMES[project],
@@ -149,7 +155,7 @@ function productsIn({ products, links }: Words): Product[] {
       story: keepMarksWithTheirWord(story),
       stacks: nameStacks(stacks),
       years: writeYears(periodOf(project)),
-      link: url && label ? { url, label } : null,
+      link: url && labels ? { url, ...labels } : null,
     };
   });
 }

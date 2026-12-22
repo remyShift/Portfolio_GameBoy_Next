@@ -28,6 +28,36 @@ describe('the visit of the shop', () => {
   });
 });
 
+describe('going in', () => {
+  it('is done once the visitor is past the sliding doors, in front of the first fridge', () => {
+    const { tour } = tourScrolledTo(scrollTo('street'));
+    expect(tour.isInside.get()).toBe(false);
+
+    tour.followScroll(scrollTo('kasten') * 0.7);
+    expect(tour.stop.get()).toBe('kasten');
+    expect(tour.isInside.get()).toBe(false);
+
+    tour.followScroll(scrollTo('kasten'));
+    expect(tour.isInside.get()).toBe(true);
+  });
+
+  it('lasts until the ticket, and is undone by going back to the street', () => {
+    const { tour } = tourScrolledTo(scrollTo('till'));
+    expect(tour.isInside.get()).toBe(true);
+
+    tour.followScroll(scrollTo('street'));
+    expect(tour.isInside.get()).toBe(false);
+  });
+
+  it('is done at once for who prefers less motion: the camera goes from the street to the fridge', () => {
+    const { tour } = tourScrolledTo(scrollTo('kasten') * 0.7);
+
+    tour.preferLessMotion(true);
+
+    expect(tour.isInside.get()).toBe(true);
+  });
+});
+
 describe('the ticket', () => {
   it.each(STOPS)('is not out yet at %s', (stop) => {
     const { tour } = tourScrolledTo(scrollTo(stop));

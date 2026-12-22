@@ -33,7 +33,7 @@ interface Look {
 /** Everything inside, under its white light. */
 export function createShop(lettering: Lettering) {
   const shop = new Group();
-  const parts = createFridgeParts(lettering);
+  const parts = createFridgeParts();
   const fridges = PROJECTS_FROM_THE_LATEST.map((project, index) => {
     const fridge = createFridge(
       {

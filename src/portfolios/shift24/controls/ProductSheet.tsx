@@ -4,7 +4,7 @@ import { useModal } from '@/scene/useModal';
 import { useObservable } from '@/scene/useObservable';
 import type { Product, ShopWords } from '../shopWords';
 import type { Tour } from '../tour';
-import { BUTTON } from './styles';
+import { BUTTON_IN_A_PAIR } from './styles';
 
 interface ProductSheetProps {
   tour: Tour;
@@ -82,11 +82,17 @@ function Story({ product, title, closeLabel, onClose }: StoryProps) {
       </div>
       <p className="flex flex-wrap gap-2.5">
         {link && (
-          <a href={link.url} target="_blank" rel="noopener" className={`${BUTTON} bg-shop text-white`}>
-            {link.label}
+          <a
+            href={link.url}
+            aria-label={link.label}
+            target="_blank"
+            rel="noopener"
+            className={`${BUTTON_IN_A_PAIR} bg-shop text-white`}
+          >
+            {link.shortLabel}
           </a>
         )}
-        <button type="button" onClick={onClose} className={`${BUTTON} border-ink cursor-pointer border-2`}>
+        <button type="button" onClick={onClose} className={`${BUTTON_IN_A_PAIR} border-ink cursor-pointer border-2`}>
           {closeLabel}
         </button>
       </p>
