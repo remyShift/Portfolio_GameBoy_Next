@@ -89,6 +89,7 @@
   "controls": {
     "door": "Touche la porte pour entrer",
     "enter": "Entrer",
+    "sound": "Son de la supérette",
     "career": "Mon parcours",
     "wipe": "Frotte la vitre pour voir dedans",
     "greeting": "essuie-moi",

@@ -12,6 +12,7 @@ import { useScrolledTour } from '@/scene/useScrolledTour';
 import FridgeControls from './controls/FridgeControls';
 import LanguageLink from './controls/LanguageLink';
 import ProductSheet from './controls/ProductSheet';
+import SoundSwitch from './controls/SoundSwitch';
 import { LABEL } from './controls/styles';
 import { useKeys } from './controls/useKeys';
 import TicketInvitation from './controls/TicketInvitation';
@@ -51,7 +52,7 @@ export default function ShopStage({ words }: { words: Translated<StageWords> }) 
 
   return (
     <main>
-      <Navigation tour={tour} links={links} isOverTheShop={!isUnavailable} />
+      <Navigation tour={tour} links={{ ...links, sound: shop.controls.sound }} isOverTheShop={!isUnavailable} />
       <Title tour={tour} title={title} isOverTheShop={!isUnavailable} />
       <p role="status" className={`mx-auto max-w-xl px-4 pb-6 text-lg ${isUnavailable ? '' : 'hidden noscript:block'}`}>
         {unavailable}
@@ -90,13 +91,13 @@ const FADING = 'motion-safe:transition-[opacity,visibility] motion-safe:duration
 
 interface NavigationProps {
   tour: Tour;
-  links: Pick<StageWords, 'otherLanguage' | 'wheel'>;
+  links: Pick<StageWords, 'otherLanguage' | 'wheel'> & { sound: string };
   isOverTheShop: boolean;
 }
 
 // Without JavaScript the shop never comes: the words go back to the page.
 const NAVIGATION_ON_THE_PAGE = 'mx-auto flex max-w-xl items-center justify-between gap-2 p-4';
-const NAVIGATION_OVER_THE_SHOP = `pointer-events-none fixed inset-x-0 top-0 z-20 flex items-center justify-between gap-2 p-3 *:pointer-events-auto noscript:static noscript:mx-auto noscript:max-w-xl noscript:p-4 [html:has(dialog[open])_&]:opacity-0 ${FADING}`;
+const NAVIGATION_OVER_THE_SHOP = `pointer-events-none fixed inset-x-0 top-0 z-20 flex items-start justify-between gap-2 p-3 *:pointer-events-auto noscript:static noscript:mx-auto noscript:max-w-xl noscript:p-4 [html:has(dialog[open])_&]:opacity-0 ${FADING}`;
 
 /** Leaves the screen to the ticket once it is out. */
 function Navigation({ tour, links, isOverTheShop }: NavigationProps) {
@@ -105,7 +106,11 @@ function Navigation({ tour, links, isOverTheShop }: NavigationProps) {
   return (
     <nav className={isOverTheShop ? overTheShop : NAVIGATION_ON_THE_PAGE}>
       <WheelLink label={links.wheel} />
-      <LanguageLink label={links.otherLanguage} />
+      {/* On a narrow phone, the switch goes under the link. */}
+      <div className="flex flex-wrap-reverse justify-end gap-2">
+        {isOverTheShop && <SoundSwitch tour={tour} label={links.sound} />}
+        <LanguageLink label={links.otherLanguage} />
+      </div>
     </nav>
   );
 }
@@ -179,14 +184,20 @@ function Controls({ tour, shop, openRef }: ControlsProps) {
   const isTicketOut = useObservable(tour.isTicketOut);
   const isADoorOpen = useObservable(tour.productOut) !== null;
   const { controls } = shop;
+  const careerRef = useRef<HTMLButtonElement>(null);
   return (
     <div
       className={`pointer-events-none absolute inset-x-0 top-0 flex h-dvh flex-wrap content-end justify-center gap-2.5 px-4 pb-[max(1.375rem,env(safe-area-inset-bottom))] ${FADING} ${isTicketOut ? GONE : ''} ${isADoorOpen ? 'opacity-0' : ''}`}
     >
-      <WayIn tour={tour} controls={controls} />
+      <WayIn tour={tour} controls={controls} onEntered={() => careerRef.current?.focus({ preventScroll: true })} />
       <TicketInvitation tour={tour} text={controls.ticket} />
       <FridgeControls tour={tour} shop={shop} buttonRef={openRef} />
-      <button type="button" onClick={tour.goToTicket} className={`${LABEL} pointer-events-auto cursor-pointer`}>
+      <button
+        ref={careerRef}
+        type="button"
+        onClick={tour.goToTicket}
+        className={`${LABEL} pointer-events-auto cursor-pointer`}
+      >
         {controls.career}
       </button>
     </div>

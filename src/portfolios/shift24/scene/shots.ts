@@ -1,5 +1,6 @@
 import { MathUtils, type PerspectiveCamera, Vector3 } from 'three';
 import { PROJECTS_FROM_THE_LATEST } from '@/content/projectPeriods';
+import type { Head } from '@/portfolios/shift24/stride';
 import { FRIDGE_WIDTH, SHOP_DEPTH, TILL_X } from './shop/plan';
 
 /** Where the camera is, and what it looks at. */
@@ -15,11 +16,15 @@ const TILL_WIDTH = 2.7;
 const TILL_FRONT = 1.3;
 const target = new Vector3();
 
-/** Puts the camera at a place of the visit, in stops from the street: along the fridges, then in front of the till. */
-export function placeCamera(camera: PerspectiveCamera, place: number) {
+/**
+ * Puts the camera at a place of the visit, in stops from the street: along the fridges, then in front of the till.
+ * What it looks at follows the head: the picture goes up and down, and does not turn.
+ */
+export function placeCamera(camera: PerspectiveCamera, { place, head }: { place: number; head: Head }) {
   const { eye, target: seen } = shotAt(place, framingOf(camera));
-  camera.position.set(...eye);
-  camera.lookAt(target.set(...seen));
+  const moved = (at: Shot['eye']) => [at[0] + head.sway, at[1] + head.rise, at[2]] as const;
+  camera.position.set(...moved(eye));
+  camera.lookAt(target.set(...moved(seen)));
 }
 
 /** What a phone held upright or a wide screen needs to see. */
