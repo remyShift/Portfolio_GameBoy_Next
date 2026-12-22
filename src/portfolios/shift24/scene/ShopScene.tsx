@@ -132,7 +132,8 @@ function useWalk(tour: Tour, { shop, street, background }: ShopObjects, turning:
     const from = prefersLessMotion ? target : (placeRef.current ?? target);
     const place = approach(from, target, step);
     placeRef.current = place;
-    // Why not with less motion: the camera then goes from stop to stop without a walk.
+    // With less motion, the camera goes from stop to stop without a walk.
+    if (prefersLessMotion) stride.stand();
     const ground = prefersLessMotion ? null : stride.walkTo(place, step);
     if (ground) playFootstep(ground);
     placeCamera(camera, { place, head: stride.head() });

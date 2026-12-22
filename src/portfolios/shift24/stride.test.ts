@@ -59,6 +59,27 @@ describe('the head of the visitor', () => {
     expect(stride.isStill()).toBe(true);
   });
 
+  it('stays where it is while no time goes by, as in a browser that rounds its clock', () => {
+    const stride = createStride();
+    walk(stride, { from: 2, to: 2.3, seconds: 0.4 });
+    const before = stride.head();
+
+    expect(stride.walkTo(2.3, 0)).toBeNull();
+
+    expect(stride.head()).toEqual(before);
+  });
+
+  it('is straight at once for a visitor who stands', () => {
+    const stride = createStride();
+    walk(stride, { from: 2, to: 2.3, seconds: 0.4 });
+
+    stride.stand();
+
+    expect(stride.head()).toEqual({ rise: 0, sway: 0 });
+    expect(stride.isStill()).toBe(true);
+    expect(stride.walkTo(5, IMAGE)).toBeNull();
+  });
+
   it('hardly moves when the page goes by much faster than somebody walks', () => {
     const highest = (seconds: number) =>
       Math.max(...walk(createStride(), { from: 1, to: 6, seconds }).heads.map(({ rise }) => rise));
