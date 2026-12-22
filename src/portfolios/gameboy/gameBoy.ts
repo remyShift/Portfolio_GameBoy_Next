@@ -1,4 +1,5 @@
 import { musicSwitch, musicVolume, uiVolume } from '@/lib/audioSettings';
+import { createMusic, type Music } from '@/lib/music/music';
 import { PROJECTS } from '@/content/facts';
 import { createObservable, type Observable, type Observed } from '@/scene/observable';
 import { type Buttons, createButtons, type Press } from './buttons';
@@ -7,7 +8,6 @@ import { SCREEN_AT_START, type ScreenState, screenAfter } from './screen';
 import { createMountain, type Mountain } from './mountain/mountain';
 import type { MountainCopy } from './mountain/copy';
 import type { ShownProject } from './mountain/mountainScreen';
-import { createMusic, type Music } from './music/music';
 import { createVolumeWheel, type VolumeWheel } from './volumeWheel';
 
 export type TouchZone = 'dpad' | 'a' | 'b' | 'start' | 'select' | 'light' | 'volumeWheel';

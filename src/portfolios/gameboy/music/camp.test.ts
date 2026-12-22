@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
+import { createLoop } from '@/lib/music/loop';
+import { frequencyOf } from '@/lib/music/pitch';
+import { lengthOf } from '@/lib/music/score';
 import { CAMP } from './camp';
-import { createLoop } from './loop';
-import { frequencyOf } from './pitch';
-import { lengthOf } from './score';
 
 const SECONDS_IN_A_MINUTE = 60;
 

@@ -8,7 +8,7 @@ export interface Music {
   state: Observed<MusicState>;
   isOn: () => boolean;
   switchTo: (isOn: boolean) => void;
-  /** The console shows up. It starts by itself only where the visitor already pressed something. */
+  /** The portfolio shows up. It starts by itself only where the visitor already pressed something. */
   enter: (page: { isAudioUnlocked: boolean; isHidden: boolean }) => void;
   /** To call from what the visitor does: a browser plays nothing before. */
   start: () => void;

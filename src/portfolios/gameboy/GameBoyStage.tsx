@@ -6,6 +6,7 @@ import type { Translated } from '@/language/inEveryLanguage';
 import { useWords } from '@/language/useLanguage';
 import { useTitle } from '@/language/useTitle';
 import SceneBoundary from '@/scene/SceneBoundary';
+import { useMusic } from '@/scene/useMusic';
 import CartridgeButtons from './controls/CartridgeButtons';
 import GameBoyControls, { type ControlLabels } from './controls/GameBoyControls';
 import ScrollInvitation from './controls/ScrollInvitation';
@@ -15,7 +16,7 @@ import WheelLink from './controls/WheelLink';
 import { createGameBoy } from './gameBoy';
 import { JOURNEY_LENGTH } from './journey';
 import type { MountainCopy } from './mountain/copy';
-import { useMusic } from './music/useMusic';
+import { playCamp } from './music/playCamp';
 import TextVersion from './TextVersion';
 
 // Why: three.js and the model come after the text of the page, which never waits for them.
@@ -70,7 +71,7 @@ function Console({ copy, controlLabels, wheelLabel, onFailure }: ConsoleProps) {
   const [stage, setStage] = useState<HTMLElement | null>(null);
   useEffect(() => gameBoy.translate(copy), [gameBoy, copy]);
   useRequests(gameBoy);
-  useMusic(gameBoy);
+  useMusic(gameBoy.music, playCamp);
 
   return (
     <div className="noscript:hidden" style={{ height: `calc(${JOURNEY_LENGTH + 1} * 100svh)` }}>
