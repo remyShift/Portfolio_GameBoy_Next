@@ -147,13 +147,14 @@ def lettering(words, colour, font, at, size, resolution=2, bold=0):
 
 
 def font_of_the_sign():
-    """Archivo, as next/font downloads it. Its files have no name to know them by, and `.p.` is the Latin alphabet."""
+    """The italic Archivo of the logo, as next/font downloads it. Its files have no name to know them by, and `.p.` is
+    the Latin alphabet."""
     for file in sorted(BUILT_FONTS.glob("*.p.*.woff2")):
         font = bpy.data.fonts.load(str(file))
-        if font.name.startswith("Archivo") and not font.name.startswith(("Archivo Black", "Archivo Narrow")):
+        if font.name.startswith("Archivo ") and "Italic" in font.name:
             return font
         bpy.data.fonts.remove(font)
-    raise SystemExit(f"Archivo is not in {BUILT_FONTS}: run `pnpm build` first.")
+    raise SystemExit(f"The italic Archivo is not in {BUILT_FONTS}: run `pnpm build` first.")
 
 
 def pavement():
@@ -290,6 +291,13 @@ def remove_the_former_one():
         bpy.data.meshes.remove(bpy.data.meshes[NAME])
 
 
+def remove_unused_fonts():
+    """The letters are shapes by now. A font left in the file would add up at each run, with its path on this Mac."""
+    for font, users in bpy.data.user_map(subset=bpy.data.fonts).items():
+        if not users:
+            bpy.data.fonts.remove(font)
+
+
 def place():
     """The miniature, and the empty where the camera goes in."""
     mesh = bpy.data.meshes.new(NAME)
@@ -310,4 +318,5 @@ remove_the_former_one()
 for build_part in (pavement, shop, sign, awning, upstairs, sign_that_sticks_out, on_the_roof, on_the_pavement):
     build_part()
 place()
+remove_unused_fonts()
 bpy.ops.wm.save_mainfile()
