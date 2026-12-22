@@ -184,14 +184,20 @@ function Controls({ tour, shop, openRef }: ControlsProps) {
   const isTicketOut = useObservable(tour.isTicketOut);
   const isADoorOpen = useObservable(tour.productOut) !== null;
   const { controls } = shop;
+  const careerRef = useRef<HTMLButtonElement>(null);
   return (
     <div
       className={`pointer-events-none absolute inset-x-0 top-0 flex h-dvh flex-wrap content-end justify-center gap-2.5 px-4 pb-[max(1.375rem,env(safe-area-inset-bottom))] ${FADING} ${isTicketOut ? GONE : ''} ${isADoorOpen ? 'opacity-0' : ''}`}
     >
-      <WayIn tour={tour} controls={controls} />
+      <WayIn tour={tour} controls={controls} onEntered={() => careerRef.current?.focus({ preventScroll: true })} />
       <TicketInvitation tour={tour} text={controls.ticket} />
       <FridgeControls tour={tour} shop={shop} buttonRef={openRef} />
-      <button type="button" onClick={tour.goToTicket} className={`${LABEL} pointer-events-auto cursor-pointer`}>
+      <button
+        ref={careerRef}
+        type="button"
+        onClick={tour.goToTicket}
+        className={`${LABEL} pointer-events-auto cursor-pointer`}
+      >
         {controls.career}
       </button>
     </div>

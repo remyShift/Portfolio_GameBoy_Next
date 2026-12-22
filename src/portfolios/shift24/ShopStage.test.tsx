@@ -111,9 +111,12 @@ describe('the page of the shop', () => {
     const user = userEvent.setup();
     render(page);
 
-    await user.click(screen.getByRole('button', { name: WORDS.fr.shop.controls.enter }));
+    screen.getByRole('button', { name: WORDS.fr.shop.controls.enter }).focus();
+    await user.keyboard('{Enter}');
 
     expect(screen.queryByRole('button', { name: WORDS.fr.shop.controls.enter })).toBeNull();
+    // Why: the focus would go back to the top of the page with the button that has it.
+    expect(screen.getByRole('button', { name: WORDS.fr.shop.controls.career })).toHaveFocus();
   });
 
   it('opens the shop for the Tab key too, which goes to the ticket', async () => {
