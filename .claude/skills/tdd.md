@@ -32,7 +32,7 @@ TDD is mandatory on the **domain**: everything the site decides, whatever it loo
 2. Fix the code until the test passes.
 3. That test stays in the suite to prevent regression.
 
-Concrete example: PR #108 fixed the music, which played in a tab the visitor had already left. Its regression test is in `src/portfolios/gameboy/music/music.test.ts`: `it('waits for a visitor who left while the language was changing')`.
+Concrete example: PR #108 fixed the music, which played in a tab the visitor had already left. Its regression test is in `src/lib/music/music.test.ts`: `it('waits for a visitor who left while the language was changing')`.
 
 ## What to test (descending priority)
 
