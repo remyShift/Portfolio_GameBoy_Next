@@ -15,6 +15,7 @@ interface Rub {
 
 // Why nothing under 300 Hz: the speaker of a phone would not play it.
 const HEEL: Rub = { filter: 'bandpass', hertz: 420, resonance: 1.2, volume: 0.5, after: 0, lasts: 0.07 };
+// Low volumes on purpose: nobody asked for sound.
 const SOUNDS: Record<Ground, Rub[]> = {
   // The sole, then the water that it pushes away.
   street: [
@@ -28,8 +29,6 @@ const SOUNDS: Record<Ground, Rub[]> = {
     { filter: 'bandpass', hertz: 1900, resonance: 1.6, volume: 0.22, after: 0.004, lasts: 0.035 },
   ],
 };
-// Low on purpose: nobody asked for sound.
-const LOUDNESS = 1;
 // Two steps are never quite the same.
 const UNEVENNESS = 0.24;
 const NOISE_SECONDS = 0.5;
@@ -56,7 +55,7 @@ function playRub(ctx: AudioContext, { filter, hertz, resonance, volume, after, l
   tone.frequency.value = uneven(hertz);
   tone.Q.value = resonance;
   const envelope = ctx.createGain();
-  const peak = uneven(volume) * LOUDNESS;
+  const peak = uneven(volume);
   envelope.gain.setValueAtTime(SILENCE, startsAt);
   envelope.gain.exponentialRampToValueAtTime(peak, startsAt + ATTACK_SECONDS);
   envelope.gain.exponentialRampToValueAtTime(SILENCE, startsAt + ATTACK_SECONDS + lasts);
