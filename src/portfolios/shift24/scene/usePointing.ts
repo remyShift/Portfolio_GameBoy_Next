@@ -1,7 +1,7 @@
 'use client';
 
-import { type RefObject, useEffect } from 'react';
-import { useThree } from '@react-three/fiber';
+import { type RefObject, useCallback, useEffect, useRef } from 'react';
+import { useFrame, useThree } from '@react-three/fiber';
 import type { Vector2 } from 'three';
 import { followDrag } from '@/scene/followDrag';
 import { followTaps, hitUnder, isPointedAt, touchUnder } from '@/scene/pointing';
@@ -22,6 +22,7 @@ interface Pointing {
 export function usePointing(pointing: Pointing) {
   useHandOnTheGlass(pointing);
   useTapOnTheGlass(pointing);
+  useCursorOnTheGlass(pointing);
   useHandOnTheProduct(pointing);
 }
 
@@ -49,8 +50,6 @@ function useHandOnTheGlass({ tour, fridges }: Pointing) {
       const isWiping = event.pointerType === 'mouse' || isFingerWiping;
       const touch = isWiping && tour.isInside.get() ? touchUnder(event, { canvas, camera, hits }) : null;
       const fridge = touch && fridges[touch.index];
-      // Why: nothing else says that a press opens the door.
-      canvas.classList.toggle('cursor-pointer', Boolean(fridge));
       if (fridge) {
         const from = last?.index === touch.index ? last.at : touch.at;
         tour.wipe(fridge.project, fridge.fogged.wipe(from, touch.at));
@@ -84,6 +83,34 @@ function useTapOnTheGlass({ tour, fridges }: Pointing) {
     canvas.addEventListener('click', press, { signal });
     return () => listening.abort();
   }, [canvas, camera, tour, fridges]);
+}
+
+/** The mouse becomes a hand over a glass: nothing else says that a press opens the door. */
+function useCursorOnTheGlass({ tour, fridges }: Pointing) {
+  const { canvas, camera } = useSeen();
+  const mouseRef = useRef<PointerEvent | null>(null);
+  const show = useCallback(() => {
+    const hits = fridges.map(({ glass }) => glass);
+    const mouse = tour.isInside.get() ? mouseRef.current : null;
+    canvas.classList.toggle('cursor-pointer', mouse !== null && hitUnder(mouse, { canvas, camera, hits }) !== null);
+  }, [canvas, camera, tour, fridges]);
+  // Why: the shop also goes by under a mouse that stays still.
+  useFrame(show);
+
+  useEffect(() => {
+    const listening = new AbortController();
+    const { signal } = listening;
+    const follow = (event: PointerEvent) => {
+      mouseRef.current = event.type === 'pointermove' && event.pointerType === 'mouse' ? event : null;
+      show();
+    };
+    canvas.addEventListener('pointermove', follow, { signal });
+    canvas.addEventListener('pointerleave', follow, { signal });
+    return () => {
+      listening.abort();
+      canvas.classList.remove('cursor-pointer');
+    };
+  }, [canvas, show]);
 }
 
 // In pixels. Wider than this, a finger across the screen turns as much as it would across this many.

@@ -80,7 +80,7 @@ function Story({ product, title, closeLabel, onClose }: StoryProps) {
         <p>{story}</p>
         <p className="mt-2 font-bold">{stacks}</p>
       </div>
-      <p className="flex gap-2.5">
+      <p className="flex flex-wrap gap-2.5">
         {link && (
           <a
             href={link.url}
