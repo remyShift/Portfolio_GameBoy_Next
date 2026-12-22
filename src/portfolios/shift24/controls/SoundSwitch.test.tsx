@@ -19,3 +19,12 @@ it('comes with the scene, and silences the shop', async () => {
   expect(screen.getByRole('switch', { name: 'Son' })).not.toBeChecked();
   expect(shopSound.isOn()).toBe(false);
 });
+
+it('comes before the scene too, for who has opened the doors and hears the music', () => {
+  const tour = createTour();
+  render(<SoundSwitch tour={tour} music={createShopMusic(tour, shopSound)} label="Son" />);
+
+  act(tour.enter);
+
+  expect(screen.getByRole('switch', { name: 'Son' })).toBeInTheDocument();
+});

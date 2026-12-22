@@ -10,9 +10,11 @@ interface SoundSwitchProps {
   label: string;
 }
 
-/** Silences the shop, or lets it be heard. Comes with the scene: without it there is nothing to hear. */
+/** Silences the shop, or lets it be heard. Comes with the scene, or as soon as the doors open: the music starts then. */
 export default function SoundSwitch({ tour, ...sound }: SoundSwitchProps) {
-  return useObservable(tour.isDrawn) && <Switch {...sound} />;
+  const isDrawn = useObservable(tour.isDrawn);
+  const isOpen = useObservable(tour.isOpen);
+  return (isDrawn || isOpen) && <Switch {...sound} />;
 }
 
 function Switch({ music, label }: Omit<SoundSwitchProps, 'tour'>) {
