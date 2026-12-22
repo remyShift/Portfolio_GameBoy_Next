@@ -74,6 +74,15 @@ describe('in front of a fridge', () => {
     expect(screen.queryByText(SHOP.controls.wipe)).toBeNull();
   });
 
+  it('has nothing to rub or to open while the visitor is still going in', () => {
+    const { tour } = renderAt('street');
+
+    act(() => tour.followScroll(scrollTo('kasten') * 0.7));
+
+    expect(openButton()).toBeNull();
+    expect(screen.queryByText(SHOP.controls.wipe)).toBeNull();
+  });
+
   it.each(['street', 'till'] as const)('has nothing to open at %s', (stop) => {
     renderAt(stop);
 
@@ -91,7 +100,9 @@ describe('the sheet of a product', () => {
     const sheet = screen.getByRole('dialog', { name: 'Kasten' });
     expect(sheet).toHaveTextContent(plain(kasten!.story));
     expect(sheet).toHaveTextContent(kasten!.stacks);
-    expect(within(sheet).getByRole('link')).toHaveAttribute('href', PROJECTS.kasten.link);
+    const link = within(sheet).getByRole('link', { name: 'Voir le code de Kasten' });
+    expect(link).toHaveAttribute('href', PROJECTS.kasten.link);
+    expect(link).toHaveTextContent(/^Voir le code$/);
   });
 
   it('puts the product back, and gives the focus back once', async () => {

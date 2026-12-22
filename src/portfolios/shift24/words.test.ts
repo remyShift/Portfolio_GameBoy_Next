@@ -9,6 +9,8 @@ const WORDS = { fr, en };
 // Why: what fits under the product on a phone, almost without scrolling.
 const STORY_LENGTH = { shortest: 200, longest: 300 };
 const LONGEST_STEP = 165;
+// Why: under a story, the link and the button that puts the product back stay side by side on a phone.
+const LONGEST_SHORT_LINK = 12;
 
 /** Every text with where it sits, as in products.kasten.kind. */
 function textsOf(value: unknown, path = ''): [string, string][] {
@@ -52,6 +54,13 @@ describe.each(routing.locales)('the words of the shop in %s', (locale) => {
     for (const { story } of Object.values(words.products)) {
       expect(story.length, story).toBeGreaterThanOrEqual(STORY_LENGTH.shortest);
       expect(story.length, story).toBeLessThanOrEqual(STORY_LENGTH.longest);
+    }
+  });
+
+  it('lead to a project in a few letters, taken from the whole name of the link', () => {
+    for (const { label, shortLabel } of Object.values(words.links)) {
+      expect(shortLabel.length, shortLabel).toBeLessThanOrEqual(LONGEST_SHORT_LINK);
+      expect(label).toContain(shortLabel);
     }
   });
 

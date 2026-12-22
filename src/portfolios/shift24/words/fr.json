@@ -32,10 +32,10 @@
     }
   },
   "links": {
-    "kasten": "Voir le code de Kasten",
-    "e-commerce": "Voir le site d'Oli's Lab",
-    "drumn-learn": "Voir le code de Drum'n Learn",
-    "enigma": "Jouer à Enigma"
+    "kasten": { "label": "Voir le code de Kasten", "shortLabel": "Voir le code" },
+    "e-commerce": { "label": "Voir le site d'Oli's Lab", "shortLabel": "Voir le site" },
+    "drumn-learn": { "label": "Voir le code de Drum'n Learn", "shortLabel": "Voir le code" },
+    "enigma": { "label": "Jouer à Enigma", "shortLabel": "Jouer" }
   },
   "steps": {
     "talk": {

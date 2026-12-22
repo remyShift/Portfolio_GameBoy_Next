@@ -47,8 +47,10 @@ function useHandOnTheGlass({ tour, fridges }: Pointing) {
     });
     const wipe = (event: PointerEvent) => {
       const isWiping = event.pointerType === 'mouse' || isFingerWiping;
-      const touch = isWiping && tour.stop.get() !== 'street' ? touchUnder(event, { canvas, camera, hits }) : null;
+      const touch = isWiping && tour.isInside.get() ? touchUnder(event, { canvas, camera, hits }) : null;
       const fridge = touch && fridges[touch.index];
+      // Why: nothing else says that a press opens the door.
+      canvas.classList.toggle('cursor-pointer', Boolean(fridge));
       if (fridge) {
         const from = last?.index === touch.index ? last.at : touch.at;
         tour.wipe(fridge.project, fridge.fogged.wipe(from, touch.at));
@@ -73,11 +75,11 @@ function useTapOnTheGlass({ tour, fridges }: Pointing) {
     const hits = fridges.map(({ glass }) => glass);
     const tap = followTaps(canvas, signal);
     const press = (event: MouseEvent) => {
-      const stop = tour.stop.get();
-      if (!tap.isTap(event) || stop === 'street') return;
+      if (!tap.isTap(event) || !tour.isInside.get()) return;
       const pressed = fridges[hitUnder(event, { canvas, camera, hits }) ?? -1];
-      if (pressed?.project === stop) tour.openDoor(stop);
-      else if (pressed) tour.goTo(pressed.project);
+      if (!pressed) return;
+      if (pressed.project === tour.stop.get()) tour.openDoor(pressed.project);
+      else tour.goTo(pressed.project);
     };
     canvas.addEventListener('click', press, { signal });
     return () => listening.abort();
