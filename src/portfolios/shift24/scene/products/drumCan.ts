@@ -1,6 +1,6 @@
 import { CylinderGeometry, Group, MeshStandardMaterial, TorusGeometry } from 'three';
-import { PROJECT_NAMES } from '../../projectNames';
-import { KOREAN_KINDS } from '../../signs';
+import { PROJECT_NAMES } from '@/portfolios/shift24/projectNames';
+import { KOREAN_KINDS } from '@/portfolios/shift24/signs';
 import type { Lettering } from '../lettering';
 import { GREEN } from '../palette';
 import type { Painter } from '../painter';

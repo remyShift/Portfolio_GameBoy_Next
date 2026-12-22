@@ -1,7 +1,7 @@
 import { Group } from 'three';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
-import { PROJECT_NAMES } from '../../projectNames';
-import { KOREAN_KINDS } from '../../signs';
+import { PROJECT_NAMES } from '@/portfolios/shift24/projectNames';
+import { KOREAN_KINDS } from '@/portfolios/shift24/signs';
 import type { Lettering } from '../lettering';
 import { type Frame, type Painter, print } from '../painter';
 import { addMesh, addPlane, matte } from '../parts';

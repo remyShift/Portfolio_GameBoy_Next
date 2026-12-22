@@ -18,6 +18,7 @@ const PORTFOLIOS = [
   { name: 'gameboy', routes: '(gameboy-3d)' },
   { name: 'door-to-door', routes: '(door-to-door)' },
   { name: 'sneakers', routes: '(sneakers)' },
+  { name: 'shift24', routes: '(shift24)' },
 ];
 const IMPORT_LEAVING_THE_FOLDER = {
   regex: '^(\\./)?\\.\\./\\.\\.(/|$)',

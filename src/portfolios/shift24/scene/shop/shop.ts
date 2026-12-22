@@ -1,10 +1,10 @@
 import { DirectionalLight, Group, HemisphereLight, type PerspectiveCamera, Vector3 } from 'three';
 import type { ProjectId } from '@/content/facts';
 import { PROJECTS_FROM_THE_LATEST } from '@/content/projectPeriods';
-import { type DoorOpening, stagesOf } from '../../door';
-import { PRODUCT_COLOURS } from '../../looks';
-import { PROJECT_NAMES } from '../../projectNames';
-import { SIGNS } from '../../signs';
+import { type DoorOpening, stagesOf } from '@/portfolios/shift24/door';
+import { PRODUCT_COLOURS } from '@/portfolios/shift24/looks';
+import { PROJECT_NAMES } from '@/portfolios/shift24/projectNames';
+import { SIGNS } from '@/portfolios/shift24/signs';
 import type { Lettering } from '../lettering';
 import { LEANINGS, PRODUCT_MAKERS } from '../products/products';
 import { createFridge, createFridgeParts, type ShopFridge } from './fridge';
