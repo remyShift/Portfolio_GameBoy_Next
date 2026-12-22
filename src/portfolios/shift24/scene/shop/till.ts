@@ -1,5 +1,5 @@
 import { DoubleSide, Group, MathUtils } from 'three';
-import type { ShopWords } from '../../shopWords';
+import type { ShopWords } from '@/portfolios/shift24/shopWords';
 import type { Lettering } from '../lettering';
 import { GREEN, INK, LIT_WHITE, WHITE } from '../palette';
 import { createPainter, type Painter, print } from '../painter';

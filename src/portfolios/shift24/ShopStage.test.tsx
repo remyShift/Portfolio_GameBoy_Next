@@ -3,8 +3,10 @@ import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 import { EMAIL_ADDRESS, PROJECTS, TALK_VIDEO_URL } from '@/content/facts';
 import LanguageProvider from '@/language/LanguageProvider';
+/* eslint-disable no-restricted-imports -- messages/ sits at the root, outside src/ and its @/ alias */
 import en from '../../../messages/en.json';
 import fr from '../../../messages/fr.json';
+/* eslint-enable no-restricted-imports -- only these two imports leave the folder */
 import ShopStage from './ShopStage';
 import { shopWordsIn } from './shopWords';
 

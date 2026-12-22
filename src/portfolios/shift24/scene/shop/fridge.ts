@@ -1,6 +1,6 @@
 import { Color, CylinderGeometry, Group, type Material, MathUtils, type Texture, Vector3 } from 'three';
 import type { ProjectId } from '@/content/facts';
-import type { Stages } from '../../door';
+import type { Stages } from '@/portfolios/shift24/door';
 import { GREEN, INK, LIT_WHITE, WHITE } from '../palette';
 import type { Lettering } from '../lettering';
 import { print } from '../painter';

@@ -1,5 +1,5 @@
 import { DoubleSide, type Group } from 'three';
-import { SIGNS } from '../../signs';
+import { SIGNS } from '@/portfolios/shift24/signs';
 import type { Lettering } from '../lettering';
 import { CLEAR, GREEN, INK, LIT_WHITE } from '../palette';
 import { type Painter, print } from '../painter';

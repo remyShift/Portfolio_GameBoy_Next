@@ -1,6 +1,6 @@
 import { Group, PlaneGeometry } from 'three';
-import { PROJECT_NAMES } from '../../projectNames';
-import { KOREAN_KINDS } from '../../signs';
+import { PROJECT_NAMES } from '@/portfolios/shift24/projectNames';
+import { KOREAN_KINDS } from '@/portfolios/shift24/signs';
 import type { Lettering } from '../lettering';
 import { type Painter, print } from '../painter';
 import { addMesh, matte } from '../parts';
