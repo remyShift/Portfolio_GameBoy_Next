@@ -6,9 +6,13 @@ The wheel that draws a portfolio, with a miniature of each one.
 
 - `wheel.blend` is the source, made with Blender 5.3. Edit this file: the parts and the materials are named. The `Wheel` and `Miniatures` collections hold one of each part. `Preview` shows them put together, with copies, and never ships.
 - `export.py` writes `public/models/wheel.glb` from it. Run it after every change, and commit both files together.
+- `shift24.py` builds the miniature of the convenience store again, in `wheel.blend`. Change that miniature there and not by hand, which the next run would lose. It needs `pnpm build` first, for the typeface of the sign, and a Mac. The other miniatures are edited in Blender.
 - `preview.jpg` was drawn by three.js from the exported file, not by Blender.
 
 ```bash
+# Only after a change to shift24.py:
+/Applications/Blender.app/Contents/MacOS/Blender -b models/wheel/wheel.blend -P models/wheel/shift24.py
+# After every change:
 /Applications/Blender.app/Contents/MacOS/Blender -b models/wheel/wheel.blend -P models/wheel/export.py
 ```
 
