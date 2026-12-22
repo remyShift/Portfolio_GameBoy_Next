@@ -13,6 +13,8 @@ export interface Head {
 export interface Stride {
   /** The visitor is there `elapsed` seconds later, in stops from the street. Returns what their foot lands on, if it does. */
   walkTo: (place: number, elapsed: number) => Ground | null;
+  /** The visitor stops at once, and starts again from wherever they are then. */
+  stand: () => void;
   head: () => Head;
   isStill: () => boolean;
 }
@@ -40,6 +42,8 @@ export function createStride(): Stride {
 
   return {
     walkTo: (place, elapsed) => {
+      // Why: a browser that rounds its clock gives the same time to two images, and a pace needs some.
+      if (elapsed <= 0) return null;
       const before = walked ?? stepsTo(place);
       const now = stepsTo(place);
       walked = now;
@@ -48,6 +52,10 @@ export function createStride(): Stride {
       if (!hasLanded(before, now) || sinceLastStep < BETWEEN_STEPS) return null;
       sinceLastStep = 0;
       return place < DOORS ? 'street' : 'floor';
+    },
+    stand: () => {
+      walked = null;
+      liveliness = 0;
     },
     head: () => {
       if (liveliness === 0) return { rise: 0, sway: 0 };
